@@ -988,7 +988,7 @@ msgstr "데스 로드에 오르다"
 #: deathforth/locplan.df:234
 msgctxt "deathforth/locplan.df"
 msgid "To start the journey, "
-msgstr "여행을 시작하기 위해, "
+msgstr "여행에 앞서 "
 
 #: deathforth/locplan.df:234
 msgctxt "deathforth/locplan.df"
@@ -997,7 +997,7 @@ msgid ""
 "\t\tIn order to survive the Death Road, you'll need to hoard as many supplies as you can! You will also need to find ways to train and grow your team."
 msgstr ""
 "은(는) 근처에서 물자를 챙기기로 한다.\r\n"
-"\t\t데스 로드에서 살아남으려면 최대한 많은 물자를 모아야 한다! 동료를 훈련하고 성장시킬 방법도 찾아야 한다."
+"\t\t데스 로드에서 살아남으려면 물자를 최대한 모아야 한다! 동료를 훈련해 더 강하게 키울 방법도 찾아야 한다."
 
 #: deathforth/mission-events-human.df:8 deathforth/mission-events-human.df:241
 msgctxt "deathforth/mission-events-human.df"

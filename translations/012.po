@@ -2803,7 +2803,7 @@ msgctxt "deathforth/events/common/cyoa-k-newbie.df"
 msgid ""
 "The legendary Giant Animal is an extremely resilient car, but guzzles gas at"
 " an astronomic rate."
-msgstr "전설의 거대 동물은 엄청나게 튼튼한 차지만, 기름을 천문학적으로 먹는다."
+msgstr "전설적인 차 '거대 동물'은 아주 튼튼하지만 기름을 엄청나게 먹는다."
 
 #: deathforth/events/common/cyoa-k-newbie.df:116
 msgctxt "deathforth/events/common/cyoa-k-newbie.df"

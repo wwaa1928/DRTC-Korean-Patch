@@ -2216,19 +2216,19 @@ msgstr "딩거스워터에서 또 훔친다"
 #: deathforth/events/rareloc/rare1.df:448
 msgctxt "deathforth/events/rareloc/rare1.df"
 msgid "Reserved Parking"
-msgstr "지정 주차"
+msgstr "지정 주차 구역"
 
 #: deathforth/events/rareloc/rare1.df:449
 msgctxt "deathforth/events/rareloc/rare1.df"
 msgid ""
 " peeks inside an old concrete parking lot. It's mostly brimming with rusty "
 "cars, although perhaps there's a functioning car left in there still."
-msgstr "은(는) 낡은 콘크리트 주차장 안을 들여다본다. 대부분 녹슨 차로 가득하지만, 아직 작동하는 차가 있을지도."
+msgstr "은(는) 낡은 콘크리트 주차장 안을 살핀다. 녹슨 차가 대부분이지만, 아직 움직이는 차가 있을지도 모른다."
 
 #: deathforth/events/rareloc/rare1.df:452
 msgctxt "deathforth/events/rareloc/rare1.df"
 msgid "Enter Scary Liminal Space"
-msgstr "무서운 리미널 스페이스에 들어간다"
+msgstr "으스스한 주차장으로"
 
 #: deathforth/events/rareloc/rare1.df:457
 msgctxt "deathforth/events/rareloc/rare1.df"

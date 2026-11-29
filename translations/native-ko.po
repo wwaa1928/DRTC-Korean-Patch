@@ -386,7 +386,11 @@ msgstr "시작"
 
 msgctxt "Load Random"
 msgid "Load Random"
-msgstr "랜덤 불러오기"
+msgstr "랜덤 로드"
+
+msgctxt "LOOT in the car: %s\n\n"
+msgid "LOOT in the car: %s\n\n"
+msgstr "차에 실은 물자: %s\n\n"
 
 msgctxt "Leader"
 msgid "Leader"

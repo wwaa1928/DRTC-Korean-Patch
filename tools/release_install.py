@@ -2,6 +2,7 @@
 import argparse,base64,json,shutil,sys,tempfile,zlib
 from pathlib import Path
 from . import installer_common as common
+from .startup_guard import guard_payload
 from build_ko import build_local,verified_loader,RELEASE_ROOT
 
 
@@ -23,6 +24,8 @@ def prepare_payload(game,loader,payload):
     manifest={'schema':1,'game_build':expected['game_build'],'original_exe_sha256':common.ORIGINAL_EXE,
         'patched_exe_sha256':common.PATCHED_EXE,'source_sha256':expected['source_sha256'],'files':entries}
     (payload/'manifest.json').write_bytes(common.json_bytes(manifest))
+    if guard_payload(payload, manifest):
+        (payload/'manifest.json').write_bytes(common.json_bytes(manifest))
     return record
 
 
