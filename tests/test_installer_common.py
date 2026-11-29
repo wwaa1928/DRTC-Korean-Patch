@@ -11,7 +11,8 @@ class TransactionTests(unittest.TestCase):
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
-        self.base=Path(self.temp.name)
+        # The real preflight returns canonical paths, including for Windows short names.
+        self.base=Path(self.temp.name).resolve()
         self.game=self.base/'game';self.game.mkdir()
         self.backup=self.base/'backup'
         self.original_exe=b'original executable fixture'
