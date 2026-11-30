@@ -1,6 +1,6 @@
 # 데스로드 투 캐나다 한글패치 (비공식)
 
-스팀판 **Death Road to Canada**의 대사, 이벤트, 메뉴를 한국어로 바꿔 드리는 팬패치랍니다. 설치 도구는 그대의 PC에 있는 영어판으로 한글 리소스를 만들고, 설치 전에 게임 폴더 전체를 백업해요.
+좀비 떼를 피해 달리면서 영어까지 읽으라니요! 스팀판 **Death Road to Canada**의 대사, 이벤트, 메뉴를 한국어로 옮겨 두었사와요. 설치 도구는 그대의 PC에 있는 영어판으로 한글 리소스를 만들고, 손을 대기 전에 게임 폴더를 통째로 백업한답니다.
 
 **만든 이** wwaa1928, wwwwwwwoooo · 무단 재배포와 사칭은 금지랍니다. 자세한 내용은 [저작권](#저작권)을 보시와요.
 
@@ -14,21 +14,21 @@
 | 스팀 게임 빌드 | **UVULA `26825145`** · TRACHEA `24936165`는 [이전 패치](https://github.com/wwaa1928/DRTC-Korean-Patch/tree/bba45fd69301bbf9183fe4b00cbdcc4fceac937f)를 쓰시와요 |
 | 운영체제 | Windows · 스팀덱과 리눅스에서 Proton으로 실행하는 Windows판(실험적) |
 
-스팀 정품의 순정 게임 파일과 **Python 3.10 이상**이 필요해요. macOS, 리눅스 네이티브판, GOG 등 다른 배포판은 지원하지 않는답니다. 이전 한글패치를 설치하셨다면 [먼저 제거](#6-삭제하는-법)하시와요.
+스팀 정품의 순정 게임 파일과 **Python 3.10 이상**을 갖춰 주시와요. macOS, 리눅스 네이티브판, GOG 등 다른 배포판은 지원 범위 밖이랍니다. 이전 한글패치를 설치하셨다면 [먼저 제거](#6-삭제하는-법)하시와요. 두 겹으로 덮는다고 번역이 두 배로 호화로워지진 않는답니다.
 
 ## 패치와 모드 로더 받기
 
-1. 이 저장소에서 **Code → Download ZIP**으로 한글패치를 받아 게임 폴더 바깥에 압축을 푸시와요. `install.py`가 보이는 곳이 **패치 폴더**랍니다.
-2. [ハム님의 일본어 패치 배포 페이지](https://arkwright1.blog.fc2.com/blog-entry-1576.html)에서 **V204.0**을 받아 게임 폴더 바깥에 푸시와요. 기존에 받은 **V202.0**도 쓸 수 있답니다.
-3. 일본어 패치 압축을 푼 곳에서 **`1.MOD LOADER` 폴더**를 찾으시와요. 그 안에 `dr2c-gadget.dll`과 `mods` 폴더가 바로 보여야 해요. 설치 명령의 `--loader-root`는 이 폴더를 가리킨답니다.
+1. 이 저장소에서 **Code → Download ZIP**으로 한글패치를 받아 게임 폴더 바깥에 압축을 풀어 두시와요. `install.py`가 보이는 곳이 **패치 폴더**랍니다.
+2. [ハム님의 일본어 패치 배포 페이지](https://arkwright1.blog.fc2.com/blog-entry-1576.html)에서 **V204.0**을 받아 게임 폴더 바깥에 압축을 푸시와요. 기존에 받은 **V202.0**도 쓸 수 있답니다.
+3. 일본어 패치 압축을 푼 곳에서 **`1.MOD LOADER` 폴더**를 찾으시와요. 그 안에 `dr2c-gadget.dll`과 `mods` 폴더가 나란히 보여야 마땅하답니다. 설치 명령의 `--loader-root`에는 이 폴더를 지정하시와요.
 
-**`prog_Patch.exe`는 실행하지 마시와요.** 게임 실행 파일은 한글패치 설치 도구가 직접 처리한답니다. 로더 파일은 해시를 검사하니 받은 그대로 두시와요.
+**`prog_Patch.exe`는 실행하지 마시와요.** 이름이 제법 그럴듯해도 게임 실행 파일을 다루는 일은 한글패치 설치 도구의 몫이랍니다. 로더도 해시를 검사하니 받은 그대로 두시와요.
 
 ## Windows에서 설치하기
 
-1. [Windows용 Python](https://www.python.org/downloads/windows/) 3.10 이상을 설치하시와요. 설치 화면에 **Add python.exe to PATH**가 보이면 체크해 주세요.
+1. [Windows용 Python](https://www.python.org/downloads/windows/) 3.10 이상을 설치하시와요. 설치 화면에 **Add python.exe to PATH**가 보이면 체크해 두시와요.
 2. 스팀 라이브러리에서 게임을 오른쪽 클릭하고 **관리 → 로컬 파일 보기**를 여시와요. `prog.exe`가 들어 있는 곳이 **게임 폴더**랍니다.
-3. **게임을 완전히 종료**한 뒤, 탐색기에서 패치 폴더를 여시와요. 주소창에 `powershell`을 입력하고 Enter를 누르면 그 폴더에서 명령창이 열려요.
+3. **게임을 완전히 종료**한 뒤, 탐색기에서 패치 폴더를 여시와요. 주소창에 `powershell`을 입력하고 Enter를 누르면 그 자리에서 명령창이 열린답니다.
 
 처음 한 번은 필요한 패키지를 설치하시와요.
 
@@ -36,7 +36,7 @@
 python -m pip install -r requirements.txt
 ```
 
-다음 명령에 적힌 게임과 로더 경로를 그대의 PC에 맞게 바꾸시와요. 탐색기에서 해당 폴더를 오른쪽 클릭해 **경로로 복사**를 쓰시면 편해요. 공백이 있는 경로는 큰따옴표로 감싸야 한답니다.
+아래 예시의 게임과 로더 경로를 그대의 PC에 맞게 바꾸시와요. 탐색기에서 폴더를 오른쪽 클릭해 **경로로 복사**를 쓰면 편하답니다. 공백이 있는 경로는 큰따옴표로 감싸시와요. 긴 경로를 한 글자씩 받아쓰는 고행까지 치르실 필요는 없답니다.
 
 ```powershell
 python install.py --game-root "C:\Program Files (x86)\Steam\steamapps\common\Death Road to Canada" --loader-root "C:\DRTC-Loader\1.MOD LOADER" --check
@@ -44,22 +44,22 @@ python install.py --game-root "C:\Program Files (x86)\Steam\steamapps\common\Dea
 
 `--check`는 게임 파일을 변경하지 않고 설치할 수 있는지 검사한답니다. 결과에 `"mode": "install"`과 `"apply": false`가 보이면 같은 명령의 마지막 **`--check`를 `--apply`로 바꿔** 다시 실행하시와요. `ERROR:`가 나오면 [문제 해결](#7-오류가-뜨면)을 보시와요.
 
-설치가 성공하면 스팀에서 평소처럼 실행하시면 돼요. 백업은 게임 폴더 옆의 `Death Road to Canada_KO_backup_날짜_시각` 폴더에 생겨요. 게임 전체를 복사할 여유 공간이 필요하며, 패치를 지울 때까지 백업을 보관하시와요. 위치를 직접 지정하려면 설치 명령에 `--backup-root "새 폴더 경로"`를 추가하세요. 아직 없는 폴더여야 한답니다.
+설치를 마쳤다면 스팀에서 평소처럼 실행하시와요. 백업은 게임 폴더 옆의 `Death Road to Canada_KO_backup_날짜_시각` 폴더에 생긴답니다. 게임 전체를 복사할 여유 공간을 마련하고, 패치를 지울 때까지 백업도 간직해 두시와요. 위치를 직접 정하려면 설치 명령에 `--backup-root "새 폴더 경로"`를 추가하시와요. 아직 존재하지 않는 폴더여야 한답니다.
 
 ## 스팀덱과 리눅스에서 깔기 (실험적)
 
-설치와 제거는 리눅스에서 테스트용 게임 폴더로 확인했어요. Proton에서 실제 한글 화면이 뜨는지에 대한 검증은 아직 충분하지 않답니다. 스팀덱에서는 전원 메뉴에서 **데스크톱 모드**로 전환하고 진행하시와요.
+리눅스에서는 테스트용 게임 폴더로 설치와 제거를 확인했사와요. Proton에서 실제 한글 화면이 뜨는지는 아직 충분히 확인하지 못했답니다. 스팀덱에서는 전원 메뉴에서 **데스크톱 모드**로 전환하고 진행하시와요.
 
-1. 스팀에서 게임 **속성 → 호환성**을 열고 **특정 Steam Play 호환성 도구 강제 사용**을 켜 Proton을 선택하시와요. Windows판을 내려받은 뒤 **설치된 파일 → 게임 파일 무결성 검사**를 실행하세요. 설치와 플레이 중에는 Proton 설정을 유지하시와요.
+1. 스팀에서 게임 **속성 → 호환성**을 열고 **특정 Steam Play 호환성 도구 강제 사용**을 켜 Proton을 선택하시와요. Windows판을 내려받은 뒤 **설치된 파일 → 게임 파일 무결성 검사**를 실행하시와요. 설치와 플레이 중에는 Proton 설정을 유지해 주시와요.
 2. 위 [패치와 로더 받기](#패치와-모드-로더-받기)를 따라 압축을 푸시와요. 실행형 압축 파일이 리눅스에서 열리지 않으면 Windows에서 압축만 풀고 `1.MOD LOADER` 폴더를 옮겨 오시면 된답니다.
-3. 게임을 끄고 패치 폴더에서 터미널을 여시와요. Dolphin에서는 **F4**를 누르면 돼요. Python 3.10 이상과 `venv`가 필요하며, Debian/Ubuntu 계열에서 `venv`가 빠져 있다면 `sudo apt install python3-venv`로 설치할 수 있답니다.
+3. 게임을 끄고 패치 폴더에서 터미널을 여시와요. Dolphin에서는 **F4**를 누르면 된답니다. Python 3.10 이상과 `venv`가 필요하답니다. Debian/Ubuntu 계열에서 `venv`가 빠져 있다면 `sudo apt install python3-venv`로 설치하시와요.
 
 ```bash
 python3 -m venv ~/drtc-venv
 ~/drtc-venv/bin/python -m pip install -r requirements.txt
 ```
 
-게임 폴더는 스팀의 **관리 → 로컬 파일 보기**에서 확인하시와요. SD 카드나 별도 라이브러리에 설치하셨다면 아래 예시 대신 그 경로를 쓰세요. Flatpak 스팀의 기본 라이브러리는 `~/.var/app/com.valvesoftware.Steam/.local/share/Steam/steamapps/common/Death Road to Canada`에 있답니다. Dolphin에서는 **Ctrl+L**로 열린 폴더 경로를 복사할 수 있어요.
+게임 폴더는 스팀의 **관리 → 로컬 파일 보기**에서 확인하시와요. SD 카드나 별도 라이브러리에 설치하셨다면 아래 예시 대신 그 경로를 쓰시와요. Flatpak 스팀의 기본 게임 경로는 `~/.var/app/com.valvesoftware.Steam/.local/share/Steam/steamapps/common/Death Road to Canada`랍니다. Dolphin에서는 **Ctrl+L**로 열린 폴더의 경로를 복사할 수 있사와요.
 
 게임과 로더 경로를 고친 뒤 설치 검사를 실행하시와요.
 
@@ -67,11 +67,11 @@ python3 -m venv ~/drtc-venv
 ~/drtc-venv/bin/python install.py --game-root "$HOME/.local/share/Steam/steamapps/common/Death Road to Canada" --loader-root "$HOME/DRTC-Loader/1.MOD LOADER" --check
 ```
 
-검사가 성공하면 끝의 **`--check`를 `--apply`로 바꿔** 다시 실행하시와요. 설치가 끝나면 스팀에서 실행하시면 된답니다. 스팀덱은 게임 모드로 돌아가 실행하셔도 돼요.
+검사가 성공하면 끝의 **`--check`를 `--apply`로 바꿔** 다시 실행하시와요. 설치가 끝나면 스팀에서 실행하면 된답니다. 스팀덱은 게임 모드로 돌아가셔도 좋사와요.
 
 ## 6. 삭제하는 법
 
-게임을 끄고 패치 폴더에서 명령창을 여시와요. 스팀덱·리눅스에서는 **Proton을 해제하기 전에** 제거를 마쳐 주세요.
+영어판으로 돌아가시겠다니 조금 섭섭하지만, 돌아가는 길도 챙겨 두었사와요. 게임을 끄고 패치 폴더에서 명령창을 여시와요. 스팀덱·리눅스에서는 **Proton을 해제하기 전에** 제거를 마쳐 주시와요.
 
 Windows PowerShell
 
@@ -85,52 +85,52 @@ python uninstall.py --game-root "게임 폴더" --check
 ~/drtc-venv/bin/python uninstall.py --game-root "게임 폴더" --check
 ```
 
-`"mode": "uninstall"`이 보이면 마지막 **`--check`를 `--apply`로 바꿔** 실행하시와요. 설치 도구가 바꾼 파일은 백업에서 복구하고, 추가한 파일은 제거한답니다. 영어판이 정상으로 실행되는 것을 확인한 뒤 백업을 지우셔도 돼요.
+`"mode": "uninstall"`이 보이면 마지막 **`--check`를 `--apply`로 바꿔** 실행하시와요. 설치 도구가 바꾼 파일은 백업에서 복구하고, 추가한 파일은 제거한답니다. 백업을 지우려면 영어판이 정상으로 실행되는 것부터 확인하시와요.
 
-중단이나 파일 잠금으로 복구가 끝나지 않았다면 **설치 기록과 백업을 보관**하시와요. 게임을 끄고 잠금을 해소한 다음 다시 `--check`부터 실행해 보세요. 패치 파일이 바뀌었거나 백업 검증에 실패하면 제거 도구가 멈춘답니다.
+중단이나 파일 잠금으로 복구가 끝나지 않았다면 **설치 기록과 백업을 보관**하시와요. 게임을 끄고 잠금을 해소한 다음 다시 `--check`부터 실행하시와요. 패치 파일이 바뀌었거나 백업 검증에 실패하면 제거 도구가 멈춘답니다.
 
 ## 7. 오류가 뜨면
 
 ### Steam 업데이트 후 갑자기 영어로 나온다면
 
-v0.3.1은 Windows판을 시작할 때 확인 가능한 Steam 빌드 번호와 실행 파일·주요 원본 스크립트의 해시를 검사해요. Proton에서도 같은 검사가 적용된답니다. 맞지 않는 파일이나 빌드를 발견하면 한글 로더를 건너뛰어요. 게임 폴더에 **`drtc-ko-startup.log`**가 있다면 거기서 이유를 확인하시와요.
+잘 나오던 한글이 온데간데없어졌다니요! v0.3.1은 Windows판이 켜질 때 확인 가능한 Steam 빌드 번호와 실행 파일·주요 원본 스크립트의 해시를 검사한답니다. Proton에서도 같은 검사를 거치며, 지원 기준과 다른 빌드나 파일을 발견하면 한글 로더를 건너뛴답니다. 게임 폴더에 **`drtc-ko-startup.log`**가 남아 있다면 거기서 사정을 확인하시와요.
 
-지원하는 빌드용 패치를 받은 뒤 [기존 패치를 제거](#6-삭제하는-법)하고 다시 설치하시와요. Steam이 `prog.exe`를 바꿔 제거 검사가 실패했다면 아래 순서로 복구하시면 돼요.
+지원하는 빌드용 패치를 받은 뒤 [기존 패치를 제거](#6-삭제하는-법)하고 다시 설치하시와요. Steam이 `prog.exe`를 바꾸어 제거 검사에서 멈췄다면 아래 복구 순서를 따르시와요.
 
 ### 게임이 업데이트됐거나 Proton을 먼저 해제해 제거가 멈춘다면
 
 1. 스팀덱·리눅스라면 Proton을 다시 강제해 Windows판을 받아 두시와요.
-2. 스팀에서 **속성 → 설치된 파일 → 게임 파일 무결성 검사**를 실행해 원본 파일을 복구하세요.
-3. 아래 항목 중 기존 한글패치가 추가한 파일만 정리하시와요. 다른 모드도 사용하는 항목이라면 지우기 전에 백업의 `original/` 폴더를 확인하세요.
+2. 스팀에서 **속성 → 설치된 파일 → 게임 파일 무결성 검사**를 실행해 원본 파일을 복구하시와요.
+3. 아래 항목 중 기존 한글패치가 추가한 파일만 정리하시와요. 다른 모드도 쓰는 항목이라면 손대기 전에 백업의 `original/` 폴더를 확인하시와요.
    - `dr2c-gadget.dll`, `dr2c-gadget.config`
    - `mods/DRTC_KO/`, `mods/dr2c-mod-loader/`
    - `.drtc_ko_install.json` (Dolphin에서는 **Ctrl+H**로 숨김 파일을 표시하시와요)
    - 필요 없어진 한글패치 실행 로그 `drtc-ko-startup.log`
-4. 백업은 게임이 정상 실행되는지 확인할 때까지 보관하시와요. 현재 Steam 빌드를 지원하는 패치를 받으셨다면 운영체제에 맞는 설치 검사부터 다시 진행하세요.
+4. 게임이 정상 실행되는지 확인할 때까지 백업은 간직하시와요. 현재 Steam 빌드에 맞는 패치를 받으셨다면 그대의 운영체제에 맞는 설치 검사부터 다시 진행하시와요.
 
 ### 설치·제거 오류 문구
 
 | 오류 | 확인할 것 |
 | --- | --- |
-| `python`을 찾을 수 없거나 Microsoft Store가 열림 | Python 설치와 PATH 설정을 확인하시와요. Windows에서 `py --version`이 된다면 명령어의 `python` 대신 `py`를 쓰셔도 돼요. |
+| `python`을 찾을 수 없거나 Microsoft Store가 열림 | Python 설치와 PATH 설정을 확인하시와요. Windows에서 `py --version`이 실행된다면 명령어의 `python` 대신 `py`를 쓰시면 된답니다. |
 | `No module named 'polib'` 또는 `No module named 'PIL'` | 설치 명령에 쓸 Python으로 `-m pip install -r requirements.txt`를 다시 실행하시와요. |
-| `The target game is running` / `A prog.exe is running ... cannot be verified` | 게임을 완전히 종료하시와요. 어느 프로세스인지 확인할 수 없다는 오류가 나면 스팀에서 실행 중인 다른 게임도 종료해 보세요. |
-| `Game root must be the folder containing prog.exe` | `prog.exe`가 바로 들어 있는 경로인지 확인하시와요. 스팀덱·리눅스에서는 Proton으로 Windows판을 먼저 받아야 해요. |
+| `The target game is running` / `A prog.exe is running ... cannot be verified` | 게임을 완전히 종료하시와요. 어느 프로세스인지 확인할 수 없다는 오류가 나면 스팀에서 실행 중인 다른 게임도 종료하시와요. |
+| `Game root must be the folder containing prog.exe` | `prog.exe`가 바로 들어 있는 경로인지 확인하시와요. 스팀덱·리눅스에서는 Proton으로 Windows판을 먼저 받으셔야 한답니다. |
 | `Unsupported prog.exe SHA-256` / `Unsupported/modified English script` | 스팀에서 게임 파일 무결성 검사를 실행하고 지원 빌드인지 확인하시와요. |
 | `Loader SHA-256 mismatch or missing file` | V204.0 또는 V202.0의 원본 `1.MOD LOADER` 폴더인지 확인하시와요. |
 | `Download the loader into a separate folder outside the game` | 로더 폴더를 게임 폴더 바깥으로 옮기시와요. |
-| `Remove the existing Korean patch` / `An installation record or operation lock already exists` | [제거 안내](#6-삭제하는-법)를 따르시와요. 복구 중에는 게임 폴더의 설치 기록을 보관하세요. |
+| `Remove the existing Korean patch` / `An installation record or operation lock already exists` | [제거 안내](#6-삭제하는-법)를 따르시와요. 복구 중에는 게임 폴더의 설치 기록을 간직해 두시와요. |
 | `Backup root must be a new, nonexistent folder` | `--backup-root`를 아직 존재하지 않는 경로로 바꾸시와요. |
 | `No Korean patch installation record` | 제거 명령이 실제 패치를 설치했던 게임 폴더를 가리키는지 확인하시와요. |
 | `This installer requires Windows or Linux` | 위의 [지원 범위](#시작하기-전에)를 확인하시와요. |
 
-여기서 해결되지 않으면 [Issues](https://github.com/wwaa1928/DRTC-Korean-Patch/issues)에 게임 빌드와 운영체제, 개인 경로를 가린 오류 줄을 남겨 주시와요.
+여기서도 답을 찾지 못하셨다면 [Issues](https://github.com/wwaa1928/DRTC-Korean-Patch/issues)에 게임 빌드와 운영체제, 개인 경로를 가린 오류 줄을 남겨 주시와요. 본 영애도 오류 줄 하나 없이 범인을 짚어 내기는 어렵답니다.
 
 ## 8. 알려진 문제
 
 - 내부 판정에 쓰는 일부 이름이나 특성은 영어로 남고, 이름이 무작위로 들어가는 문장에는 `은(는)` 같은 조사가 보일 수 있답니다.
-- 한글 캐릭터 이름 입력과 처음부터 엔딩까지의 플레이는 아직 충분히 검증하지 못했어요.
-- 오역을 제보하실 때는 어느 장면에서 나온 문장인지 함께 적어 주시와요. 게임 파일, 백업, 로더 배포본, 로컬 경로가 담긴 설치 기록은 첨부하지 마세요.
+- 한글 캐릭터 이름 입력과 처음부터 엔딩까지의 플레이는 아직 충분히 검증하지 못했사와요.
+- 오역을 발견하셨다면 어느 장면에서 나온 문장인지도 적어 주시와요. 게임 파일, 백업, 로더 배포본, 로컬 경로가 담긴 설치 기록은 첨부하지 마시와요.
 
 <details>
 <summary><b>번역에 기여하거나 도구를 테스트하고 싶으시다면</b></summary>
@@ -138,12 +138,12 @@ v0.3.1은 Windows판을 시작할 때 확인 가능한 Steam 빌드 번호와 �
 ### 번역 파일
 
 - `translations/001.po`~`034.po`는 게임 대사·이벤트·메뉴, `translations/native-ko.po`는 로더 UI 번역이랍니다.
-- `msgctxt`는 게임 안의 파일 경로예요. 비어 있거나 `fuzzy`인 번역은 영어로 표시되고, `<EMPTY>`는 빈 문자열로 바뀌어요.
-- 게임 내부 비교에 쓰는 문자열과 로더 UI 키는 보존해요. 빌드에서 자리표시자, 제어문자, 줄바꿈, 조사 조각, 폰트에 없는 글자도 검사한답니다.
+- `msgctxt`는 게임 안의 파일 경로랍니다. 비어 있거나 `fuzzy`인 번역은 영어로 표시되며, `<EMPTY>`는 빈 문자열이 된답니다.
+- 게임 내부 비교에 쓰는 문자열과 로더 UI 키는 원래대로 둔답니다. 빌드에서 자리표시자, 제어문자, 줄바꿈, 조사 조각, 폰트에 없는 글자도 검사한답니다.
 
 ### 회귀 테스트
 
-저장소 폴더에서 실행하시와요. 시작 검사 테스트에는 Node.js가 필요해요. GitHub Actions는 두 테스트를 Windows와 Linux에서 실행한답니다.
+저장소 폴더에서 실행하시와요. 시작 검사 테스트를 돌리려면 Node.js도 필요하답니다. GitHub Actions에서는 두 테스트를 Windows와 Linux에서 실행한답니다.
 
 ```powershell
 python -m pip install -r requirements.txt
@@ -159,11 +159,11 @@ node --test tests/startup_guard.test.cjs
 python build_ko.py --game-root "<게임 폴더>" --loader-root "<로더 폴더>" --output "<생성 폴더>"
 ```
 
-설치 도구는 영어 `.df`의 해시를 검사해서 `mods/DRTC_KO/`에 로컬에서 생성한 리소스를 설치한답니다. 원본 `deathforth/` 스크립트는 보존해요. 로더 배포본에서 해시를 확인한 파일 8개를 사용하며, 기존 `SDL2_mixer.dll` 프록시 방식과는 호환되지 않아요. 생성한 `.df`와 게임 실행 파일은 공개 저장소에 올리지 마시와요.
+설치 도구는 영어 `.df`의 해시를 검사해 그대의 PC에서 한글 리소스를 생성한 뒤 `mods/DRTC_KO/`에 설치한답니다. 원본 `deathforth/` 스크립트는 보존한답니다. 로더 배포본에서 해시를 확인한 파일 8개를 사용하며, 기존 `SDL2_mixer.dll` 프록시 방식과는 호환되지 않는답니다. 생성한 `.df`와 게임 실행 파일은 공개 저장소에 올리지 마시와요.
 
 ### 폰트
 
-`fonts/hangul_12x12.png`는 Galmuri11로 만든 한글 오버레이랍니다. 설치할 때 로더 폰트의 한글 칸(U+AC00–D7A3, U+3131–318E)에 합쳐요. 아래 명령으로 오버레이를 다시 만들 수 있답니다.
+`fonts/hangul_12x12.png`는 Galmuri11로 만든 한글 오버레이랍니다. 설치할 때 로더 폰트의 한글 칸(U+AC00–D7A3, U+3131–318E)에 합쳐진답니다. 오버레이를 다시 만들고 싶으시다면 아래 명령을 실행하시와요.
 
 ```powershell
 python make_hangul_atlas.py --bdf fonts/Galmuri11.bdf --output "<새 오버레이 PNG>"
