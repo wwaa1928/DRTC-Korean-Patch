@@ -12,9 +12,9 @@
 | --- | --- |
 | 한글패치 | v0.3.1 |
 | 스팀 게임 빌드 | **UVULA `26825145`** · TRACHEA `24936165`는 [이전 패치](https://github.com/wwaa1928/DRTC-Korean-Patch/tree/bba45fd69301bbf9183fe4b00cbdcc4fceac937f)를 쓰시와요 |
-| 운영체제 | Windows · 스팀덱과 리눅스에서 Proton으로 실행하는 Windows판(실험적) |
+| 운영체제 | Windows · 스팀덱과 리눅스에서 네이티브판 또는 Proton으로 실행하는 Windows판(실험적) |
 
-스팀 정품의 순정 게임 파일과 **Python 3.10 이상**을 갖춰 주시와요. macOS, 리눅스 네이티브판, GOG 등 다른 배포판은 지원 범위 밖이랍니다. 이전 한글패치를 설치하셨다면 [먼저 제거](#6-삭제하는-법)하시와요. 두 겹으로 덮는다고 번역이 두 배로 호화로워지진 않는답니다.
+스팀 정품의 순정 게임 파일과 **Python 3.10 이상**을 갖춰 주시와요. macOS와 GOG 등 다른 배포판은 지원 범위 밖이랍니다. 이전 한글패치를 설치하셨다면 [먼저 제거](#6-삭제하는-법)하시와요. 두 겹으로 덮는다고 번역이 두 배로 호화로워지진 않는답니다.
 
 ## 패치와 모드 로더 받기
 
@@ -48,10 +48,13 @@ python install.py --game-root "C:\Program Files (x86)\Steam\steamapps\common\Dea
 
 ## 스팀덱과 리눅스에서 깔기 (실험적)
 
-리눅스에서는 테스트용 게임 폴더로 설치와 제거를 확인했사와요. Proton에서 실제 한글 화면이 뜨는지는 아직 충분히 확인하지 못했답니다. 스팀덱에서는 전원 메뉴에서 **데스크톱 모드**로 전환하고 진행하시와요.
+스팀덱에서는 전원 메뉴에서 **데스크톱 모드**로 전환하고 진행하시와요. Fedora에서는 기여자가 네이티브판의 한글 메뉴를 확인했사와요. 스팀덱과 Proton의 게임 실행 검증은 아직 제한적이랍니다.
 
-1. 스팀에서 게임 **속성 → 호환성**을 열고 **특정 Steam Play 호환성 도구 강제 사용**을 켜 Proton을 선택하시와요. Windows판을 내려받은 뒤 **설치된 파일 → 게임 파일 무결성 검사**를 실행하시와요. 설치와 플레이 중에는 Proton 설정을 유지해 주시와요.
-2. 위 [패치와 로더 받기](#패치와-모드-로더-받기)를 따라 압축을 푸시와요. 실행형 압축 파일이 리눅스에서 열리지 않으면 Windows에서 압축만 풀고 `1.MOD LOADER` 폴더를 옮겨 오시면 된답니다.
+1. 스팀에서 게임 **속성 → 호환성**을 열어 플레이할 버전을 선택하시와요.
+   - **네이티브판**은 **특정 Steam Play 호환성 도구 강제 사용**을 끄고, 게임 폴더에 `prog-linux`가 내려받아졌는지 확인하시와요. Proton판에 한글패치를 설치해 두셨다면 [먼저 제거](#6-삭제하는-법)한 뒤 전환하시와요.
+   - **Proton**은 같은 설정을 켜고 Proton을 선택하시와요. Windows판을 내려받으면 게임 폴더에 `prog.exe`가 생긴답니다. 설치와 플레이 중에는 Proton 설정을 유지하시와요.
+   - 버전을 바꿨다면 **설치된 파일 → 게임 파일 무결성 검사**를 실행하시와요.
+2. [패치와 로더 받기](#패치와-모드-로더-받기)를 따라 압축을 푸시와요. 실행형 압축 파일이 리눅스에서 열리지 않으면 Windows에서 압축만 풀고 `1.MOD LOADER` 폴더를 옮겨 오시면 된답니다.
 3. 게임을 끄고 패치 폴더에서 터미널을 여시와요. Dolphin에서는 **F4**를 누르면 된답니다. Python 3.10 이상과 `venv`가 필요하답니다. Debian/Ubuntu 계열에서 `venv`가 빠져 있다면 `sudo apt install python3-venv`로 설치하시와요.
 
 ```bash
@@ -59,19 +62,29 @@ python3 -m venv ~/drtc-venv
 ~/drtc-venv/bin/python -m pip install -r requirements.txt
 ```
 
-게임 폴더는 스팀의 **관리 → 로컬 파일 보기**에서 확인하시와요. SD 카드나 별도 라이브러리에 설치하셨다면 아래 예시 대신 그 경로를 쓰시와요. Flatpak 스팀의 기본 게임 경로는 `~/.var/app/com.valvesoftware.Steam/.local/share/Steam/steamapps/common/Death Road to Canada`랍니다. Dolphin에서는 **Ctrl+L**로 열린 폴더의 경로를 복사할 수 있사와요.
+게임 폴더는 스팀의 **관리 → 로컬 파일 보기**에서 확인하시와요. SD 카드나 Flatpak 스팀을 쓰신다면 여기서 확인한 실제 경로를 지정하시와요. Dolphin에서는 **Ctrl+L**로 열린 폴더의 경로를 복사할 수 있사와요.
 
 게임과 로더 경로를 고친 뒤 설치 검사를 실행하시와요.
 
 ```bash
-~/drtc-venv/bin/python install.py --game-root "$HOME/.local/share/Steam/steamapps/common/Death Road to Canada" --loader-root "$HOME/DRTC-Loader/1.MOD LOADER" --check
+~/drtc-venv/bin/python install.py --game-root "스팀에서 확인한 게임 폴더" --loader-root "$HOME/DRTC-Loader/1.MOD LOADER" --check
 ```
 
-검사가 성공하면 끝의 **`--check`를 `--apply`로 바꿔** 다시 실행하시와요. 설치가 끝나면 스팀에서 실행하면 된답니다. 스팀덱은 게임 모드로 돌아가셔도 좋사와요.
+검사가 성공하면 **`--check`를 `--apply`로 바꿔** 다시 실행하시와요. Proton판은 스팀에서 평소처럼 실행하시고, 네이티브판은 아래 실행 옵션을 넣어 주시와요.
+
+### 네이티브판 실행 옵션
+
+설치 도구는 네이티브판에 필요한 [Frida Gadget 17.19.0](https://github.com/frida/frida/releases/download/17.19.0/frida-gadget-17.19.0-linux-x86_64.so.xz)을 내려받아 해시를 검증한답니다. 파일을 따로 받았다면 검사와 설치 명령에 `--frida-gadget "받은 파일 경로"`를 함께 넣으시와요.
+
+스팀에서 게임 **속성 → 일반 → 실행 옵션**에 아래 한 줄을 입력하시와요. 스팀덱은 설정을 마친 뒤 게임 모드로 돌아가셔도 좋사와요.
+
+```bash
+LD_PRELOAD="$LD_PRELOAD:\$ORIGIN/dr2c-gadget.so" %command%
+```
 
 ## 6. 삭제하는 법
 
-영어판으로 돌아가시겠다니 조금 섭섭하지만, 돌아가는 길도 챙겨 두었사와요. 게임을 끄고 패치 폴더에서 명령창을 여시와요. 스팀덱·리눅스에서는 **Proton을 해제하기 전에** 제거를 마쳐 주시와요.
+영어판으로 돌아가시겠다니 조금 섭섭하지만, 돌아가는 길도 챙겨 두었사와요. 게임을 끄고 패치 폴더에서 명령창을 여시와요. 스팀덱·리눅스에서 Proton판을 쓰셨다면 **Proton을 해제하기 전에** 제거를 마쳐 주시와요.
 
 Windows PowerShell
 
@@ -87,22 +100,24 @@ python uninstall.py --game-root "게임 폴더" --check
 
 `"mode": "uninstall"`이 보이면 마지막 **`--check`를 `--apply`로 바꿔** 실행하시와요. 설치 도구가 바꾼 파일은 백업에서 복구하고, 추가한 파일은 제거한답니다. 백업을 지우려면 영어판이 정상으로 실행되는 것부터 확인하시와요.
 
+네이티브판에서는 스팀 실행 옵션에 추가했던 [한글패치 실행 옵션](#네이티브판-실행-옵션)도 지우시와요.
+
 중단이나 파일 잠금으로 복구가 끝나지 않았다면 **설치 기록과 백업을 보관**하시와요. 게임을 끄고 잠금을 해소한 다음 다시 `--check`부터 실행하시와요. 패치 파일이 바뀌었거나 백업 검증에 실패하면 제거 도구가 멈춘답니다.
 
 ## 7. 오류가 뜨면
 
 ### Steam 업데이트 후 갑자기 영어로 나온다면
 
-잘 나오던 한글이 온데간데없어졌다니요! v0.3.1은 Windows판이 켜질 때 확인 가능한 Steam 빌드 번호와 실행 파일·주요 원본 스크립트의 해시를 검사한답니다. Proton에서도 같은 검사를 거치며, 지원 기준과 다른 빌드나 파일을 발견하면 한글 로더를 건너뛴답니다. 게임 폴더에 **`drtc-ko-startup.log`**가 남아 있다면 거기서 사정을 확인하시와요.
+잘 나오던 한글이 온데간데없어졌다니요! Windows판, Proton판, 리눅스 네이티브판 모두 게임을 켤 때 확인 가능한 Steam 빌드 번호와 실행 파일·주요 원본 스크립트의 해시를 검사한답니다. 지원 기준과 다른 빌드나 파일을 발견하면 한글 로더를 건너뛴답니다. 게임 폴더에 **`drtc-ko-startup.log`**가 남아 있다면 거기서 사정을 확인하시와요.
 
 지원하는 빌드용 패치를 받은 뒤 [기존 패치를 제거](#6-삭제하는-법)하고 다시 설치하시와요. Steam이 `prog.exe`를 바꾸어 제거 검사에서 멈췄다면 아래 복구 순서를 따르시와요.
 
 ### 게임이 업데이트됐거나 Proton을 먼저 해제해 제거가 멈춘다면
 
-1. 스팀덱·리눅스라면 Proton을 다시 강제해 Windows판을 받아 두시와요.
+1. Proton판에 패치를 설치한 뒤 Proton을 해제하셨다면, 다시 Proton을 강제해 Windows판을 받아 두시와요. 네이티브판에서는 스팀에 추가했던 [한글패치 실행 옵션](#네이티브판-실행-옵션)을 지우시와요.
 2. 스팀에서 **속성 → 설치된 파일 → 게임 파일 무결성 검사**를 실행해 원본 파일을 복구하시와요.
 3. 아래 항목 중 기존 한글패치가 추가한 파일만 정리하시와요. 다른 모드도 쓰는 항목이라면 손대기 전에 백업의 `original/` 폴더를 확인하시와요.
-   - `dr2c-gadget.dll`, `dr2c-gadget.config`
+   - Windows판의 `dr2c-gadget.dll` 또는 네이티브판의 `dr2c-gadget.so`와 공통 설정 파일 `dr2c-gadget.config`
    - `mods/DRTC_KO/`, `mods/dr2c-mod-loader/`
    - `.drtc_ko_install.json` (Dolphin에서는 **Ctrl+H**로 숨김 파일을 표시하시와요)
    - 필요 없어진 한글패치 실행 로그 `drtc-ko-startup.log`
@@ -115,8 +130,9 @@ python uninstall.py --game-root "게임 폴더" --check
 | `python`을 찾을 수 없거나 Microsoft Store가 열림 | Python 설치와 PATH 설정을 확인하시와요. Windows에서 `py --version`이 실행된다면 명령어의 `python` 대신 `py`를 쓰시면 된답니다. |
 | `No module named 'polib'` 또는 `No module named 'PIL'` | 설치 명령에 쓸 Python으로 `-m pip install -r requirements.txt`를 다시 실행하시와요. |
 | `The target game is running` / `A prog.exe is running ... cannot be verified` | 게임을 완전히 종료하시와요. 어느 프로세스인지 확인할 수 없다는 오류가 나면 스팀에서 실행 중인 다른 게임도 종료하시와요. |
-| `Game root must be the folder containing prog.exe` | `prog.exe`가 바로 들어 있는 경로인지 확인하시와요. 스팀덱·리눅스에서는 Proton으로 Windows판을 먼저 받으셔야 한답니다. |
-| `Unsupported prog.exe SHA-256` / `Unsupported/modified English script` | 스팀에서 게임 파일 무결성 검사를 실행하고 지원 빌드인지 확인하시와요. |
+| `Game root must be the folder containing prog.exe or prog-linux` | Windows·Proton판의 `prog.exe` 또는 네이티브판의 `prog-linux`가 바로 들어 있는 경로인지 확인하시와요. |
+| `Unsupported prog.exe SHA-256` / `Unsupported prog-linux SHA-256` / `Unsupported/modified English script` | 스팀에서 게임 파일 무결성 검사를 실행하고 지원 빌드인지 확인하시와요. |
+| `urlopen error` / `HTTP Error` / `Frida gadget SHA-256 mismatch` | 네이티브판에 필요한 파일을 받지 못했거나 해시가 다르답니다. [실행 옵션 안내](#네이티브판-실행-옵션)의 Frida Gadget 파일을 받아 `--frida-gadget`으로 지정하시와요. |
 | `Loader SHA-256 mismatch or missing file` | V204.0 또는 V202.0의 원본 `1.MOD LOADER` 폴더인지 확인하시와요. |
 | `Download the loader into a separate folder outside the game` | 로더 폴더를 게임 폴더 바깥으로 옮기시와요. |
 | `Remove the existing Korean patch` / `An installation record or operation lock already exists` | [제거 안내](#6-삭제하는-법)를 따르시와요. 복구 중에는 게임 폴더의 설치 기록을 간직해 두시와요. |
@@ -129,6 +145,7 @@ python uninstall.py --game-root "게임 폴더" --check
 ## 8. 알려진 문제
 
 - 내부 판정에 쓰는 일부 이름이나 특성은 영어로 남고, 이름이 무작위로 들어가는 문장에는 `은(는)` 같은 조사가 보일 수 있답니다.
+- 네이티브판은 원문이 다른 특성 문장 10개가 영어로 남는답니다.
 - 한글 캐릭터 이름 입력과 처음부터 엔딩까지의 플레이는 아직 충분히 검증하지 못했사와요.
 - 오역을 발견하셨다면 어느 장면에서 나온 문장인지도 적어 주시와요. 게임 파일, 백업, 로더 배포본, 로컬 경로가 담긴 설치 기록은 첨부하지 마시와요.
 

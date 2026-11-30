@@ -20,7 +20,7 @@ _BOOT = b'export default require_index();\n'
 def guard_payload(payload, manifest):
     executable_hash = manifest['patched_exe_sha256']
     if executable_hash is None:
-        return
+        executable_hash = manifest['original_exe_sha256']
 
     entry = next(item for item in manifest['files'] if item['target'] == LOADER_ENTRY)
     path = payload / entry['source']
@@ -28,7 +28,6 @@ def guard_payload(payload, manifest):
     bundle = guard_loader_bundle(path.read_bytes(), manifest['game_build'], executable_hash, sources)
     path.write_bytes(bundle)
     entry['sha256'] = hashlib.sha256(bundle).hexdigest()
-    return True
 
 
 def guard_loader_bundle(bundle, game_build, executable_hash, source_hashes):
