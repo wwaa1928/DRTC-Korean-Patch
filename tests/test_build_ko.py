@@ -43,6 +43,31 @@ class BuildClassificationTests(unittest.TestCase):
             self.assertEqual(result['translated_script_entries'],1)
             self.assertEqual({row['source'] for row in result['ignored_translations']},{'Foo','Convert'})
 
+    def test_mixed_sources_do_not_match_either_supported_build(self):
+        with tempfile.TemporaryDirectory() as folder:
+            base = Path(folder)
+            source = base/'game'
+            (source/'deathforth').mkdir(parents=True)
+            first = 'deathforth/first.df'
+            second = 'deathforth/second.df'
+            old = b'old script'
+            new = b'new script'
+            (source/first).write_bytes(old)
+            (source/second).write_bytes(new)
+            old_hash = hashlib.sha256(old).hexdigest()
+            new_hash = hashlib.sha256(new).hexdigest()
+            summary = base/'summary.json'
+            summary.write_text(json.dumps({
+                'game_build': '26825145',
+                'source_sha256': {first: old_hash, second: old_hash},
+                'build_overrides': {'26930053': {first: new_hash, second: new_hash}},
+            }), encoding='utf-8')
+
+            output = base/'output'
+            with self.assertRaisesRegex(ValueError, f'Source SHA-256 mismatch: {second}'):
+                build_ko.build(source, None, summary, [], None, None, output)
+            self.assertFalse(output.exists())
+
 
 class SourceVariantTests(unittest.TestCase):
     """The Linux perkdef.df is the second listed hash and lacks some Windows lines."""

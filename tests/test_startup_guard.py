@@ -42,3 +42,4 @@ class StartupGuardTests(unittest.TestCase):
             guard_payload(payload, manifest)
             self.assertEqual(entry['sha256'], hashlib.sha256(path.read_bytes()).hexdigest())
             self.assertNotEqual(entry['sha256'], old_hash)
+            self.assertIn(b'"deathforth/events/common/UVULA.df":"source-hash"', path.read_bytes())

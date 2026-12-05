@@ -11,7 +11,7 @@
 | 항목 | 지원 범위 |
 | --- | --- |
 | 한글패치 | v0.3.1 |
-| 스팀 게임 빌드 | **UVULA `26825145`** · TRACHEA `24936165`는 [이전 패치](https://github.com/wwaa1928/DRTC-Korean-Patch/tree/bba45fd69301bbf9183fe4b00cbdcc4fceac937f)를 쓰시와요 |
+| 스팀 게임 빌드 | **UVULA `26825145`** · Windows판(`prog.exe`)은 **UVULA 핫픽스 `26930053`**도 지원한답니다. TRACHEA `24936165`는 [이전 패치](https://github.com/wwaa1928/DRTC-Korean-Patch/tree/bba45fd69301bbf9183fe4b00cbdcc4fceac937f)를 쓰시와요 |
 | 운영체제 | Windows · 스팀덱과 리눅스에서 네이티브판 또는 Proton으로 실행하는 Windows판(실험적) |
 
 스팀 정품의 순정 게임 파일과 **Python 3.10 이상**을 갖춰 주시와요. macOS와 GOG 등 다른 배포판은 지원 범위 밖이랍니다. 이전 한글패치를 설치하셨다면 [먼저 제거](#6-삭제하는-법)하시와요. 두 겹으로 덮는다고 번역이 두 배로 호화로워지진 않는답니다.
@@ -19,7 +19,7 @@
 ## 패치와 모드 로더 받기
 
 1. 이 저장소에서 **Code → Download ZIP**으로 한글패치를 받아 게임 폴더 바깥에 압축을 풀어 두시와요. `install.py`가 보이는 곳이 **패치 폴더**랍니다.
-2. [ハム님의 일본어 패치 배포 페이지](https://arkwright1.blog.fc2.com/blog-entry-1576.html)에서 **V204.0**을 받아 게임 폴더 바깥에 압축을 푸시와요. 기존에 받은 **V202.0**도 쓸 수 있답니다.
+2. [ハム님의 일본어 패치 배포 페이지](https://arkwright1.blog.fc2.com/blog-entry-1576.html)에서 **V204.2**를 받아 게임 폴더 바깥에 압축을 푸시와요. 이미 받아 두신 **V204.0**과 **V202.0** 로더도 쓸 수 있답니다.
 3. 일본어 패치 압축을 푼 곳에서 **`1.MOD LOADER` 폴더**를 찾으시와요. 그 안에 `dr2c-gadget.dll`과 `mods` 폴더가 나란히 보여야 마땅하답니다. 설치 명령의 `--loader-root`에는 이 폴더를 지정하시와요.
 
 **`prog_Patch.exe`는 실행하지 마시와요.** 이름이 제법 그럴듯해도 게임 실행 파일을 다루는 일은 한글패치 설치 도구의 몫이랍니다. 로더도 해시를 검사하니 받은 그대로 두시와요.
@@ -133,7 +133,7 @@ python uninstall.py --game-root "게임 폴더" --check
 | `Game root must be the folder containing prog.exe or prog-linux` | Windows·Proton판의 `prog.exe` 또는 네이티브판의 `prog-linux`가 바로 들어 있는 경로인지 확인하시와요. |
 | `Unsupported prog.exe SHA-256` / `Unsupported prog-linux SHA-256` / `Unsupported/modified English script` | 스팀에서 게임 파일 무결성 검사를 실행하고 지원 빌드인지 확인하시와요. |
 | `urlopen error` / `HTTP Error` / `Frida gadget SHA-256 mismatch` | 네이티브판에 필요한 파일을 받지 못했거나 해시가 다르답니다. [실행 옵션 안내](#네이티브판-실행-옵션)의 Frida Gadget 파일을 받아 `--frida-gadget`으로 지정하시와요. |
-| `Loader SHA-256 mismatch or missing file` | V204.0 또는 V202.0의 원본 `1.MOD LOADER` 폴더인지 확인하시와요. |
+| `Loader SHA-256 mismatch or missing file` | V204.2, V204.0 또는 V202.0의 원본 `1.MOD LOADER` 폴더인지 확인하시와요. |
 | `Download the loader into a separate folder outside the game` | 로더 폴더를 게임 폴더 바깥으로 옮기시와요. |
 | `Remove the existing Korean patch` / `An installation record or operation lock already exists` | [제거 안내](#6-삭제하는-법)를 따르시와요. 복구 중에는 게임 폴더의 설치 기록을 간직해 두시와요. |
 | `Backup root must be a new, nonexistent folder` | `--backup-root`를 아직 존재하지 않는 경로로 바꾸시와요. |

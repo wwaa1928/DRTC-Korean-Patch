@@ -9,7 +9,7 @@ import sys
 sys.dont_write_bytecode=True
 import polib
 from tools.source_lexer import lex_literals, classify_literal
-from tools.installer_common import allowed_hashes
+from tools.installer_common import allowed_hashes, source_builds
 from PIL import Image
 
 FORMAT = re.compile(r"(?<!\d)%(?:\d+\$)?[-+#0']*(?:\d+|\*)?(?:\.(?:\d+|\*))?(?:hh|h|ll|l|j|z|t|L)?[diuoxXfFeEgGaAcspn%]")
@@ -98,16 +98,24 @@ def build(source, inventory, summary, po_paths, atlas_path, language_json, outpu
     for protected_root in (source,release):
         if output==protected_root or output.is_relative_to(protected_root) or protected_root.is_relative_to(output):
             raise ValueError('Output must not overlap the game or release folder.')
-    hashes=json.loads(summary.read_text('utf-8'))['source_sha256']
-    original={};variants=set()
-    for rel,expected in hashes.items():
+    builds = source_builds(summary)
+    candidates = list(builds)
+    original = {}
+    digests = {}
+    for rel in next(iter(builds.values())):
         safe_relative(rel)
-        b=(source/rel).read_bytes()
-        digest,allowed=hashlib.sha256(b).hexdigest(),allowed_hashes(expected)
-        if digest not in allowed:
+        data = (source/rel).read_bytes()
+        digest = hashlib.sha256(data).hexdigest()
+        candidates = [build for build in candidates if digest in allowed_hashes(builds[build][rel])]
+        if not candidates:
             raise ValueError(f'Source SHA-256 mismatch: {rel}; no output written.')
-        if digest!=allowed[0]:variants.add(rel)
-        original[rel]=b
+        original[rel] = data
+        digests[rel] = digest
+    if len(candidates) != 1:
+        raise ValueError('Source hashes match multiple supported builds; no output written.')
+    game_build = candidates[0]
+    hashes = builds[game_build]
+    variants = {rel for rel, digest in digests.items() if digest != allowed_hashes(hashes[rel])[0]}
     if inventory is None:
         quoted_words={m.group(1) for b in original.values() for m in re.finditer(rb'(?m)^[ \t]*:[ \t]+("[^"\s]+)(?=\s|$)',b)}
         rows=[]
@@ -241,7 +249,7 @@ def build(source, inventory, summary, po_paths, atlas_path, language_json, outpu
               'author':'wwaa1928, wwwwwwwoooo','dr2cRuntime':'resources-only','type':'commonjs','main':'index.js'}
     (output/'package.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2),'utf-8')
     (output/'index.js').write_text('// Resource-only package; hooks are supplied by the installed mod loader.\n','utf-8')
-    record={'source_df_hashes_verified':len(hashes),'translated_script_entries':len(translations),
+    record={'game_build':game_build,'source_df_hashes_verified':len(hashes),'translated_script_entries':len(translations),
             'replaced_literal_occurrences':sum(len(v) for v in replacements.values()),'generated_df_files':len(changed),
             'native_po_entries_applied':applied_native,'blank_or_fuzzy_translations':'keep English',
             'empty_sentinel_entries':empty_entries,'compared_string_block_count':len(compared),
@@ -279,7 +287,7 @@ def verified_loader(loader_root):
         if actual not in allowed:
             raise ValueError(
                 f'Loader SHA-256 mismatch or missing file: {rel}; '
-                'use the unmodified V204.0 or V202.0 loader folder.'
+                'use the unmodified V204.2, V204.0, or V202.0 loader folder.'
             )
         verified[rel] = actual
     return root, verified

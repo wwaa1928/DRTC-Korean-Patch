@@ -1,5 +1,10 @@
 {
   "game_build": "26825145",
+  "build_overrides": {
+    "26930053": {
+      "deathforth/events/common/UVULA.df": "5c15cff3d97eb3c082dec058b8641eed8587534fc21891ee3176c460b1357f49"
+    }
+  },
   "source_sha256": {
     "deathforth/base.df": "7f3ee0ca0d594cc9a3e9dbb347ceffa0138e857130298e4128b2e1a931def173",
     "deathforth/blurb/aggressive.df": "792c20a533230cbdb8561e73ec269eddf670b7010891ed95ac134855979e7f08",

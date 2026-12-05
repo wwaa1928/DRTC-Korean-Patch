@@ -1,5 +1,5 @@
 {
-  "reference": "V204.0 or V202.0 loader folder downloaded by the user",
+  "reference": "V204.2, V204.0, or V202.0 loader folder downloaded by the user",
   "files": {
     "dr2c-gadget.config": "00120b9a439b0480c4ab6fc2284264795a1c0199bca9b8e70b36c0c152f0042f",
     "dr2c-gadget.dll": "948ecc43d135e9269f6754f3594b0ffea44c5c787fa56f11816cb6309a4d8f32",
