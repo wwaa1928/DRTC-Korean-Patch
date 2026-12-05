@@ -18,7 +18,7 @@
 
 ## 패치와 모드 로더 받기
 
-1. 이 저장소에서 **Code → Download ZIP**으로 한글패치를 받아 게임 폴더 바깥에 압축을 풀어 두시와요. `install.py`가 보이는 곳이 **패치 폴더**랍니다.
+1. [GitHub의 v0.3.1 릴리즈](https://github.com/wwaa1928/DRTC-Korean-Patch/releases/tag/v0.3.1)를 여시와요. **Assets** 아래의 **Source code (zip)**을 받아 게임 폴더 바깥에 압축을 푸시와요. `install.py`가 보이는 곳이 **패치 폴더**랍니다.
 2. [ハム님의 일본어 패치 배포 페이지](https://arkwright1.blog.fc2.com/blog-entry-1576.html)에서 **V204.2**를 받아 게임 폴더 바깥에 압축을 푸시와요. 이미 받아 두신 **V204.0**과 **V202.0** 로더도 쓸 수 있답니다.
 3. 일본어 패치 압축을 푼 곳에서 **`1.MOD LOADER` 폴더**를 찾으시와요. 그 안에 `dr2c-gadget.dll`과 `mods` 폴더가 나란히 보여야 마땅하답니다. 설치 명령의 `--loader-root`에는 이 폴더를 지정하시와요.
 
