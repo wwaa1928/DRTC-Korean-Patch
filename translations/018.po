@@ -96,7 +96,7 @@ msgstr " 몸속에서 뭔가 터지는 걸."
 #: deathforth/events/inner/gymloc.df:56
 msgctxt "deathforth/events/inner/gymloc.df"
 msgid "I.T.B.A.B.Y.J.P."
-msgstr "I.T.B.A.B.Y.J.P."
+msgstr "오늘은 역기 드는 날"
 
 #: deathforth/events/inner/gymloc.df:58
 msgctxt "deathforth/events/inner/gymloc.df"

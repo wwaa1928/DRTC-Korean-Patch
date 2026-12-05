@@ -580,7 +580,7 @@ msgstr "친숙한 캐릭터 익스트림 클리어"
 #: deathforth/events/finale/end-of-the-road.df:155
 msgctxt "deathforth/events/finale/end-of-the-road.df"
 msgid "K*E*P*A Mode completed"
-msgstr "K*E*P*A 모드 클리어"
+msgstr "케*파 모드 클리어"
 
 #: deathforth/events/finale/end-of-the-road.df:165
 msgctxt "deathforth/events/finale/end-of-the-road.df"
@@ -701,7 +701,7 @@ msgstr "친숙한 캐릭터 EX 연승: "
 #: deathforth/events/finale/end-of-the-road.df:369
 msgctxt "deathforth/events/finale/end-of-the-road.df"
 msgid "K*E*P*A Win Streak: "
-msgstr "K*E*P*A 연승: "
+msgstr "케*파 연승: "
 
 #: deathforth/events/finale/end-of-the-road.df:373
 msgctxt "deathforth/events/finale/end-of-the-road.df"
@@ -816,7 +816,7 @@ msgstr "친숙한 캐릭터 익스트림 클리어!"
 #: deathforth/events/finale/end-of-the-road.df:472
 msgctxt "deathforth/events/finale/end-of-the-road.df"
 msgid "K*E*P*A COMPLETE!"
-msgstr "K*E*P*A 클리어!"
+msgstr "케*파 클리어!"
 
 #: deathforth/events/finale/end-of-the-road.df:476
 msgctxt "deathforth/events/finale/end-of-the-road.df"

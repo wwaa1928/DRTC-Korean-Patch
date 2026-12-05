@@ -2583,7 +2583,7 @@ msgstr "은(는) 이 문서가 비밀 조직에 관한 거라고 주장한다. �
 #: deathforth/events/common/OMENTUM.df:651
 msgctxt "deathforth/events/common/OMENTUM.df"
 msgid "S*T*I*N*K*L*E"
-msgstr "S*T*I*N*K*L*E"
+msgstr "스*팅*클"
 
 #: deathforth/events/common/OMENTUM.df:651
 msgctxt "deathforth/events/common/OMENTUM.df"

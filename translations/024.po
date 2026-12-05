@@ -342,7 +342,7 @@ msgstr "내 무기는 내가 챙겨 왔어!"
 #: deathforth/events/trade/camp-recruit.df:546
 msgctxt "deathforth/events/trade/camp-recruit.df"
 msgid "MooD"
-msgstr "MooD"
+msgstr "무드"
 
 #: deathforth/events/trade/camp-recruit.df:548
 msgctxt "deathforth/events/trade/camp-recruit.df"

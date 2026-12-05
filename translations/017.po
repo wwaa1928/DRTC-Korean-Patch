@@ -1756,7 +1756,7 @@ msgstr "데스플로저널"
 #: deathforth/events/inner/arcadeloc.df:18
 msgctxt "deathforth/events/inner/arcadeloc.df"
 msgid "U*L*T*R*A*D*E*A*T*H"
-msgstr "U*L*T*R*A*D*E*A*T*H"
+msgstr "울*트*라*데*스"
 
 #: deathforth/events/inner/arcadeloc.df:23
 msgctxt "deathforth/events/inner/arcadeloc.df"

@@ -881,3 +881,191 @@ msgstr "겜돌이"
 msgctxt "deathforth/gamemodes.df"
 msgid "Kepa"
 msgstr "케파"
+
+#: deathforth/charfilt.df:450
+msgctxt "deathforth/charfilt.df"
+msgid "J*L*B"
+msgstr "제*엘*비"
+
+#: deathforth/charmisc.df:269
+msgctxt "deathforth/charmisc.df"
+msgid "R*O*U*S"
+msgstr "알*오*유*에스"
+
+#: deathforth/charmisc.df:269
+msgctxt "deathforth/charmisc.df"
+msgid "Gnort"
+msgstr "그노트"
+
+#: deathforth/charmisc.df:863
+msgctxt "deathforth/charmisc.df"
+msgid "Bort"
+msgstr "보트"
+
+#: deathforth/charmisc.df:2440
+msgctxt "deathforth/charmisc.df"
+msgid "Groveler"
+msgstr "그로블러"
+
+#: deathforth/charstatmods.df:1384 deathforth/charstatmods.df:1420
+msgctxt "deathforth/charstatmods.df"
+msgid "R#ck"
+msgstr "리#크"
+
+#: deathforth/events/OPPmode.df:232
+msgctxt "deathforth/events/OPPmode.df"
+msgid "G***"
+msgstr "지***"
+
+#: deathforth/events/OPPmode.df:386
+msgctxt "deathforth/events/OPPmode.df"
+msgid "Also Gnomey"
+msgstr "또 노미"
+
+#: deathforth/events/OPPmode.df:91 deathforth/events/OPPmode.df:390
+msgctxt "deathforth/events/OPPmode.df"
+msgid "Anime-chan"
+msgstr "애니쨩"
+
+#: deathforth/events/OPPmode.df:417
+msgctxt "deathforth/events/OPPmode.df"
+msgid "Cluck-cluck"
+msgstr "꼬꼬댁"
+
+#: deathforth/events/OPPmode.df:418
+msgctxt "deathforth/events/OPPmode.df"
+msgid "Punchzerker"
+msgstr "주먹 광전사"
+
+#: deathforth/events/OPPmode.df:419
+msgctxt "deathforth/events/OPPmode.df"
+msgid "Sans Undertale"
+msgstr "샌즈 언더테일"
+
+#: deathforth/events/OPPmode.df:422
+msgctxt "deathforth/events/OPPmode.df"
+msgid "Mountie"
+msgstr "기마경찰"
+
+#: deathforth/events/OPPmode.df:423
+msgctxt "deathforth/events/OPPmode.df"
+msgid "Genie"
+msgstr "지니"
+
+#: deathforth/events/OPPmode.df:428
+msgctxt "deathforth/events/OPPmode.df"
+msgid "The Fly"
+msgstr "더 플라이"
+
+#: deathforth/events/OPPmode.df:431
+msgctxt "deathforth/events/OPPmode.df"
+msgid "Fly"
+msgstr "플라이"
+
+#: deathforth/events/OPPmode.df:432
+msgctxt "deathforth/events/OPPmode.df"
+msgid "The"
+msgstr "더"
+
+#: deathforth/events/OPPmode.df:437
+msgctxt "deathforth/events/OPPmode.df"
+msgid "Mecha Mountie"
+msgstr "메카 기마경찰"
+
+#: deathforth/events/OPPmode.df:482
+msgctxt "deathforth/events/OPPmode.df"
+msgid "T*L*B"
+msgstr "티*엘*비"
+
+#: deathforth/events/OPPmode.df:485
+msgctxt "deathforth/events/OPPmode.df"
+msgid "Fencer"
+msgstr "검객"
+
+#: deathforth/events/OPPmode.df:489
+msgctxt "deathforth/events/OPPmode.df"
+msgid "Debutante"
+msgstr "사교계 아가씨"
+
+#: deathforth/events/OPPmode.df:87 deathforth/events/OPPmode.df:491
+msgctxt "deathforth/events/OPPmode.df"
+msgid "L@nk"
+msgstr "링@크"
+
+#: deathforth/events/OPPmode.df:493
+msgctxt "deathforth/events/OPPmode.df"
+msgid "Some Guy"
+msgstr "어떤 녀석"
+
+#: deathforth/events/OPPmode.df:494
+msgctxt "deathforth/events/OPPmode.df"
+msgid "Champ"
+msgstr "챔피언"
+
+#: deathforth/events/OPPmode.df:500
+msgctxt "deathforth/events/OPPmode.df"
+msgid "Sumo"
+msgstr "스모 선수"
+
+#: deathforth/events/OPPmode.df:501
+msgctxt "deathforth/events/OPPmode.df"
+msgid "Rambeaux"
+msgstr "랑보"
+
+#: deathforth/events/OPPmode.df:502
+msgctxt "deathforth/events/OPPmode.df"
+msgid "Redonk"
+msgstr "리동크"
+
+#: deathforth/events/OPPmode.df:523
+msgctxt "deathforth/events/OPPmode.df"
+msgid "Goat"
+msgstr "염소"
+
+#: deathforth/events/exterior/region/road-long.df:8
+msgctxt "deathforth/events/exterior/region/road-long.df"
+msgid "Mountie"
+msgstr "기마경찰"
+
+#: deathforth/events/finale/end-of-the-road.df:55
+msgctxt "deathforth/events/finale/end-of-the-road.df"
+msgid "Mountie"
+msgstr "기마경찰"
+
+#: deathforth/events/rareloc/region/alien.df:70
+msgctxt "deathforth/events/rareloc/region/alien.df"
+msgid "MiB"
+msgstr "맨 인 블랙"
+
+#: deathforth/events/rareloc/region/city-bruce.df:18
+msgctxt "deathforth/events/rareloc/region/city-bruce.df"
+msgid "Bryce Lu"
+msgstr "브라이스 루"
+
+#: deathforth/events/sc/cyoa-screcruit1.df:89
+#: deathforth/events/sc/cyoa-screcruit1.df:110
+msgctxt "deathforth/events/sc/cyoa-screcruit1.df"
+msgid "T*L*B"
+msgstr "티*엘*비"
+
+#: deathforth/events/sc/cyoa-screcruit4.df:19
+msgctxt "deathforth/events/sc/cyoa-screcruit4.df"
+msgid "G***"
+msgstr "지***"
+
+#: deathforth/events/trade/trader-camp-region-special6.df:230
+#: deathforth/events/trade/trader-camp-region-special6.df:253
+msgctxt "deathforth/events/trade/trader-camp-region-special6.df"
+msgid "Smellberto"
+msgstr "스멜베르토"
+
+#: deathforth/events/trade/trader-camp-region-special6.df:235
+#: deathforth/events/trade/trader-camp-region-special6.df:254
+msgctxt "deathforth/events/trade/trader-camp-region-special6.df"
+msgid "Harry Hamm"
+msgstr "해리 햄"
+
+#: deathforth/weapondef/Sycamore_repo.df:2854
+msgctxt "deathforth/weapondef/Sycamore_repo.df"
+msgid "Fracture"
+msgstr "프랙처"
