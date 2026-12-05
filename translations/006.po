@@ -1584,12 +1584,12 @@ msgstr "한 줄로 늘어선, 손대지 않은 무덤 세 개가 있다. 이름�
 #: deathforth/don/events/common/015-graves.df:77
 msgctxt "deathforth/don/events/common/015-graves.df"
 msgid "--GRID"
-msgstr "--GRID"
+msgstr "--그리드"
 
 #: deathforth/don/events/common/015-graves.df:77
 msgctxt "deathforth/don/events/common/015-graves.df"
 msgid "NICHOLAS"
-msgstr "NICHOLAS"
+msgstr "니컬러스"
 
 #: deathforth/don/events/common/015-graves.df:77
 msgctxt "deathforth/don/events/common/015-graves.df"
@@ -1599,7 +1599,7 @@ msgstr ", "
 #: deathforth/don/events/common/015-graves.df:77
 msgctxt "deathforth/don/events/common/015-graves.df"
 msgid "LUI--"
-msgstr "LUI--"
+msgstr "루이--"
 
 #: deathforth/don/events/common/015-graves.df:80
 msgctxt "deathforth/don/events/common/015-graves.df"

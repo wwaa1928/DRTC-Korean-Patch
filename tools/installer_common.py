@@ -324,6 +324,12 @@ def load_payload(payload_root):
             raise ValueError('Unexpected source-script path.')
         for h in allowed_hashes(value):validate_hash(h)
     native=manifest['original_exe_sha256']==LINUX_EXE_SHA256
+    name_paths = {'data/fnames.txt', 'data/mnames.txt'}
+    name_sources = manifest.get('random_name_source_sha256', {})
+    if not isinstance(name_sources, dict) or name_sources.keys() - name_paths:
+        raise ValueError('Unexpected random-name source inventory.')
+    for digest in name_sources.values():
+        validate_hash(digest)
     entries=manifest.get('files',[]);names=set()
     for entry in entries:
         rel=safe_relative(entry['target']);src=safe_relative(entry['source'])
@@ -341,6 +347,9 @@ def load_payload(payload_root):
         p=target(root,src)
         if not p.is_file() or file_sha(p)!=entry['sha256']:
             raise ValueError(f'Payload file SHA-256 mismatch: {src}')
+    packaged_names = {rel for rel in name_paths if 'mods/drtc_ko/assets/dr2c/'+rel in names}
+    if packaged_names != name_sources.keys():
+        raise ValueError('Random-name overlays differ from the verified source inventory.')
     if not {'dr2c-gadget.so' if native else 'dr2c-gadget.dll','dr2c-gadget.config','mods/dr2c-mod-loader/index.js','mods/drtc_ko/package.json'}<=names:
         raise ValueError('Required loader/Korean mod payload files are missing.')
     return root,manifest
@@ -361,6 +370,9 @@ def preflight(game,payload_root,backup_root=None):
         if not p.is_file() or file_sha(p) not in allowed_hashes(expected):
             raise ValueError(f'Unsupported/modified English script: {rel}')
     snapshot,dirs=tree(root)
+    for rel, expected in definition.get('random_name_source_sha256', {}).items():
+        if snapshot.get(rel, {}).get('sha256') != expected:
+            raise ValueError(f'Random-name table changed during preparation: {rel}')
     stamp=datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
     backup=(Path(backup_root) if backup_root else root.parent/(root.name+'_KO_backup_'+stamp)).resolve()
     if backup.exists():raise ValueError('Backup root must be a new, nonexistent folder.')

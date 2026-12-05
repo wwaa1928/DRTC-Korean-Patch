@@ -51,6 +51,40 @@ class BuildClassificationTests(unittest.TestCase):
             self.assertEqual(result['translated_script_entries'],1)
             self.assertEqual({row['source'] for row in result['ignored_translations']},{'Foo','Convert'})
 
+    def test_protected_weapon_name_translates_only_as_an_event_title(self):
+        code = (b'"Chainsaw Hand" cyoa-title!\n'
+                b'"Chainsaw Hand" .perk!\n'
+                b'"Chainsaw Hand" print\n')
+        with tempfile.TemporaryDirectory() as folder:
+            result, generated = run_build(
+                Path(folder), code, [('Chainsaw Hand', '전기톱 손')],
+                rel='deathforth/events/sc/cyoa-screcruit5.df',
+            )
+        self.assertEqual(generated, code.decode().replace(
+            '"Chainsaw Hand" cyoa-title!', '"전기톱 손" cyoa-title!'))
+        self.assertEqual(result['replaced_literal_occurrences'], 1)
+
+    def test_protected_display_rule_refuses_a_moved_title(self):
+        with tempfile.TemporaryDirectory() as folder:
+            with self.assertRaisesRegex(ValueError, 'Protected display site changed'):
+                run_build(Path(folder), b'"Chainsaw Hand" print\n',
+                          [('Chainsaw Hand', '전기톱 손')],
+                          rel='deathforth/events/sc/cyoa-screcruit5.df')
+
+    def test_trader_rename_localizes_the_name_and_its_choice(self):
+        code = (b'"Smellberto" deltrarecruit-rename\n'
+                b'choice( "Smellberto" )choice: name-one\n'
+                b'"Bad " pchar .name@ $cat pchar .name!\n')
+        with tempfile.TemporaryDirectory() as folder:
+            result, generated = run_build(
+                Path(folder), code, [('Smellberto', '스멜베르토'), ('Bad ', '나쁜 ')],
+                character_names=[('Smellberto', '스멜베르토')],
+                rel='deathforth/events/trade/trader-camp-region-special6.df',
+            )
+        self.assertEqual(generated, code.decode().replace(
+            'Smellberto', '스멜베르토').replace('"Bad "', '"나쁜 "'))
+        self.assertEqual(result['replaced_literal_occurrences'], 3)
+
     def test_character_catalog_translates_only_the_name_setter(self):
         with tempfile.TemporaryDirectory() as folder:
             code = (b'"Demolitionist" <- chara .name!\n'
@@ -135,6 +169,45 @@ class SourceVariantTests(unittest.TestCase):
     def test_primary_source_refuses_unknown_lines(self):
         with tempfile.TemporaryDirectory() as folder,self.assertRaisesRegex(ValueError,'Unknown or technical source'):
             run_build(Path(folder),self.code,self.entries)
+
+
+class RandomNameTableTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.source = self.root/'game'/'data'
+        self.source.mkdir(parents=True)
+        self.translations = self.root/'translations'
+        self.translations.mkdir()
+        names = {'fnames.txt': ['Ann', 'Pat', 'Ann'], 'mnames.txt': ['Pat', 'Jo']}
+        inventories = {filename: (len(rows), hashlib.sha256('\n'.join(rows).encode()).hexdigest())
+                       for filename, rows in names.items()}
+        patcher = patch.object(build_ko, 'RANDOM_NAME_TABLES', inventories)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        (self.source/'fnames.txt').write_bytes(b'Ann\r\nPat\r\nAnn\r\n')
+        (self.source/'mnames.txt').write_bytes(b'Pat\nJo\n')
+        (self.translations/'fnames.txt').write_text('앤\n팻\n앤\n', encoding='utf-8')
+        (self.translations/'mnames.txt').write_text('팻\n조\n', encoding='utf-8')
+
+    def test_localizes_rows_with_original_order_duplicates_and_line_endings(self):
+        overlays, skipped = build_ko.random_name_overlays(self.source.parent, self.translations)
+        self.assertEqual(skipped, [])
+        self.assertEqual(overlays['data/fnames.txt'][0], '앤\r\n팻\r\n앤\r\n'.encode())
+        self.assertEqual(overlays['data/mnames.txt'][0], '팻\n조\n'.encode())
+        self.assertEqual(overlays['data/fnames.txt'][1], hashlib.sha256(b'Ann\r\nPat\r\nAnn\r\n').hexdigest())
+
+    def test_custom_source_is_left_to_the_game(self):
+        (self.source/'mnames.txt').write_bytes(b'Jo\nPat\n')
+        overlays, skipped = build_ko.random_name_overlays(self.source.parent, self.translations)
+        self.assertEqual(skipped, ['mnames.txt'])
+        self.assertEqual(set(overlays), {'data/fnames.txt'})
+
+    def test_duplicate_names_must_have_the_same_spelling(self):
+        (self.translations/'mnames.txt').write_text('패트\n조\n', encoding='utf-8')
+        with self.assertRaisesRegex(ValueError, 'Inconsistent Korean spelling'):
+            build_ko.random_name_overlays(self.source.parent, self.translations)
 
 
 class LoaderVerificationTests(unittest.TestCase):

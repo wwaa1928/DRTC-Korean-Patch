@@ -2488,3 +2488,23 @@ msgstr "나무 몽둥이"
 msgctxt "blowtorch"
 msgid "blowtorch"
 msgstr "토치"
+
+msgctxt "Music"
+msgid "Music"
+msgstr "음악"
+
+msgctxt "PRESS!"
+msgid "PRESS!"
+msgstr "누르세요!"
+
+msgctxt "IN USE"
+msgid "IN USE"
+msgstr "사용 중"
+
+msgctxt "Settings have been reset"
+msgid "Settings have been reset"
+msgstr "설정이 초기화됐습니다"
+
+msgctxt "Nuts"
+msgid "Nuts"
+msgstr "이런"
