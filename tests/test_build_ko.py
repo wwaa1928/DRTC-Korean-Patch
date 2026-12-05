@@ -12,10 +12,10 @@ import polib
 import build_ko
 
 
-def run_build(base,code,entries,source_hashes=None):
+def run_build(base,code,entries,source_hashes=None,*,character_names=None,rel='deathforth/test.df'):
     """Build test.df from code and (msgid, msgstr) entries. Return the build record and the generated text."""
-    source=base/'source';(source/'deathforth').mkdir(parents=True)
-    rel='deathforth/test.df'
+    source = base/'source'
+    (source/rel).parent.mkdir(parents=True)
     (source/rel).write_bytes(code)
     summary=base/'summary.json'
     summary.write_text(json.dumps({'source_sha256':{rel:source_hashes or hashlib.sha256(code).hexdigest()}}),encoding='utf-8')
@@ -27,7 +27,15 @@ def run_build(base,code,entries,source_hashes=None):
     atlas=base/'font.png';Image.new('RGBA',(3072,3072),(255,255,255,255)).save(atlas)
     language=base/'lang.json'
     language.write_text(json.dumps({'string_literal':{'en':{}}}),encoding='utf-8')
-    result=build_ko.build(source,None,summary,[po_path],atlas,language,base/'output')
+    character_po = None
+    if character_names is not None:
+        character_po = base/'character-names.po'
+        names = polib.POFile()
+        for msgid, msgstr in character_names:
+            names.append(polib.POEntry(msgctxt=rel, msgid=msgid, msgstr=msgstr))
+        names.save(str(character_po))
+    result=build_ko.build(source,None,summary,[po_path],atlas,language,base/'output',
+                          character_names_po=character_po)
     return result,(base/'output/assets/dr2c'/rel).read_text(encoding='utf-8')
 
 
@@ -42,6 +50,49 @@ class BuildClassificationTests(unittest.TestCase):
             self.assertIn('"\uc778\uc0ac" print',generated)
             self.assertEqual(result['translated_script_entries'],1)
             self.assertEqual({row['source'] for row in result['ignored_translations']},{'Foo','Convert'})
+
+    def test_character_catalog_translates_only_the_name_setter(self):
+        with tempfile.TemporaryDirectory() as folder:
+            code = (b'"Demolitionist" <- chara .name!\n'
+                    b'"Demolitionist" print\n'
+                    b'chara .name@ "Demolitionist" $= if noop then\n'
+                    b'"OtherName" recruitee .name!\n')
+            result, generated = run_build(
+                Path(folder), code, [('OtherName', '다른이름')],
+                character_names=[('Demolitionist', '폭파 전문가')],
+            )
+            self.assertEqual(generated, code.decode().replace(
+                '"Demolitionist" <- chara', '"폭파 전문가" <- chara'))
+            self.assertEqual(result['translated_script_entries'], 1)
+            self.assertEqual([row['source'] for row in result['ignored_translations']], ['OtherName'])
+
+    def test_character_catalog_rejects_protected_names_and_display_literals(self):
+        for name, message in [('???', 'Protected character name'),
+                              ('Greeting', 'Invalid character name assignment')]:
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as folder:
+                with self.assertRaisesRegex(ValueError, message):
+                    run_build(Path(folder), b'"???" recruitee .name!\n"Greeting" print\n', [],
+                              character_names=[(name, '인사')])
+
+    def test_character_name_comparison_accepts_old_and_new_names(self):
+        with tempfile.TemporaryDirectory() as folder:
+            code = (b'recruitee .name@ "Ninja" $= if noop then;\n'
+                    b'opprecruit .ninjaify "Ninja" rename -2 movex\n'
+                    b'"Ninja" print\n')
+            result, generated = run_build(
+                Path(folder), code, [], character_names=[('Ninja', '닌자')],
+                rel='deathforth/events/OPPmode.df',
+            )
+            self.assertEqual(generated, 'recruitee .name@ dup "Ninja" $= swap "닌자" $= or if noop then;\n'
+                                        'opprecruit .ninjaify "닌자" rename -2 movex\n'
+                                        '"Ninja" print\n')
+            self.assertEqual(result['replaced_literal_occurrences'], 2)
+
+    def test_renamed_character_requires_its_event_comparison(self):
+        with tempfile.TemporaryDirectory() as folder:
+            with self.assertRaisesRegex(ValueError, 'Missing character name comparison'):
+                run_build(Path(folder), b'"Ninja" recruitee .name!\n', [],
+                          character_names=[('Ninja', '닌자')])
 
     def test_mixed_sources_do_not_match_either_supported_build(self):
         with tempfile.TemporaryDirectory() as folder:
