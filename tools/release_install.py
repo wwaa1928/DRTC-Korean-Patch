@@ -43,10 +43,11 @@ def prepare_payload(game,loader,payload,gadget=None):
     if native:
         common.target(payload,'loader/dr2c-gadget.so').write_bytes(linux_gadget(gadget))
         entries.append({'source':'loader/dr2c-gadget.so','target':'dr2c-gadget.so','sha256':GADGET_SHA256})
-    expected=common.read_json(RELEASE_ROOT/'data/expected_source.json')
-    manifest={'schema':1,'game_build':expected['game_build'],
+    game_build = record['game_build']
+    manifest={'schema':1,'game_build':game_build,
         'original_exe_sha256':common.LINUX_EXE_SHA256 if native else common.ORIGINAL_EXE,
-        'patched_exe_sha256':None if native else common.PATCHED_EXE,'source_sha256':expected['source_sha256'],'files':entries}
+        'patched_exe_sha256':None if native else common.PATCHED_EXE,
+        'source_sha256':common.source_builds()[game_build],'files':entries}
     guard_payload(payload, manifest)
     (payload/'manifest.json').write_bytes(common.json_bytes(manifest))
     return record
@@ -111,7 +112,7 @@ class _Art(argparse.Action):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--game-root',type=Path,required=True)
-    parser.add_argument('--loader-root',type=Path,required=True,help='Unmodified V204.0 or V202.0 loader folder.')
+    parser.add_argument('--loader-root',type=Path,required=True,help='Unmodified V204.2, V204.0, or V202.0 loader folder.')
     parser.add_argument('--backup-root',type=Path,help='New nonexistent directory; defaults to a timestamped game sibling.')
     parser.add_argument('--frida-gadget',type=Path,help='Native Linux only: local frida-gadget-17.19.0-linux-x86_64.so.xz; downloaded when omitted.')
     mode=parser.add_mutually_exclusive_group()

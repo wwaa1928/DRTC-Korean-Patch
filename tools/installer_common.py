@@ -292,18 +292,32 @@ def release_lock(root,token):
     if path.exists() and path.read_text('ascii')==token:path.unlink()
 
 
+def source_builds(summary=None):
+    if summary is None:
+        summary = Path(__file__).resolve().parent.parent/'data/expected_source.json'
+    shipped = read_json(summary)
+    baseline = shipped['source_sha256']
+    builds = {shipped.get('game_build'): baseline}
+    for build, overrides in shipped.get('build_overrides', {}).items():
+        if build in builds or overrides.keys() - baseline.keys():
+            raise ValueError('Invalid supported-build source overrides.')
+        builds[build] = baseline | overrides
+    return builds
+
+
 def load_payload(payload_root):
     root=Path(payload_root).resolve(strict=True)
     manifest=read_json(root/'manifest.json')
-    shipped = read_json(Path(__file__).resolve().parent.parent/'data/expected_source.json')
+    builds = source_builds()
+    game_build = manifest.get('game_build')
     if (
         manifest.get('schema') != 1
-        or manifest.get('game_build') != shipped['game_build']
+        or game_build not in builds
         or manifest.get('original_exe_sha256') not in (ORIGINAL_EXE, LINUX_EXE_SHA256)
     ):
         raise ValueError('Unsupported/malformed payload manifest.')
     expected=manifest.get('source_sha256',{})
-    if expected!=shipped.get('source_sha256'):
+    if expected!=builds[game_build]:
         raise ValueError('Payload source hashes differ from the shipped supported-build inventory.')
     for rel,value in expected.items():
         if not safe_relative(rel).startswith('deathforth/') or not rel.endswith('.df'):

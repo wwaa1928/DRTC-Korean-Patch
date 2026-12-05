@@ -9,6 +9,7 @@ LOADER_ENTRY = 'mods/dr2c-mod-loader/main.js'
 STARTUP_SCRIPTS = (
     'deathforth/base.df',
     'deathforth/boot.df',
+    'deathforth/events/common/UVULA.df',
     'deathforth/weaponfilt.df',
     'deathforth/weapondef/Sycamore_workbench.df',
 )

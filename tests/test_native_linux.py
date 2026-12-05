@@ -62,7 +62,7 @@ class NativeLinuxTests(unittest.TestCase):
             for rel in ('package.json', 'assets/lang.json'):
                 (output/rel).parent.mkdir(parents=True, exist_ok=True)
                 (output/rel).write_bytes(b'Korean '+rel.encode())
-            return {}
+            return {'game_build': '26825145'}
 
         payload = self.base/'payload'
         with patch.object(release_install, 'verified_loader', return_value=(loader, files)), \
