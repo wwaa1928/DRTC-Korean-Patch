@@ -1,0 +1,883 @@
+# Fixed character names assigned by the game. Protected names with event comparisons require audited aliases.
+# Korean names were reviewed against the original game and the V204.2 Japanese mod.
+msgid ""
+msgstr ""
+"Language: ko\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: deathforth/charmisc.df:244
+msgctxt "deathforth/charmisc.df"
+msgid "Grey"
+msgstr "그레이"
+
+#: deathforth/charmisc.df:280
+msgctxt "deathforth/charmisc.df"
+msgid "Beaver"
+msgstr "비버"
+
+#: deathforth/charmisc.df:292
+msgctxt "deathforth/charmisc.df"
+msgid "MOOSE"
+msgstr "말코손바닥사슴"
+
+#: deathforth/charmisc.df:336 deathforth/charmisc.df:346
+msgctxt "deathforth/charmisc.df"
+msgid "Mall Cop"
+msgstr "쇼핑몰 경비원"
+
+#: deathforth/charmisc.df:421
+msgctxt "deathforth/charmisc.df"
+msgid "Witch"
+msgstr "마녀"
+
+#: deathforth/charmisc.df:443
+msgctxt "deathforth/charmisc.df"
+msgid "The Wiz"
+msgstr "마법사"
+
+#: deathforth/charmisc.df:499
+msgctxt "deathforth/charmisc.df"
+msgid "Count Dinkula"
+msgstr "딘큘라 백작"
+
+#: deathforth/charmisc.df:538
+msgctxt "deathforth/charmisc.df"
+msgid "Grim Reaper"
+msgstr "저승사자"
+
+#: deathforth/charmisc.df:617
+msgctxt "deathforth/charmisc.df"
+msgid "Woof"
+msgstr "왈"
+
+#: deathforth/charmisc.df:674
+msgctxt "deathforth/charmisc.df"
+msgid "Cat Lady"
+msgstr "고양이 아줌마"
+
+#: deathforth/charmisc.df:689
+msgctxt "deathforth/charmisc.df"
+msgid "Maria"
+msgstr "마리아"
+
+#: deathforth/charmisc.df:771
+msgctxt "deathforth/charmisc.df"
+msgid "Lynn"
+msgstr "린"
+
+#: deathforth/charmisc.df:829
+msgctxt "deathforth/charmisc.df"
+msgid "Sports"
+msgstr "스포츠"
+
+#: deathforth/charmisc.df:845
+msgctxt "deathforth/charmisc.df"
+msgid "Sir Boney"
+msgstr "보니 경"
+
+#: deathforth/charmisc.df:877
+msgctxt "deathforth/charmisc.df"
+msgid "Nimbus Ordeal"
+msgstr "님버스 오딜"
+
+#: deathforth/charmisc.df:890
+msgctxt "deathforth/charmisc.df"
+msgid "Kaiju"
+msgstr "괴수"
+
+#: deathforth/charmisc.df:903
+msgctxt "deathforth/charmisc.df"
+msgid "Bogan"
+msgstr "보건"
+
+#: deathforth/charmisc.df:986
+msgctxt "deathforth/charmisc.df"
+msgid "Samedi"
+msgstr "사메디"
+
+#: deathforth/charmisc.df:1020
+msgctxt "deathforth/charmisc.df"
+msgid "Uncle Sam"
+msgstr "엉클 샘"
+
+#: deathforth/charmisc.df:1031
+msgctxt "deathforth/charmisc.df"
+msgid "Muscle Eagle"
+msgstr "근육 독수리"
+
+#: deathforth/charmisc.df:1079
+msgctxt "deathforth/charmisc.df"
+msgid "Caveman"
+msgstr "원시인"
+
+#: deathforth/charmisc.df:1096
+msgctxt "deathforth/charmisc.df"
+msgid "GigaGuy"
+msgstr "기가 가이"
+
+#: deathforth/charmisc.df:1108
+msgctxt "deathforth/charmisc.df"
+msgid "Bee Mann"
+msgstr "벌 사나이"
+
+#: deathforth/charmisc.df:1121
+msgctxt "deathforth/charmisc.df"
+msgid "Bard"
+msgstr "음유시인"
+
+#: deathforth/charmisc.df:1163
+msgctxt "deathforth/charmisc.df"
+msgid "Tortuga"
+msgstr "토르투가"
+
+#: deathforth/charmisc.df:1207
+msgctxt "deathforth/charmisc.df"
+msgid "Moody"
+msgstr "무디"
+
+#: deathforth/charmisc.df:1219
+msgctxt "deathforth/charmisc.df"
+msgid "Wood Woman"
+msgstr "통나무 여인"
+
+#: deathforth/charmisc.df:1242
+msgctxt "deathforth/charmisc.df"
+msgid "Captain"
+msgstr "선장"
+
+#: deathforth/charmisc.df:1261
+msgctxt "deathforth/charmisc.df"
+msgid "Puppy"
+msgstr "퍼피"
+
+#: deathforth/charmisc.df:1267
+msgctxt "deathforth/charmisc.df"
+msgid "Kitty"
+msgstr "키티"
+
+#: deathforth/charmisc.df:1280
+msgctxt "deathforth/charmisc.df"
+msgid "Earnestine"
+msgstr "어니스틴"
+
+#: deathforth/charmisc.df:1302
+msgctxt "deathforth/charmisc.df"
+msgid "Cupid"
+msgstr "큐피드"
+
+#: deathforth/charmisc.df:1356
+msgctxt "deathforth/charmisc.df"
+msgid "Barbarian"
+msgstr "야만전사"
+
+#: deathforth/charmisc.df:1649
+msgctxt "deathforth/charmisc.df"
+msgid "BRYU"
+msgstr "브류"
+
+#: deathforth/charmisc.df:1668
+msgctxt "deathforth/charmisc.df"
+msgid "SAGUTS"
+msgstr "사거츠"
+
+#: deathforth/charmisc.df:1675
+msgctxt "deathforth/charmisc.df"
+msgid "Broomy"
+msgstr "브루미"
+
+#: deathforth/charmisc.df:2009
+msgctxt "deathforth/charmisc.df"
+msgid "S Doggy Dog"
+msgstr "S 도기 독"
+
+#: deathforth/charmisc.df:2076
+msgctxt "deathforth/charmisc.df"
+msgid "CharBro"
+msgstr "차브로"
+
+#: deathforth/charmisc.df:2126
+msgctxt "deathforth/charmisc.df"
+msgid "ProPAIN"
+msgstr "프로페인"
+
+#: deathforth/charmisc.df:2199
+msgctxt "deathforth/charmisc.df"
+msgid "H. Heck"
+msgstr "H. 헥"
+
+#: deathforth/charmisc.df:2218
+msgctxt "deathforth/charmisc.df"
+msgid "GIANT-DAWG"
+msgstr "왕큰 개"
+
+#: deathforth/charmisc.df:2266
+msgctxt "deathforth/charmisc.df"
+msgid "Ziggy"
+msgstr "지기"
+
+#: deathforth/charmisc.df:2327
+msgctxt "deathforth/charmisc.df"
+msgid "E*FUDD"
+msgstr "이*퍼드"
+
+#: deathforth/charmisc.df:2380
+msgctxt "deathforth/charmisc.df"
+msgid "Jack Hamm"
+msgstr "잭 햄"
+
+#: deathforth/charmisc.df:2439
+msgctxt "deathforth/charmisc.df"
+msgid "Geyodyde"
+msgstr "게이오다이드"
+
+#: deathforth/charmisc.df:2441
+msgctxt "deathforth/charmisc.df"
+msgid "Galem"
+msgstr "게일렘"
+
+#: deathforth/charmisc.df:2529
+msgctxt "deathforth/charmisc.df"
+msgid "Carter"
+msgstr "카터"
+
+#: deathforth/charmisc.df:2546
+msgctxt "deathforth/charmisc.df"
+msgid "Johnny"
+msgstr "조니"
+
+#: deathforth/charmisc.df:2569
+msgctxt "deathforth/charmisc.df"
+msgid "Arq"
+msgstr "아크"
+
+#: deathforth/charstatmods.df:1529
+msgctxt "deathforth/charstatmods.df"
+msgid "Doc"
+msgstr "닥"
+
+#: deathforth/charstatmods.df:1864
+msgctxt "deathforth/charstatmods.df"
+msgid "Oscar"
+msgstr "오스카"
+
+#: deathforth/charstatmods.df:1877
+msgctxt "deathforth/charstatmods.df"
+msgid "Sam Byool"
+msgstr "샘 뷸"
+
+#: deathforth/charstatmods.df:1890
+msgctxt "deathforth/charstatmods.df"
+msgid "NUGS CHUNGUS"
+msgstr "너그스 청거스"
+
+#: deathforth/events/OPPmode.df:88 deathforth/events/OPPmode.df:503
+msgctxt "deathforth/events/OPPmode.df"
+msgid "Ninja"
+msgstr "닌자"
+
+#: deathforth/events/OPPmode.df:90 deathforth/events/OPPmode.df:534
+msgctxt "deathforth/events/OPPmode.df"
+msgid "Knight"
+msgstr "기사"
+
+#: deathforth/events/OPPmode.df:217
+msgctxt "deathforth/events/OPPmode.df"
+msgid "Santa"
+msgstr "산타"
+
+#: deathforth/events/OPPmode.df:223
+msgctxt "deathforth/events/OPPmode.df"
+msgid "Evil Santa"
+msgstr "사악한 산타"
+
+#: deathforth/events/OPPmode.df:227
+msgctxt "deathforth/events/OPPmode.df"
+msgid "Turkey"
+msgstr "칠면조"
+
+#: deathforth/events/OPPmode.df:241
+msgctxt "deathforth/events/OPPmode.df"
+msgid "Gordo"
+msgstr "고르도"
+
+#: deathforth/events/OPPmode.df:262 deathforth/events/OPPmode.df:475
+msgctxt "deathforth/events/OPPmode.df"
+msgid "Fairy Queen"
+msgstr "요정 여왕"
+
+#: deathforth/events/OPPmode.df:275
+msgctxt "deathforth/events/OPPmode.df"
+msgid "Panda"
+msgstr "판다"
+
+#: deathforth/events/OPPmode.df:286
+msgctxt "deathforth/events/OPPmode.df"
+msgid "George"
+msgstr "조지"
+
+#: deathforth/events/OPPmode.df:301
+msgctxt "deathforth/events/OPPmode.df"
+msgid "Hermit"
+msgstr "은둔자"
+
+#: deathforth/events/OPPmode.df:312
+msgctxt "deathforth/events/OPPmode.df"
+msgid "Clown"
+msgstr "광대"
+
+#: deathforth/events/OPPmode.df:322
+msgctxt "deathforth/events/OPPmode.df"
+msgid "Prince Herman"
+msgstr "허먼 왕자"
+
+#: deathforth/events/OPPmode.df:385
+msgctxt "deathforth/events/OPPmode.df"
+msgid "Gnomey"
+msgstr "노미"
+
+#: deathforth/events/OPPmode.df:392
+msgctxt "deathforth/events/OPPmode.df"
+msgid "Horse"
+msgstr "말"
+
+#: deathforth/events/OPPmode.df:480
+msgctxt "deathforth/events/OPPmode.df"
+msgid "DSYP"
+msgstr "디에스와이피"
+
+#: deathforth/events/OPPmode.df:481
+msgctxt "deathforth/events/OPPmode.df"
+msgid "Valkyrie"
+msgstr "발키리"
+
+#: deathforth/events/OPPmode.df:486
+msgctxt "deathforth/events/OPPmode.df"
+msgid "Alvis"
+msgstr "앨비스"
+
+#: deathforth/events/OPPmode.df:487
+msgctxt "deathforth/events/OPPmode.df"
+msgid "El Satan"
+msgstr "엘 사탄"
+
+#: deathforth/events/bandit/bandit1.df:131
+msgctxt "deathforth/events/bandit/bandit1.df"
+msgid "Bridge Bandit"
+msgstr "다리의 도적"
+
+#: deathforth/events/bandit/bandit1.df:221
+msgctxt "deathforth/events/bandit/bandit1.df"
+msgid "Quiet Bandit"
+msgstr "말없는 도적"
+
+#: deathforth/events/bandit/bandit1.df:285
+msgctxt "deathforth/events/bandit/bandit1.df"
+msgid "Buff Bandit"
+msgstr "근육질 도적"
+
+#: deathforth/events/bandit/bandit1.df:390
+msgctxt "deathforth/events/bandit/bandit1.df"
+msgid "Reformed Bandit"
+msgstr "개과천선한 도적"
+
+#: deathforth/events/bandit/bandit2.df:26
+msgctxt "deathforth/events/bandit/bandit2.df"
+msgid "Humungoid"
+msgstr "휴멍고이드"
+
+#: deathforth/events/bandit/bandit2.df:96
+msgctxt "deathforth/events/bandit/bandit2.df"
+msgid "Fake Trader"
+msgstr "가짜 상인"
+
+#: deathforth/events/bandit/bandit2.df:168
+msgctxt "deathforth/events/bandit/bandit2.df"
+msgid "Crappy Bandit"
+msgstr "허접한 도적"
+
+#: deathforth/events/common/DRTC_Q_UPDATE.df:306
+msgctxt "deathforth/events/common/DRTC_Q_UPDATE.df"
+msgid "Dr. Hawke"
+msgstr "호크 박사"
+
+#: deathforth/events/common/DRTC_Q_UPDATE.df:329
+msgctxt "deathforth/events/common/DRTC_Q_UPDATE.df"
+msgid "Ember"
+msgstr "엠버"
+
+#: deathforth/events/common/DRTC_Q_UPDATE.df:692
+msgctxt "deathforth/events/common/DRTC_Q_UPDATE.df"
+msgid "Johannes"
+msgstr "요하네스"
+
+#: deathforth/events/common/LIVER.df:201
+msgctxt "deathforth/events/common/LIVER.df"
+msgid "Director"
+msgstr "감독"
+
+#: deathforth/events/common/LIVER.df:215
+msgctxt "deathforth/events/common/LIVER.df"
+msgid "DELTA"
+msgstr "델타"
+
+#: deathforth/events/common/MANDIBLE.df:102
+msgctxt "deathforth/events/common/MANDIBLE.df"
+msgid "#Punch Bot#"
+msgstr "#펀치봇#"
+
+#: deathforth/events/common/MANDIBLE.df:134
+msgctxt "deathforth/events/common/MANDIBLE.df"
+msgid "#Speed Bot#"
+msgstr "#스피드봇#"
+
+#: deathforth/events/common/PANCREAS.df:656
+msgctxt "deathforth/events/common/PANCREAS.df"
+msgid "Pool Champ"
+msgstr "당구 챔피언"
+
+#: deathforth/events/common/PANCREAS.df:671
+msgctxt "deathforth/events/common/PANCREAS.df"
+msgid "Honcho"
+msgstr "혼초"
+
+#: deathforth/events/common/PANCREAS.df:688
+msgctxt "deathforth/events/common/PANCREAS.df"
+msgid "Van Smelt"
+msgstr "밴 스멜트"
+
+#: deathforth/events/common/RETINA.df:190
+msgctxt "deathforth/events/common/RETINA.df"
+msgid "Paladin"
+msgstr "성기사"
+
+#: deathforth/events/common/RETINA.df:338
+msgctxt "deathforth/events/common/RETINA.df"
+msgid "Clock King"
+msgstr "시계왕"
+
+#: deathforth/events/common/RETINA.df:523
+msgctxt "deathforth/events/common/RETINA.df"
+msgid "Defective"
+msgstr "불량품"
+
+#: deathforth/events/common/STOMACH.df:196
+msgctxt "deathforth/events/common/STOMACH.df"
+msgid "Bayonetti"
+msgstr "베요네티"
+
+#: deathforth/events/common/STOMACH.df:419
+msgctxt "deathforth/events/common/STOMACH.df"
+msgid "Zeus"
+msgstr "제우스"
+
+#: deathforth/events/common/STOMACH.df:543
+msgctxt "deathforth/events/common/STOMACH.df"
+msgid "Admiral"
+msgstr "제독"
+
+#: deathforth/events/common/STOMACH.df:679
+msgctxt "deathforth/events/common/STOMACH.df"
+msgid "Kepa"
+msgstr "케파"
+
+#: deathforth/events/common/STOMACH.df:720
+msgctxt "deathforth/events/common/STOMACH.df"
+msgid "Hazel"
+msgstr "헤이즐"
+
+#: deathforth/events/common/STOMACH.df:799
+msgctxt "deathforth/events/common/STOMACH.df"
+msgid "Magus"
+msgstr "마구스"
+
+#: deathforth/events/common/STOMACH.df:893
+msgctxt "deathforth/events/common/STOMACH.df"
+msgid "Pewter"
+msgstr "퓨터"
+
+#: deathforth/events/common/STOMACH.df:927
+msgctxt "deathforth/events/common/STOMACH.df"
+msgid "Jumbo"
+msgstr "점보"
+
+#: deathforth/events/common/TRACHEA.df:90
+msgctxt "deathforth/events/common/TRACHEA.df"
+msgid "Mobster"
+msgstr "마피아"
+
+#: deathforth/events/common/TRACHEA.df:120
+msgctxt "deathforth/events/common/TRACHEA.df"
+msgid "Swiss Guard"
+msgstr "스위스 근위병"
+
+#: deathforth/events/common/TRACHEA.df:194
+msgctxt "deathforth/events/common/TRACHEA.df"
+msgid "The Stug"
+msgstr "더 슈투크"
+
+#: deathforth/events/common/TRACHEA.df:283
+msgctxt "deathforth/events/common/TRACHEA.df"
+msgid "Crash Dummy"
+msgstr "충돌 시험 인형"
+
+#: deathforth/events/common/TRACHEA.df:368
+msgctxt "deathforth/events/common/TRACHEA.df"
+msgid "Smith"
+msgstr "대장장이"
+
+#: deathforth/events/common/TRACHEA.df:531
+msgctxt "deathforth/events/common/TRACHEA.df"
+msgid "First Mate"
+msgstr "일등항해사"
+
+#: deathforth/events/common/TRACHEA.df:574
+msgctxt "deathforth/events/common/TRACHEA.df"
+msgid "Combat Construct"
+msgstr "전투 인조인간"
+
+#: deathforth/events/common/TRACHEA.df:925
+msgctxt "deathforth/events/common/TRACHEA.df"
+msgid "Mr. Winston"
+msgstr "윈스턴 씨"
+
+#: deathforth/events/common/TRACHEA.df:974
+msgctxt "deathforth/events/common/TRACHEA.df"
+msgid "Fireman"
+msgstr "소방관"
+
+#: deathforth/events/common/TRACHEA.df:1069
+msgctxt "deathforth/events/common/TRACHEA.df"
+msgid "Shogun"
+msgstr "쇼군"
+
+#: deathforth/events/common/TRACHEA.df:1105
+msgctxt "deathforth/events/common/TRACHEA.df"
+msgid "Major"
+msgstr "소장"
+
+#: deathforth/events/common/TRACHEA.df:1214
+msgctxt "deathforth/events/common/TRACHEA.df"
+msgid "Demolitionist"
+msgstr "폭파 전문가"
+
+#: deathforth/events/common/UVULA.df:94
+msgctxt "deathforth/events/common/UVULA.df"
+msgid "Dark Vapours"
+msgstr "다크 베이퍼스"
+
+#: deathforth/events/common/UVULA.df:293
+msgctxt "deathforth/events/common/UVULA.df"
+msgid "Dr. Base"
+msgstr "베이스 박사"
+
+#: deathforth/events/common/common1.df:115
+msgctxt "deathforth/events/common/common1.df"
+msgid "''Deer''"
+msgstr "''사슴''"
+
+#: deathforth/events/common/common2.df:406
+msgctxt "deathforth/events/common/common2.df"
+msgid "Friendly Guy"
+msgstr "친절한 남자"
+
+#: deathforth/events/common/common2.df:461
+msgctxt "deathforth/events/common/common2.df"
+msgid "Crutch Woman"
+msgstr "목발 짚은 여자"
+
+#: deathforth/events/common/common2.df:526
+msgctxt "deathforth/events/common/common2.df"
+msgid "Stranded Man"
+msgstr "고립된 남자"
+
+#: deathforth/events/common/common3.df:217
+msgctxt "deathforth/events/common/common3.df"
+msgid "George"
+msgstr "조지"
+
+#: deathforth/events/exterior/junk-maker.df:76
+msgctxt "deathforth/events/exterior/junk-maker.df"
+msgid "Leonard"
+msgstr "레너드"
+
+#: deathforth/events/exterior/junk-maker.df:92
+msgctxt "deathforth/events/exterior/junk-maker.df"
+msgid "Clem"
+msgstr "클렘"
+
+#: deathforth/events/exterior/region/canada-crossing-region.df:138 deathforth/events/exterior/region/canada-crossing-region.df:153
+msgctxt "deathforth/events/exterior/region/canada-crossing-region.df"
+msgid "Prime Minister"
+msgstr "총리"
+
+#: deathforth/events/exterior/region/graveyardcar.df:52
+msgctxt "deathforth/events/exterior/region/graveyardcar.df"
+msgid "Gothkeeper"
+msgstr "고스지기"
+
+#: deathforth/events/inner/mansion.df:81
+msgctxt "deathforth/events/inner/mansion.df"
+msgid "Annoying Ghost"
+msgstr "성가신 유령"
+
+#: deathforth/events/rareloc/animestore.df:123
+msgctxt "deathforth/events/rareloc/animestore.df"
+msgid "Mort"
+msgstr "모트"
+
+#: deathforth/events/rareloc/animestore.df:131
+msgctxt "deathforth/events/rareloc/animestore.df"
+msgid "Mark"
+msgstr "마크"
+
+#: deathforth/events/rareloc/animestore.df:140
+msgctxt "deathforth/events/rareloc/animestore.df"
+msgid "Dave"
+msgstr "데이브"
+
+#: deathforth/events/rareloc/animestore.df:148
+msgctxt "deathforth/events/rareloc/animestore.df"
+msgid "Clyde"
+msgstr "클라이드"
+
+#: deathforth/events/rareloc/dmv.df:34
+msgctxt "deathforth/events/rareloc/dmv.df"
+msgid "Smellbert"
+msgstr "스멜버트"
+
+#: deathforth/events/rareloc/dmv.df:39
+msgctxt "deathforth/events/rareloc/dmv.df"
+msgid "Fartfart"
+msgstr "방귀방귀"
+
+#: deathforth/events/rareloc/dmv.df:44
+msgctxt "deathforth/events/rareloc/dmv.df"
+msgid "Harry Ham"
+msgstr "해리 햄"
+
+#: deathforth/events/rareloc/fairy.df:45
+msgctxt "deathforth/events/rareloc/fairy.df"
+msgid "Fairy Queen"
+msgstr "요정 여왕"
+
+#: deathforth/events/rareloc/gordon.df:25
+msgctxt "deathforth/events/rareloc/gordon.df"
+msgid "Gordo"
+msgstr "고르도"
+
+#: deathforth/events/rareloc/heman.df:43
+msgctxt "deathforth/events/rareloc/heman.df"
+msgid "Prince Herman"
+msgstr "허먼 왕자"
+
+#: deathforth/events/rareloc/panda.df:76
+msgctxt "deathforth/events/rareloc/panda.df"
+msgid "Panda"
+msgstr "판다"
+
+#: deathforth/events/rareloc/region/city-rangers.df:55
+msgctxt "deathforth/events/rareloc/region/city-rangers.df"
+msgid "Pink"
+msgstr "핑크"
+
+#: deathforth/events/rareloc/region/city-rangers.df:65
+msgctxt "deathforth/events/rareloc/region/city-rangers.df"
+msgid "Orange"
+msgstr "오렌지"
+
+#: deathforth/events/rareloc/region/city-rangers.df:75
+msgctxt "deathforth/events/rareloc/region/city-rangers.df"
+msgid "Green"
+msgstr "그린"
+
+#: deathforth/events/rareloc/region/city-rangers.df:85
+msgctxt "deathforth/events/rareloc/region/city-rangers.df"
+msgid "Blue"
+msgstr "블루"
+
+#: deathforth/events/rareloc/region/hazmat.df:10
+msgctxt "deathforth/events/rareloc/region/hazmat.df"
+msgid "Mattie"
+msgstr "매티"
+
+#: deathforth/events/rareloc/region/hazmat.df:21
+msgctxt "deathforth/events/rareloc/region/hazmat.df"
+msgid "Matilda"
+msgstr "마틸다"
+
+#: deathforth/events/rareloc/region/hazmat.df:58
+msgctxt "deathforth/events/rareloc/region/hazmat.df"
+msgid "Matt"
+msgstr "맷"
+
+#: deathforth/events/rareloc/region/hermit.df:70
+msgctxt "deathforth/events/rareloc/region/hermit.df"
+msgid "Hermit"
+msgstr "은둔자"
+
+#: deathforth/events/rareloc/wyk.df:20 deathforth/events/rareloc/wyk.df:60
+msgctxt "deathforth/events/rareloc/wyk.df"
+msgid "GOOBS"
+msgstr "굽스"
+
+#: deathforth/events/rareloc/wyk.df:23 deathforth/events/rareloc/wyk.df:65
+msgctxt "deathforth/events/rareloc/wyk.df"
+msgid "Brawli"
+msgstr "브롤리"
+
+#: deathforth/events/rareloc/wyk.df:26 deathforth/events/rareloc/wyk.df:70
+msgctxt "deathforth/events/rareloc/wyk.df"
+msgid "The Danamal"
+msgstr "더 대너멀"
+
+#: deathforth/events/rareloc/wyk.df:29 deathforth/events/rareloc/wyk.df:90
+msgctxt "deathforth/events/rareloc/wyk.df"
+msgid "Romcomm"
+msgstr "롬컴"
+
+#: deathforth/events/rareloc/wyk.df:32 deathforth/events/rareloc/wyk.df:85
+msgctxt "deathforth/events/rareloc/wyk.df"
+msgid "Farrington"
+msgstr "패링턴"
+
+#: deathforth/events/rareloc/wyk.df:35 deathforth/events/rareloc/wyk.df:80
+msgctxt "deathforth/events/rareloc/wyk.df"
+msgid "Dagwood"
+msgstr "대그우드"
+
+#: deathforth/events/rareloc/wyk.df:38 deathforth/events/rareloc/wyk.df:75
+msgctxt "deathforth/events/rareloc/wyk.df"
+msgid "Firecrow"
+msgstr "파이어크로"
+
+#: deathforth/events/sc/cyoa-screcruit1.df:47
+msgctxt "deathforth/events/sc/cyoa-screcruit1.df"
+msgid "Evil Santa"
+msgstr "사악한 산타"
+
+#: deathforth/events/sc/cyoa-screcruit1.df:60
+msgctxt "deathforth/events/sc/cyoa-screcruit1.df"
+msgid "Santa"
+msgstr "산타"
+
+#: deathforth/events/sc/cyoa-screcruit1.df:139
+msgctxt "deathforth/events/sc/cyoa-screcruit1.df"
+msgid "Alvis"
+msgstr "앨비스"
+
+#: deathforth/events/sc/cyoa-screcruit1.df:213
+msgctxt "deathforth/events/sc/cyoa-screcruit1.df"
+msgid "El Satan"
+msgstr "엘 사탄"
+
+#: deathforth/events/sc/cyoa-screcruit2.df:32
+msgctxt "deathforth/events/sc/cyoa-screcruit2.df"
+msgid "Rambeux"
+msgstr "람부"
+
+#: deathforth/events/sc/cyoa-screcruit2.df:63
+msgctxt "deathforth/events/sc/cyoa-screcruit2.df"
+msgid "Valkyrie"
+msgstr "발키리"
+
+#: deathforth/events/sc/cyoa-screcruit2.df:121
+msgctxt "deathforth/events/sc/cyoa-screcruit2.df"
+msgid "Doc"
+msgstr "닥"
+
+#: deathforth/events/sc/cyoa-screcruit2.df:134
+msgctxt "deathforth/events/sc/cyoa-screcruit2.df"
+msgid "Contender"
+msgstr "도전자"
+
+#: deathforth/events/sc/cyoa-screcruit3.df:170
+msgctxt "deathforth/events/sc/cyoa-screcruit3.df"
+msgid "Clown"
+msgstr "광대"
+
+#: deathforth/events/sc/cyoa-screcruit3.df:210
+msgctxt "deathforth/events/sc/cyoa-screcruit3.df"
+msgid "Turkey"
+msgstr "칠면조"
+
+#: deathforth/events/sc/cyoa-screcruit3.df:243
+msgctxt "deathforth/events/sc/cyoa-screcruit3.df"
+msgid "Ninja"
+msgstr "닌자"
+
+#: deathforth/events/sc/cyoa-screcruit3.df:279
+msgctxt "deathforth/events/sc/cyoa-screcruit3.df"
+msgid "Cat Lady"
+msgstr "고양이 아줌마"
+
+#: deathforth/events/sc/cyoa-screcruit4.df:71
+msgctxt "deathforth/events/sc/cyoa-screcruit4.df"
+msgid "Billy"
+msgstr "빌리"
+
+#: deathforth/events/sc/cyoa-screcruit4.df:96
+msgctxt "deathforth/events/sc/cyoa-screcruit4.df"
+msgid "DSYP"
+msgstr "디에스와이피"
+
+#: deathforth/events/sc/cyoa-screcruit4.df:144
+msgctxt "deathforth/events/sc/cyoa-screcruit4.df"
+msgid "Knight"
+msgstr "기사"
+
+#: deathforth/events/sc/cyoa-screcruit4.df:192
+msgctxt "deathforth/events/sc/cyoa-screcruit4.df"
+msgid "Horse"
+msgstr "말"
+
+#: deathforth/events/sc/cyoa-screcruit4.df:222
+msgctxt "deathforth/events/sc/cyoa-screcruit4.df"
+msgid "Gnomey"
+msgstr "노미"
+
+#: deathforth/events/sc/cyoa-screcruit5.df:88
+msgctxt "deathforth/events/sc/cyoa-screcruit5.df"
+msgid "Cameo Character"
+msgstr "카메오"
+
+#: deathforth/events/sc/santa.df:28
+msgctxt "deathforth/events/sc/santa.df"
+msgid "Santa"
+msgstr "산타"
+
+#: deathforth/events/sc/santa.df:30
+msgctxt "deathforth/events/sc/santa.df"
+msgid "Evil Santa"
+msgstr "사악한 산타"
+
+#: deathforth/events/trade/camp-recruit.df:40
+msgctxt "deathforth/events/trade/camp-recruit.df"
+msgid "Ninja"
+msgstr "닌자"
+
+#: deathforth/events/trade/camp-recruit.df:64
+msgctxt "deathforth/events/trade/camp-recruit.df"
+msgid "Rambeux"
+msgstr "람부"
+
+#: deathforth/events/trade/trader-camp-region-special3.df:197
+msgctxt "deathforth/events/trade/trader-camp-region-special3.df"
+msgid "Swole Stallion"
+msgstr "근육질 종마"
+
+#: deathforth/events/trade/trader-camp-region-special5.df:116
+msgctxt "deathforth/events/trade/trader-camp-region-special5.df"
+msgid "BRYU"
+msgstr "브류"
+
+#: deathforth/events/trade/trader-camp-region-special5.df:252
+msgctxt "deathforth/events/trade/trader-camp-region-special5.df"
+msgid "Arcader"
+msgstr "겜돌이"
+
+#: deathforth/gamemodes.df:62
+msgctxt "deathforth/gamemodes.df"
+msgid "Kepa"
+msgstr "케파"

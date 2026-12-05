@@ -92,7 +92,55 @@ def technical_row(row):
                 row['source'] in {'TRANSIENT','DBG','ABORT'})
 
 
-def build(source, inventory, summary, po_paths, atlas_path, language_json, output, native_po=None, native_samples=None, do_not_translate=None):
+# Match the receiver and setter after a verified quoted literal.
+CHARACTER_NAME_ASSIGNMENT = re.compile(
+    rb'[ \t]+(?:<-[ \t]+\S+|cchar|rchar|pchar|lt|recruitee|over)[ \t]+\.name!(?=\s|$)'
+)
+
+
+# Each of these names is also used in a verified event comparison.
+CHARACTER_NAME_COMPARISONS = {
+    'deathforth/events/OPPmode.df': {'Ninja', 'Knight'},
+    'deathforth/events/rareloc/wyk.df': {
+        'GOOBS', 'Brawli', 'The Danamal', 'Romcomm', 'Farrington', 'Dagwood', 'Firecrow',
+    },
+    'deathforth/events/trade/trader-camp-region-special5.df': {'BRYU'},
+}
+COMPARISON_NAMES = set().union(*CHARACTER_NAME_COMPARISONS.values())
+CHARACTER_NAME_RECEIVER = re.compile(rb'(?:^|[ \t])(?:cchar|recruitee)[ \t]+\.name@[ \t]+$')
+CHARACTER_NAME_EQUALITY = re.compile(rb'[ \t]+\$=(?=\s|$)')
+CHARACTER_NAME_RENAME = re.compile(rb'[ \t]+rename(?=\s|$)')
+
+
+def character_name_edits(data, rows, path, name, translated):
+    edits = []
+    comparisons = 0
+    supports_comparison = name in CHARACTER_NAME_COMPARISONS.get(path, ())
+    for row in rows:
+        start, end = row['byte_start'], row['byte_end']
+        after_quote = end + 1
+        if CHARACTER_NAME_ASSIGNMENT.match(data, after_quote) or (
+            path == 'deathforth/events/OPPmode.df'
+            and CHARACTER_NAME_RENAME.match(data, after_quote)
+        ):
+            edits.append((start, end, translated))
+            continue
+        comparison = CHARACTER_NAME_EQUALITY.match(data, after_quote)
+        if supports_comparison and comparison:
+            line_start = data.rfind(b'\n', 0, start) + 1
+            if CHARACTER_NAME_RECEIVER.search(data[line_start:start - 1]):
+                # Keep the English spelling accepted for existing saves.
+                literal = data[start - 1:after_quote]
+                expression = b'dup ' + literal + b' $= swap "' + translated + b'" $= or'
+                edits.append((start - 1, comparison.end(), expression))
+                comparisons += 1
+    if not edits or comparisons != int(supports_comparison):
+        raise ValueError(f'Invalid character name assignment or comparison: {path}/{name!r}')
+    return edits
+
+
+def build(source, inventory, summary, po_paths, atlas_path, language_json, output, native_po=None,
+          native_samples=None, do_not_translate=None, *, character_names_po=None):
     source,output=source.resolve(strict=True),output.resolve()
     release=Path(__file__).resolve().parent
     for protected_root in (source,release):
@@ -155,25 +203,40 @@ def build(source, inventory, summary, po_paths, atlas_path, language_json, outpu
     ignored=[]
     empty_entries=0
     adjusted_edges=[]
-    for p in po_paths:
+    localized_names = {}
+    catalogs = [(path, False) for path in po_paths]
+    if character_names_po is not None:
+        catalogs.append((character_names_po, True))
+    for p, is_character_name in catalogs:
         for e in polib.pofile(str(p)):
             if e.obsolete or not e.msgstr or 'fuzzy' in e.flags:
                 continue
             rel=safe_relative(e.msgctxt or '')
             key=(rel,e.msgid)
-            if e.msgid in blocked:
+            if e.msgid in blocked and not (is_character_name and e.msgid in COMPARISON_NAMES):
+                if is_character_name:
+                    raise ValueError(f'Protected character name: {rel}/{e.msgid!r}')
                 ignored.append({'path':rel,'source':e.msgid,'reason':'comparison/native identifier'})
                 continue
-            eligible=[x for x in index.get(key,[]) if x['category']=='text-candidate' and not technical_row(x)]
-            if index.get(key) and not eligible:
-                ignored.append({'path':rel,'source':e.msgid,'reason':'technical literal'})
-                continue
-            if not eligible and rel in variants:
-                # Keep lines this game version lacks in English, e.g. Windows-only perk text in the Linux perkdef.df.
-                ignored.append({'path':rel,'source':e.msgid,'reason':'not in this game version'})
-                continue
-            if not eligible:
-                raise ValueError(f'Unknown or technical source: {rel}/{e.msgid!r}')
+            candidates = index.get(key, [])
+            if is_character_name:
+                if e.msgstr == '<EMPTY>':
+                    raise ValueError(f'Empty character name: {rel}/{e.msgid!r}')
+                if localized_names.setdefault(e.msgid, e.msgstr) != e.msgstr:
+                    raise ValueError(f'Conflicting character names: {e.msgid!r}')
+            else:
+                eligible = [row for row in candidates if row['category'] == 'text-candidate'
+                            and not CHARACTER_NAME_ASSIGNMENT.match(original[rel], row['byte_end'] + 1)
+                            and not technical_row(row)]
+                if candidates and not eligible:
+                    ignored.append({'path':rel,'source':e.msgid,'reason':'technical literal'})
+                    continue
+                if not eligible and rel in variants:
+                    # Keep lines this game version lacks in English, e.g. Windows-only perk text in the Linux perkdef.df.
+                    ignored.append({'path':rel,'source':e.msgid,'reason':'not in this game version'})
+                    continue
+                if not eligible:
+                    raise ValueError(f'Unknown or technical source: {rel}/{e.msgid!r}')
             is_empty=e.msgstr=='<EMPTY>'
             t='' if is_empty else e.msgstr
             if not is_empty and whitespace_edges(e.msgid)!=whitespace_edges(t):
@@ -183,16 +246,26 @@ def build(source, inventory, summary, po_paths, atlas_path, language_json, outpu
                     adjusted_edges.append({'path':rel,'source':e.msgid})
                 t=adjusted
             check(e.msgid,t,f'{p.name}/{rel}/{e.occurrences}',atlas,empty=is_empty)
-            if key in translations and translations[key]!=t:
+            translation_key = (*key, is_character_name)
+            if translation_key in translations and translations[translation_key][0] != t:
                 raise ValueError(f'Conflicting translations: {key}')
-            translations[key]=t
+            translated = t.encode('utf-8')
+            if is_character_name:
+                if not candidates:
+                    raise ValueError(f'Invalid character name assignment: {rel}/{e.msgid!r}')
+                edits = character_name_edits(original[rel], candidates, rel, e.msgid, translated)
+            else:
+                edits = [(row['byte_start'], row['byte_end'], translated) for row in eligible]
+            translations[translation_key] = (t, edits)
             empty_entries+=int(is_empty)
+    for rel, names in CHARACTER_NAME_COMPARISONS.items():
+        for name in names & localized_names.keys():
+            if (rel, name, True) not in translations:
+                raise ValueError(f'Missing character name comparison: {rel}/{name!r}')
     changed={}
     replacements=collections.defaultdict(list)
-    for key,t in translations.items():
-        for row in index[key]:
-            if row['category']=='text-candidate' and not technical_row(row):
-                replacements[key[0]].append((row['byte_start'],row['byte_end'],t.encode('utf-8')))
+    for (rel, _, _), (_, edits) in translations.items():
+        replacements[rel].extend(edits)
     for rel,edits in replacements.items():
         b=original[rel]
         last_start=len(b)+1
@@ -325,7 +398,8 @@ def build_local(game_root,loader_root,output):
         return build(source,None,RELEASE_ROOT/'data/expected_source.json',
             [RELEASE_ROOT/'translations'/f'{n:03}.po' for n in range(1,35)],
             atlas,loader/'mods/dr2c-mod-loader/assets/lang.json',output,
-            native_po=RELEASE_ROOT/'translations/native-ko.po')
+            native_po=RELEASE_ROOT/'translations/native-ko.po',
+            character_names_po=RELEASE_ROOT/'translations/character-names.po')
 
 
 def main():
