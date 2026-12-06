@@ -1460,7 +1460,7 @@ msgstr "흔적도 남지 않았다. 사라져 버린 "
 #: deathforth/events/sc/cyoa-screcruit1.df:110
 msgctxt "deathforth/events/sc/cyoa-screcruit1.df"
 msgid "T*L*B"
-msgstr "T*L*B"
+msgstr "티*엘*비"
 
 #: deathforth/events/sc/cyoa-screcruit1.df:89
 msgctxt "deathforth/events/sc/cyoa-screcruit1.df"

@@ -314,7 +314,7 @@ msgstr "십자키"
 
 msgctxt "JOY1"
 msgid "JOY1"
-msgstr "JOY1"
+msgstr "조이스틱 1"
 
 msgctxt "RESET"
 msgid "RESET"
@@ -671,7 +671,7 @@ msgstr "당신은 죽었다"
 
 msgctxt "on the"
 msgid "on the"
-msgstr "on the"
+msgstr "그곳은"
 
 msgctxt "LOADING"
 msgid "LOADING"
@@ -771,7 +771,7 @@ msgstr "타고난 사수"
 
 msgctxt "T*S*T*C"
 msgid "T*S*T*C"
-msgstr "T*S*T*C"
+msgstr "통제 불가 근육"
 
 msgctxt "Shield of Hope"
 msgid "Shield of Hope"
@@ -1631,7 +1631,7 @@ msgstr "쿠크리"
 
 msgctxt "M.O.A.R"
 msgid "M.O.A.R"
-msgstr "M.O.A.R"
+msgstr "모어"
 
 msgctxt "SPICY SWIG"
 msgid "SPICY SWIG"
@@ -1807,7 +1807,7 @@ msgstr "걷는 중"
 
 msgctxt "Madgarden & Rocketcat Games"
 msgid "Madgarden & Rocketcat Games"
-msgstr "Madgarden & Rocketcat Games"
+msgstr "매드가든과 로켓캣 게임즈"
 
 msgctxt "OUTTA AMMO"
 msgid "OUTTA AMMO"

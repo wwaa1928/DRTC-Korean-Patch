@@ -51,6 +51,23 @@ class BuildClassificationTests(unittest.TestCase):
             self.assertEqual(result['translated_script_entries'],1)
             self.assertEqual({row['source'] for row in result['ignored_translations']},{'Foo','Convert'})
 
+    def test_perk_confirmation_localizes_only_title_and_purchase_choice(self):
+        script = (
+            b': shared-confirm! args( name level handler type exit )\n'
+            b'\t<- name cyoa-title!\n'
+            b'\tperkdef{ defperks <- name <- type $traitperk desc@ } text!\n'
+            b'\tchoice( <- level unlockupgrade? .. <- name pbold .. )choice ;\n'
+            b': perk-confirm! args( name cost level handler exit )\n'
+        )
+        edits = build_ko.perk_confirmation_edits(script, '통제 불가 근육'.encode())
+        for start, end, translation in sorted(edits, reverse=True):
+            script = script[:start] + translation + script[end:]
+        generated = script.decode()
+        self.assertIn('dup "T*S*T*C" $= if drop "통제 불가 근육" then', generated)
+        self.assertIn('<- name drtc-ko-perk-display cyoa-title!', generated)
+        self.assertIn('<- name drtc-ko-perk-display pbold', generated)
+        self.assertIn('defperks <- name <- type $traitperk desc@', generated)
+
     def test_protected_weapon_name_translates_only_as_an_event_title(self):
         code = (b'"Chainsaw Hand" cyoa-title!\n'
                 b'"Chainsaw Hand" .perk!\n'

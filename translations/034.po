@@ -1616,7 +1616,7 @@ msgstr ""
 #: deathforth/events/common/cyoa-k-newbie.df:239
 msgctxt "deathforth/events/common/cyoa-k-newbie.df"
 msgid "UVULA"
-msgstr "UVULA"
+msgstr "유뷸라"
 
 #: deathforth/events/exterior/region/canada-crossing-region.df:192
 msgctxt "deathforth/events/exterior/region/canada-crossing-region.df"
@@ -4866,3 +4866,125 @@ msgstr "기름 필요해?"
 msgctxt "deathforth/charstatmods.df"
 msgid "CARL!"
 msgstr "칼!"
+
+#: deathforth/charmisc.df:2481
+msgctxt "deathforth/charmisc.df"
+msgid "Br"
+msgstr "브"
+
+#: deathforth/charmisc.df:2483
+msgctxt "deathforth/charmisc.df"
+msgid "a"
+msgstr "라"
+
+#: deathforth/charmisc.df:2484
+msgctxt "deathforth/charmisc.df"
+msgid "i"
+msgstr "리"
+
+#: deathforth/charmisc.df:2485
+msgctxt "deathforth/charmisc.df"
+msgid "u"
+msgstr "루"
+
+#: deathforth/charmisc.df:2486
+msgctxt "deathforth/charmisc.df"
+msgid "e"
+msgstr "레"
+
+#: deathforth/charmisc.df:2487
+msgctxt "deathforth/charmisc.df"
+msgid "y"
+msgstr "라이"
+
+#: deathforth/charmisc.df:2488
+msgctxt "deathforth/charmisc.df"
+msgid "oyoe"
+msgstr "로이"
+
+#: deathforth/charmisc.df:2492
+msgctxt "deathforth/charmisc.df"
+msgid "ck"
+msgstr "크"
+
+#: deathforth/events/common/RETINA.df:382
+#: deathforth/events/common/RETINA.df:523
+msgctxt "deathforth/events/common/RETINA.df"
+msgid "Defective"
+msgstr "불량품"
+
+#: deathforth/events/common/RETINA.df:383
+msgctxt "deathforth/events/common/RETINA.df"
+msgid "D3fect1ve"
+msgstr "불3품"
+
+#: deathforth/events/common/RETINA.df:384
+msgctxt "deathforth/events/common/RETINA.df"
+msgid "D#fe-t!ve"
+msgstr "불#량-품!"
+
+#: deathforth/events/common/RETINA.df:385
+msgctxt "deathforth/events/common/RETINA.df"
+msgid "D3f*ct1ve"
+msgstr "불3량*품"
+
+#: deathforth/events/common/RETINA.df:386
+msgctxt "deathforth/events/common/RETINA.df"
+msgid "Defec*!ve"
+msgstr "불량*!품"
+
+#: deathforth/events/common/RETINA.df:387
+msgctxt "deathforth/events/common/RETINA.df"
+msgid "D-f3ct1ve"
+msgstr "불-3량품"
+
+#: deathforth/events/common/RETINA.df:388
+msgctxt "deathforth/events/common/RETINA.df"
+msgid "Defe-t*ve"
+msgstr "불량-*품"
+
+#: deathforth/events/common/RETINA.df:389
+msgctxt "deathforth/events/common/RETINA.df"
+msgid "D#fec*ive"
+msgstr "불#량*품"
+
+#: deathforth/events/sc/cyoa-screcruit5.df:52
+msgctxt "deathforth/events/sc/cyoa-screcruit5.df"
+msgid "AMERICA"
+msgstr "미국"
+
+#: deathforth/events/sc/cyoa-screcruit5.df:138
+msgctxt "deathforth/events/sc/cyoa-screcruit5.df"
+msgid "MASON"
+msgstr "메이슨"
+
+#: deathforth/events/sc/cyoa-screcruit5.df:139
+msgctxt "deathforth/events/sc/cyoa-screcruit5.df"
+msgid "G*RF"
+msgstr "가*프"
+
+#: deathforth/events/unlock/perk2.df:101 deathforth/events/unlock/perk2.df:103
+#: deathforth/events/unlock/perk2.df:174
+msgctxt "deathforth/events/unlock/perk2.df"
+msgid "T*S*T*C"
+msgstr "통제 불가 근육"
+
+#: deathforth/events/unlock/ztown-npc.df:866
+msgctxt "deathforth/events/unlock/ztown-npc.df"
+msgid "M.O.A.R"
+msgstr "모어"
+
+#: deathforth/gamemodes.df:79
+msgctxt "deathforth/gamemodes.df"
+msgid "'cheevo'"
+msgstr "업적"
+
+#: deathforth/gamemodes.df:79
+msgctxt "deathforth/gamemodes.df"
+msgid " if you get him to Canada."
+msgstr "을 준다고 약속한다."
+
+#: deathforth/weapondef.df:7145
+msgctxt "deathforth/weapondef.df"
+msgid "fireball"
+msgstr "불덩이"
