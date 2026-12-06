@@ -4339,3 +4339,530 @@ msgstr "2배!"
 msgctxt "deathforth/weapondef/Sycamore_workbench.df"
 msgid "CRIT!"
 msgstr "치명타!"
+
+#: deathforth/boot-end.df:1283 deathforth/boot-end.df:1287
+msgctxt "deathforth/boot-end.df"
+msgid " INSIDE CAR"
+msgstr " 탑승 완료"
+
+#: deathforth/car-logic.df:245
+msgctxt "deathforth/car-logic.df"
+msgid "CAR START!"
+msgstr "시동 걸렸다!"
+
+#: deathforth/charstatmods.df:674
+msgctxt "deathforth/charstatmods.df"
+msgid "mew"
+msgstr "야옹"
+
+#: deathforth/events/rareloc/arq.df:134
+msgctxt "deathforth/events/rareloc/arq.df"
+msgid "Some Guy"
+msgstr "어떤 녀석"
+
+#: deathforth/events/rareloc/dmv.df:34 deathforth/events/rareloc/dmv.df:57
+msgctxt "deathforth/events/rareloc/dmv.df"
+msgid "Smellbert"
+msgstr "스멜버트"
+
+#: deathforth/events/rareloc/dmv.df:39 deathforth/events/rareloc/dmv.df:58
+msgctxt "deathforth/events/rareloc/dmv.df"
+msgid "Fartfart"
+msgstr "방귀방귀"
+
+#: deathforth/events/rareloc/dmv.df:44 deathforth/events/rareloc/dmv.df:59
+msgctxt "deathforth/events/rareloc/dmv.df"
+msgid "Harry Ham"
+msgstr "해리 햄"
+
+#: deathforth/events/rareloc/region/hazmat.df:12
+msgctxt "deathforth/events/rareloc/region/hazmat.df"
+msgid "Hazmattie"
+msgstr "해즈매티"
+
+#: deathforth/events/rareloc/region/hazmat.df:23
+msgctxt "deathforth/events/rareloc/region/hazmat.df"
+msgid "Hazmatilda"
+msgstr "해즈마틸다"
+
+#: deathforth/events/rareloc/region/hazmat.df:33
+msgctxt "deathforth/events/rareloc/region/hazmat.df"
+msgid "Hazmatt"
+msgstr "해즈맷"
+
+#: deathforth/events/sc/cyoa-screcruit1.df:245
+msgctxt "deathforth/events/sc/cyoa-screcruit1.df"
+msgid "LNK"
+msgstr "엘엔케이"
+
+#: deathforth/events/sc/cyoa-screcruit4.df:96
+#: deathforth/events/sc/cyoa-screcruit4.df:105
+msgctxt "deathforth/events/sc/cyoa-screcruit4.df"
+msgid "DSYP"
+msgstr "디에스와이피"
+
+#: deathforth/events/sc/dsyp.df:7
+msgctxt "deathforth/events/sc/dsyp.df"
+msgid "DSYP"
+msgstr "디에스와이피"
+
+#: deathforth/events/trade/trader-camp-region-special6.df:230
+#: deathforth/events/trade/trader-camp-region-special6.df:253
+msgctxt "deathforth/events/trade/trader-camp-region-special6.df"
+msgid "Smellberto"
+msgstr "스멜베르토"
+
+#: deathforth/events/trade/trader-camp-region-special6.df:235
+#: deathforth/events/trade/trader-camp-region-special6.df:254
+msgctxt "deathforth/events/trade/trader-camp-region-special6.df"
+msgid "Harry Hamm"
+msgstr "해리 햄"
+
+#: deathforth/events/unlock/ztown-npc.df:4
+msgctxt "deathforth/events/unlock/ztown-npc.df"
+msgid "wugh"
+msgstr "으어"
+
+#: deathforth/mission-events.df:273 deathforth/mission-events.df:280
+#: deathforth/mission-events.df:286 deathforth/mission-events.df:306
+msgctxt "deathforth/mission-events.df"
+msgid "YES"
+msgstr "예"
+
+#: deathforth/mission-events.df:272 deathforth/mission-events.df:277
+#: deathforth/mission-events.df:305
+msgctxt "deathforth/mission-events.df"
+msgid "NO"
+msgstr "아니요"
+
+#: deathforth/mission-events.df:292
+msgctxt "deathforth/mission-events.df"
+msgid "SURE"
+msgstr "좋아요"
+
+#: deathforth/news/news.df:78 deathforth/news/news.df:92
+msgctxt "deathforth/news/news.df"
+msgid "Back"
+msgstr "뒤로"
+
+#: deathforth/blurb/sc/dsyp.df:4 deathforth/blurb/sc/dsyp.df:5
+#: deathforth/blurb/sc/dsyp.df:6
+msgctxt "deathforth/blurb/sc/dsyp.df"
+msgid " fart"
+msgstr " 뿡"
+
+#: deathforth/blurb/sc/omentum.df:165
+msgctxt "deathforth/blurb/sc/omentum.df"
+msgid "Geyodyde"
+msgstr "게이오다이드"
+
+#: deathforth/blurb/sc/omentum.df:165
+msgctxt "deathforth/blurb/sc/omentum.df"
+msgid "Groveler"
+msgstr "그로블러"
+
+#: deathforth/blurb/sc/omentum.df:165
+msgctxt "deathforth/blurb/sc/omentum.df"
+msgid "Galem"
+msgstr "갈렘"
+
+#: deathforth/boot-end.df:229
+msgctxt "deathforth/boot-end.df"
+msgid " Time [secs]: "
+msgstr " 시간(초): "
+
+#: deathforth/boot-end.df:628 deathforth/boot-end.df:688
+msgctxt "deathforth/boot-end.df"
+msgid "* Current Parameters *"
+msgstr "* 현재 설정 *"
+
+#: deathforth/boot-end.df:630 deathforth/boot-end.df:690
+msgctxt "deathforth/boot-end.df"
+msgid " Grip Strength: "
+msgstr " 악력: "
+
+#: deathforth/boot-end.df:631 deathforth/boot-end.df:691
+msgctxt "deathforth/boot-end.df"
+msgid " Fireproofing (%): "
+msgstr " 내화성 (%): "
+
+#: deathforth/boot-end.df:632 deathforth/boot-end.df:692
+msgctxt "deathforth/boot-end.df"
+msgid " Zombie Mass: "
+msgstr " 좀비 질량: "
+
+#: deathforth/boot-end.df:689
+msgctxt "deathforth/boot-end.df"
+msgid " Health Multplier: "
+msgstr " 체력 배율: "
+
+#: deathforth/boot-end.df:774
+msgctxt "deathforth/boot-end.df"
+msgid "NEW BIGSHOT DAMAGE: "
+msgstr "거물의 새 피해량: "
+
+#: deathforth/charmisc.df:921
+msgctxt "deathforth/charmisc.df"
+msgid "HANK"
+msgstr "행크"
+
+#: deathforth/charmisc.df:922
+msgctxt "deathforth/charmisc.df"
+msgid "HONK"
+msgstr "홍크"
+
+#: deathforth/charmisc.df:923
+msgctxt "deathforth/charmisc.df"
+msgid "HINK"
+msgstr "힝크"
+
+#: deathforth/charmisc.df:924
+msgctxt "deathforth/charmisc.df"
+msgid "HENK"
+msgstr "헹크"
+
+#: deathforth/charmisc.df:925
+msgctxt "deathforth/charmisc.df"
+msgid "HYNK"
+msgstr "흰크"
+
+#: deathforth/charstatmods.df:1384 deathforth/charstatmods.df:1420
+msgctxt "deathforth/charstatmods.df"
+msgid "R#ck"
+msgstr "리#크"
+
+#: deathforth/charstatmods.df:1385
+msgctxt "deathforth/charstatmods.df"
+msgid "Sick Rhymes"
+msgstr "끝내주는 라임"
+
+#: deathforth/charstatmods.df:1386
+msgctxt "deathforth/charstatmods.df"
+msgid "Ding Dimes"
+msgstr "딩 다임스"
+
+#: deathforth/charstatmods.df:1387
+msgctxt "deathforth/charstatmods.df"
+msgid "Rck Trimes"
+msgstr "르크 트라임스"
+
+#: deathforth/charstatmods.df:1388
+msgctxt "deathforth/charstatmods.df"
+msgid "Sheriff"
+msgstr "보안관"
+
+#: deathforth/charstatmods.df:1389
+msgctxt "deathforth/charstatmods.df"
+msgid "R*ck"
+msgstr "리*크"
+
+#: deathforth/charstatmods.df:1390
+msgctxt "deathforth/charstatmods.df"
+msgid "Rock"
+msgstr "록"
+
+#: deathforth/charstatmods.df:1391
+msgctxt "deathforth/charstatmods.df"
+msgid "Ruck"
+msgstr "럭"
+
+#: deathforth/charstatmods.df:1392
+msgctxt "deathforth/charstatmods.df"
+msgid "Ryck"
+msgstr "릭"
+
+#: deathforth/charstatmods.df:1393
+msgctxt "deathforth/charstatmods.df"
+msgid "Rack"
+msgstr "랙"
+
+#: deathforth/charstatmods.df:1394
+msgctxt "deathforth/charstatmods.df"
+msgid "Reyeck"
+msgstr "레이엑"
+
+#: deathforth/charstatmods.df:1395
+msgctxt "deathforth/charstatmods.df"
+msgid "Rk"
+msgstr "르크"
+
+#: deathforth/charstatmods.df:1885
+msgctxt "deathforth/charstatmods.df"
+msgid "Lil' Sam Byool"
+msgstr "꼬마 샘 뷰울"
+
+#: deathforth/events/arqregion.df:10
+msgctxt "deathforth/events/arqregion.df"
+msgid "ARQ"
+msgstr "아크"
+
+#: deathforth/events/common/STOMACH.df:1074
+msgctxt "deathforth/events/common/STOMACH.df"
+msgid "Nimbus"
+msgstr "님버스"
+
+#: deathforth/events/common/TRACHEA.df:531
+#: deathforth/events/common/TRACHEA.df:621
+#: deathforth/events/common/TRACHEA.df:635
+msgctxt "deathforth/events/common/TRACHEA.df"
+msgid "First Mate"
+msgstr "일등 항해사"
+
+#: deathforth/events/finale/end-of-the-road.df:667
+msgctxt "deathforth/events/finale/end-of-the-road.df"
+msgid "Rocketcat Games & Madgarden"
+msgstr "로켓캣 게임즈와 매드가든"
+
+#: deathforth/events/finale/end-of-the-road.df:675
+msgctxt "deathforth/events/finale/end-of-the-road.df"
+msgid "Kepa Auwae (Rocketcat Games)"
+msgstr "케파 아우와에 (로켓캣 게임즈)"
+
+#: deathforth/events/finale/end-of-the-road.df:676
+msgctxt "deathforth/events/finale/end-of-the-road.df"
+msgid "Paul Pridham (Madgarden)"
+msgstr "폴 프리덤 (매드가든)"
+
+#: deathforth/events/finale/end-of-the-road.df:677
+msgctxt "deathforth/events/finale/end-of-the-road.df"
+msgid "G.P. Lackey and 'Conzeit' Camilo Arturo"
+msgstr "G.P. 래키와 카밀로 아르투로(콘자이트)"
+
+#: deathforth/events/finale/end-of-the-road.df:678
+msgctxt "deathforth/events/finale/end-of-the-road.df"
+msgid "Joey Grady"
+msgstr "조이 그레이디"
+
+#: deathforth/events/rareloc/dmv.df:14 deathforth/events/rareloc/dmv.df:60
+msgctxt "deathforth/events/rareloc/dmv.df"
+msgid "Cool "
+msgstr "멋진 "
+
+#: deathforth/events/rareloc/rare1.df:49 deathforth/events/rareloc/rare1.df:53
+msgctxt "deathforth/events/rareloc/rare1.df"
+msgid "Clem"
+msgstr "클렘"
+
+#: deathforth/events/rareloc/rare1.df:60 deathforth/events/rareloc/rare1.df:64
+msgctxt "deathforth/events/rareloc/rare1.df"
+msgid "Leonard"
+msgstr "레너드"
+
+#: deathforth/events/rareloc/rare1.df:194
+#: deathforth/events/rareloc/rare1.df:197
+msgctxt "deathforth/events/rareloc/rare1.df"
+msgid "Matt"
+msgstr "맷"
+
+#: deathforth/events/rareloc/rare1.df:201
+#: deathforth/events/rareloc/rare1.df:204
+msgctxt "deathforth/events/rareloc/rare1.df"
+msgid "Matilda"
+msgstr "마틸다"
+
+#: deathforth/events/rareloc/rare1.df:208
+#: deathforth/events/rareloc/rare1.df:211
+msgctxt "deathforth/events/rareloc/rare1.df"
+msgid "Mattie"
+msgstr "매티"
+
+#: deathforth/events/rareloc/rare1.df:235
+#: deathforth/events/rareloc/rare1.df:238
+msgctxt "deathforth/events/rareloc/rare1.df"
+msgid "Pink"
+msgstr "핑크"
+
+#: deathforth/events/rareloc/rare1.df:244
+#: deathforth/events/rareloc/rare1.df:247
+msgctxt "deathforth/events/rareloc/rare1.df"
+msgid "Orange"
+msgstr "오렌지"
+
+#: deathforth/events/rareloc/rare1.df:253
+#: deathforth/events/rareloc/rare1.df:256
+msgctxt "deathforth/events/rareloc/rare1.df"
+msgid "Green"
+msgstr "그린"
+
+#: deathforth/events/rareloc/rare1.df:262
+#: deathforth/events/rareloc/rare1.df:265
+msgctxt "deathforth/events/rareloc/rare1.df"
+msgid "Blue"
+msgstr "블루"
+
+#: deathforth/events/sc/cyoa-screcruit1.df:236
+msgctxt "deathforth/events/sc/cyoa-screcruit1.df"
+msgid "Lank"
+msgstr "랭크"
+
+#: deathforth/events/sc/cyoa-screcruit1.df:237
+msgctxt "deathforth/events/sc/cyoa-screcruit1.df"
+msgid "Lenk"
+msgstr "렝크"
+
+#: deathforth/events/sc/cyoa-screcruit1.df:238
+msgctxt "deathforth/events/sc/cyoa-screcruit1.df"
+msgid "Lonk"
+msgstr "롱크"
+
+#: deathforth/events/sc/cyoa-screcruit1.df:239
+msgctxt "deathforth/events/sc/cyoa-screcruit1.df"
+msgid "Lunk"
+msgstr "렁크"
+
+#: deathforth/events/sc/cyoa-screcruit1.df:240
+msgctxt "deathforth/events/sc/cyoa-screcruit1.df"
+msgid "Leyenk"
+msgstr "레옝크"
+
+#: deathforth/events/sc/cyoa-screcruit1.df:241
+msgctxt "deathforth/events/sc/cyoa-screcruit1.df"
+msgid "L*nk"
+msgstr "링*크"
+
+#: deathforth/events/sc/cyoa-screcruit2.df:176
+msgctxt "deathforth/events/sc/cyoa-screcruit2.df"
+msgid "New Guy"
+msgstr "신참"
+
+#: deathforth/events/sc/cyoa-screcruit2.df:177
+msgctxt "deathforth/events/sc/cyoa-screcruit2.df"
+msgid "Recruit"
+msgstr "신입"
+
+#: deathforth/events/sc/garf.df:9
+msgctxt "deathforth/events/sc/garf.df"
+msgid "Garf"
+msgstr "가프"
+
+#: deathforth/events/sc/lnk.df:13
+msgctxt "deathforth/events/sc/lnk.df"
+msgid "M*ster"
+msgstr "미*스터"
+
+#: deathforth/events/sc/lnk.df:14
+msgctxt "deathforth/events/sc/lnk.df"
+msgid "Mester"
+msgstr "메스터"
+
+#: deathforth/events/sc/lnk.df:15
+msgctxt "deathforth/events/sc/lnk.df"
+msgid "Mister"
+msgstr "미스터"
+
+#: deathforth/events/sc/lnk.df:16
+msgctxt "deathforth/events/sc/lnk.df"
+msgid "Moster"
+msgstr "모스터"
+
+#: deathforth/events/sc/lnk.df:17
+msgctxt "deathforth/events/sc/lnk.df"
+msgid "Muster"
+msgstr "머스터"
+
+#: deathforth/events/sc/lnk.df:18
+msgctxt "deathforth/events/sc/lnk.df"
+msgid "Myster"
+msgstr "마이스터"
+
+#: deathforth/events/sc/lnk.df:43
+msgctxt "deathforth/events/sc/lnk.df"
+msgid "L*nk"
+msgstr "링*크"
+
+#: deathforth/events/sc/mason.df:46
+msgctxt "deathforth/events/sc/mason.df"
+msgid "Mason Snoorhes"
+msgstr "메이슨 스누어스"
+
+#: deathforth/events/sc/omentum.df:43
+msgctxt "deathforth/events/sc/omentum.df"
+msgid "Brick"
+msgstr "브릭"
+
+#: deathforth/events/trade/trader-camp-region-special6.df:217
+#: deathforth/events/trade/trader-camp-region-special6.df:256
+msgctxt "deathforth/events/trade/trader-camp-region-special6.df"
+msgid "Good "
+msgstr "착한 "
+
+#: deathforth/events/trade/trader-camp-region-special6.df:218
+msgctxt "deathforth/events/trade/trader-camp-region-special6.df"
+msgid "Bad "
+msgstr "나쁜 "
+
+#: deathforth/events/trade/trader-camp-region-special6.df:222
+#: deathforth/events/trade/trader-camp-region-special6.df:255
+msgctxt "deathforth/events/trade/trader-camp-region-special6.df"
+msgid "Cool "
+msgstr "멋진 "
+
+#: deathforth/events/trade/trader-camp-region-special6.df:226
+msgctxt "deathforth/events/trade/trader-camp-region-special6.df"
+msgid "DELTA"
+msgstr "델타"
+
+#: deathforth/game-info.df:25
+msgctxt "deathforth/game-info.df"
+msgid "Kevin Clark"
+msgstr "케빈 클라크"
+
+#: deathforth/game-info.df:35
+msgctxt "deathforth/game-info.df"
+msgid "Paul Pridham (Madgarden)"
+msgstr "폴 프리덤 (매드가든)"
+
+#: deathforth/game-info.df:36
+msgctxt "deathforth/game-info.df"
+msgid "Kepa Auwae (Rocketcat Games)"
+msgstr "케파 아우와에 (로켓캣 게임즈)"
+
+#: deathforth/game-info.df:37
+msgctxt "deathforth/game-info.df"
+msgid "G.P. Lackey and 'Conzeit' Camilo Arturo"
+msgstr "G.P. 래키와 카밀로 아르투로(콘자이트)"
+
+#: deathforth/game-info.df:38
+msgctxt "deathforth/game-info.df"
+msgid "Sven 'ptoing' Ruthner, Madgarden, and Lyndsay Riches"
+msgstr "스벤 루트너(ptoing), 매드가든, 린지 리치스"
+
+#: deathforth/game-info.df:39
+msgctxt "deathforth/game-info.df"
+msgid "Joey Grady"
+msgstr "조이 그레이디"
+
+#: deathforth/game-info.df:40
+msgctxt "deathforth/game-info.df"
+msgid "P1XL Games, Don Thacker, Jon Auwae"
+msgstr "P1XL 게임즈, 돈 새커, 존 아우와에"
+
+#: deathforth/paul/disco-51-region.df:75
+msgctxt "deathforth/paul/disco-51-region.df"
+msgid "Area 51 "
+msgstr "51구역 "
+
+#: deathforth/paul/disco-51-region.df:75
+msgctxt "deathforth/paul/disco-51-region.df"
+msgid "ALL NIGHT "
+msgstr "밤샘 "
+
+#: deathforth/paul/disco-51-region.df:75
+msgctxt "deathforth/paul/disco-51-region.df"
+msgid "Disco"
+msgstr "디스코"
+
+#: deathforth/paul/gasbar-region.df:43
+msgctxt "deathforth/paul/gasbar-region.df"
+msgid "GOT GAS?"
+msgstr "기름 필요해?"
+
+#: deathforth/charstatmods.df:549 deathforth/charstatmods.df:559
+#: deathforth/charstatmods.df:567 deathforth/charstatmods.df:568
+#: deathforth/charstatmods.df:569 deathforth/charstatmods.df:570
+#: deathforth/charstatmods.df:571 deathforth/charstatmods.df:572
+#: deathforth/charstatmods.df:573 deathforth/charstatmods.df:574
+#: deathforth/charstatmods.df:575 deathforth/charstatmods.df:576
+msgctxt "deathforth/charstatmods.df"
+msgid "CARL!"
+msgstr "칼!"

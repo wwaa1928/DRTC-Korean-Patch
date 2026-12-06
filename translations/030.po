@@ -2631,7 +2631,7 @@ msgstr ""
 #: deathforth/gamemodes.df:327
 msgctxt "deathforth/gamemodes.df"
 msgid "K*E*P*A "
-msgstr "K*E*P*A "
+msgstr "케*파 "
 
 #: deathforth/gamemodes.df:327 deathforth/gamemodes.df:350
 #: deathforth/gamemodes.df:362 deathforth/gamemodes.df:373

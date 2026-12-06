@@ -47,7 +47,8 @@ def prepare_payload(game,loader,payload,gadget=None):
     manifest={'schema':1,'game_build':game_build,
         'original_exe_sha256':common.LINUX_EXE_SHA256 if native else common.ORIGINAL_EXE,
         'patched_exe_sha256':None if native else common.PATCHED_EXE,
-        'source_sha256':common.source_builds()[game_build],'files':entries}
+        'source_sha256':common.source_builds()[game_build],
+        'random_name_source_sha256':record.get('random_name_source_sha256',{}),'files':entries}
     guard_payload(payload, manifest)
     (payload/'manifest.json').write_bytes(common.json_bytes(manifest))
     return record
@@ -75,7 +76,8 @@ def install_local(game,loader,backup=None,apply=False,gadget=None):
         record=prepare_payload(root,loader,payload,gadget)
         result=common.install(root,payload,backup,apply)
         result['build']={k:record[k] for k in ('source_df_hashes_verified','translated_script_entries',
-            'replaced_literal_occurrences','generated_df_files','native_po_entries_applied','empty_sentinel_entries')}
+            'replaced_literal_occurrences','generated_df_files','native_po_entries_applied','empty_sentinel_entries',
+            'random_name_rows_applied','random_name_tables_skipped')}
         return result
 
 

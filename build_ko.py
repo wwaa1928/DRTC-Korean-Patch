@@ -100,7 +100,7 @@ CHARACTER_NAME_ASSIGNMENT = re.compile(
 
 # Each of these names is also used in a verified event comparison.
 CHARACTER_NAME_COMPARISONS = {
-    'deathforth/events/OPPmode.df': {'Ninja', 'Knight'},
+    'deathforth/events/OPPmode.df': {'Ninja', 'Knight', 'Anime-chan', 'L@nk'},
     'deathforth/events/rareloc/wyk.df': {
         'GOOBS', 'Brawli', 'The Danamal', 'Romcomm', 'Farrington', 'Dagwood', 'Firecrow',
     },
@@ -110,6 +110,46 @@ COMPARISON_NAMES = set().union(*CHARACTER_NAME_COMPARISONS.values())
 CHARACTER_NAME_RECEIVER = re.compile(rb'(?:^|[ \t])(?:cchar|recruitee)[ \t]+\.name@[ \t]+$')
 CHARACTER_NAME_EQUALITY = re.compile(rb'[ \t]+\$=(?=\s|$)')
 CHARACTER_NAME_RENAME = re.compile(rb'[ \t]+rename(?=\s|$)')
+ADDITIONAL_NAME_ASSIGNMENTS = {
+    ('deathforth/charmisc.df', 'R*O*U*S'): rb' +else "Gnort" then <- chara \.name!',
+    ('deathforth/charmisc.df', 'Gnort'): rb' +then <- chara \.name!',
+    ('deathforth/events/finale/end-of-the-road.df', 'Mountie'): rb' +canuck \.name!',
+    ('deathforth/events/rareloc/region/city-bruce.df', 'Bryce Lu'): rb' +rescue \.name!',
+    ('deathforth/events/trade/trader-camp-region-special6.df', 'Smellberto'): rb' +deltrarecruit-rename',
+    ('deathforth/events/trade/trader-camp-region-special6.df', 'Harry Hamm'): rb' +deltrarecruit-rename',
+}
+
+# Sumo is also a perk name. Only the OPP character setter may change it.
+PROTECTED_NAME_ASSIGNMENTS = {('deathforth/events/OPPmode.df', 'Sumo')}
+
+
+# Limit shared identifiers to the reviewed display operation and occurrence count.
+REVIEWED_DISPLAY_SITES = {
+    ('deathforth/events/sc/cyoa-screcruit5.df', 'Chainsaw Hand'): (rb'[ \t]+cyoa-title!(?=\s|$)', 1),
+    ('deathforth/charstatmods.df', 'CARL!'): (rb'[ \t]+endof(?=\s|$)', 12),
+    ('deathforth/events/common/common5.df', 'Spiked Bat'): (rb'[ \t]+bbold[ \t]+\.\.(?=\s|$)', 1),
+    ('deathforth/events/common/common5.df', 'Branch Trimmer'): (rb'[ \t]+bbold[ \t]+\.\.(?=\s|$)', 1),
+    ('deathforth/events/common/common5.df', 'Pirate Cutlass'): (rb'[ \t]+endof(?=\s|$)', 2),
+    ('deathforth/events/common/common5.df', 'Sturdy Cleaver'): (rb'[ \t]+endof(?=\s|$)', 2),
+    ('deathforth/events/common/common5.df', 'Bardiche'): (rb'[ \t]+endof(?=\s|$)', 1),
+    ('deathforth/events/common/common5.df', 'Halberd'): (rb'[ \t]+endof(?=\s|$)', 1),
+    ('deathforth/events/trade/trader-camp-region-special7.df', 'Bonesaw'): (rb'[ \t]+rbold[ \t]+\.\.(?=\s|$)', 1),
+    ('deathforth/events/trade/trader-camp-region12.df', 'Mega Maul'): (rb'[ \t]+endof(?=\s|$)', 1),
+    ('deathforth/events/trade/trader-camp-region12.df', 'Scythe'): (rb'[ \t]+endof(?=\s|$)', 1),
+    ('deathforth/events/trade/trader-camp-region12.df', 'Blowtorch XL'): (rb'[ \t]+endof(?=\s|$)', 1),
+    ('deathforth/events/trade/trader-camp-region-special6.df', 'Bad '): (
+        rb'[ \t]+pchar[ \t]+\.name@[ \t]+\$cat[ \t]+pchar[ \t]+\.name!(?=\s|$)', 1),
+    ('deathforth/events/unlock/ztown-npc.df', 'Sniper Rifle'): (rb'[ \t]+ybold(?=\s|$)', 1),
+}
+
+
+def character_name_assignment(data, after_quote, path, name):
+    if CHARACTER_NAME_ASSIGNMENT.match(data, after_quote):
+        return True
+    if path == 'deathforth/events/OPPmode.df' and CHARACTER_NAME_RENAME.match(data, after_quote):
+        return True
+    pattern = ADDITIONAL_NAME_ASSIGNMENTS.get((path, name))
+    return pattern is not None and re.compile(pattern + rb'(?=\s|$)').match(data, after_quote) is not None
 
 
 def character_name_edits(data, rows, path, name, translated):
@@ -119,10 +159,7 @@ def character_name_edits(data, rows, path, name, translated):
     for row in rows:
         start, end = row['byte_start'], row['byte_end']
         after_quote = end + 1
-        if CHARACTER_NAME_ASSIGNMENT.match(data, after_quote) or (
-            path == 'deathforth/events/OPPmode.df'
-            and CHARACTER_NAME_RENAME.match(data, after_quote)
-        ):
+        if character_name_assignment(data, after_quote, path, name):
             edits.append((start, end, translated))
             continue
         comparison = CHARACTER_NAME_EQUALITY.match(data, after_quote)
@@ -213,7 +250,11 @@ def build(source, inventory, summary, po_paths, atlas_path, language_json, outpu
                 continue
             rel=safe_relative(e.msgctxt or '')
             key=(rel,e.msgid)
-            if e.msgid in blocked and not (is_character_name and e.msgid in COMPARISON_NAMES):
+            display_site = None if is_character_name else REVIEWED_DISPLAY_SITES.get(key)
+            allowed_name = is_character_name and (
+                e.msgid in COMPARISON_NAMES or key in PROTECTED_NAME_ASSIGNMENTS
+            )
+            if e.msgid in blocked and display_site is None and not allowed_name:
                 if is_character_name:
                     raise ValueError(f'Protected character name: {rel}/{e.msgid!r}')
                 ignored.append({'path':rel,'source':e.msgid,'reason':'comparison/native identifier'})
@@ -226,8 +267,14 @@ def build(source, inventory, summary, po_paths, atlas_path, language_json, outpu
                     raise ValueError(f'Conflicting character names: {e.msgid!r}')
             else:
                 eligible = [row for row in candidates if row['category'] == 'text-candidate'
-                            and not CHARACTER_NAME_ASSIGNMENT.match(original[rel], row['byte_end'] + 1)
-                            and not technical_row(row)]
+                            and not character_name_assignment(original[rel], row['byte_end'] + 1, rel, e.msgid)
+                            and (display_site is not None or not technical_row(row))]
+                if display_site is not None:
+                    suffix, count = display_site
+                    pattern = re.compile(suffix)
+                    eligible = [row for row in eligible if pattern.match(original[rel], row['byte_end'] + 1)]
+                    if len(eligible) != count:
+                        raise ValueError(f'Protected display site changed: {rel}/{e.msgid!r}')
                 if candidates and not eligible:
                     ignored.append({'path':rel,'source':e.msgid,'reason':'technical literal'})
                     continue
@@ -380,6 +427,45 @@ def merge_hangul(base_path,output):
     base.save(output)
 
 
+# Hash the source rows with normalized line endings so the same name order
+# can be used on Windows and Linux without mixing different name inventories.
+RANDOM_NAME_TABLES = {
+    'fnames.txt': (5411, '8ef41bab377347cd5c7685f4822222a68f5472aa8ed6243017495b2530c63a82'),
+    'mnames.txt': (2312, '8334477caa0026725eed1578f4e13641564ddbae0c34c8c6f85a15eb27dd1772'),
+}
+
+
+def random_name_overlays(source, translations):
+    overlays, skipped, mapped = {}, [], {}
+    for filename, (count, digest) in RANDOM_NAME_TABLES.items():
+        path = source/'data'/filename
+        try:
+            raw = path.read_bytes()
+            names = raw.decode('utf-8-sig').splitlines()
+        except (FileNotFoundError, UnicodeDecodeError):
+            skipped.append(filename)
+            continue
+        normalized = '\n'.join(names).encode('utf-8')
+        if len(names) != count or hashlib.sha256(normalized).hexdigest() != digest:
+            skipped.append(filename)
+            continue
+
+        korean = (translations/filename).read_text('utf-8').splitlines()
+        if len(korean) != count:
+            raise ValueError(f'Random-name row count changed: {filename}')
+        for original, localized in zip(names, korean):
+            if (not re.fullmatch(r'[가-힣0-9 -]+', localized)
+                    or not re.search(r'[가-힣]', localized)
+                    or localized != localized.strip() or len(localized.encode('utf-8')) > 21):
+                raise ValueError(f'Invalid Korean random name in {filename}: {localized!r}')
+            if mapped.setdefault(original, localized) != localized:
+                raise ValueError(f'Inconsistent Korean spelling of {original!r} in {filename}.')
+        newline = '\r\n' if b'\r\n' in raw else '\n'
+        data = (newline.join(korean) + newline).encode('utf-8')
+        overlays['data/'+filename] = (data, hashlib.sha256(raw).hexdigest(), count)
+    return overlays, skipped
+
+
 def build_local(game_root,loader_root,output):
     source=Path(game_root).resolve(strict=True)
     loader,_=verified_loader(loader_root)
@@ -392,14 +478,24 @@ def build_local(game_root,loader_root,output):
     temp_base=Path(tempfile.gettempdir()).resolve()
     if any(temp_base==p or temp_base.is_relative_to(p) for p in (source,loader,RELEASE_ROOT)):
         raise ValueError('Temporary storage must be outside the game, loader, and release folder.')
+    name_overlays, skipped_names = random_name_overlays(source, RELEASE_ROOT/'translations/random-names')
     with tempfile.TemporaryDirectory(prefix='drtc-ko-atlas-') as folder:
         atlas=Path(folder)/'font.png'
         merge_hangul(loader/'mods/dr2c-mod-loader/assets/font_ucs2_12x12.png',atlas)
-        return build(source,None,RELEASE_ROOT/'data/expected_source.json',
+        report = build(source,None,RELEASE_ROOT/'data/expected_source.json',
             [RELEASE_ROOT/'translations'/f'{n:03}.po' for n in range(1,35)],
             atlas,loader/'mods/dr2c-mod-loader/assets/lang.json',output,
             native_po=RELEASE_ROOT/'translations/native-ko.po',
             character_names_po=RELEASE_ROOT/'translations/character-names.po')
+
+    for rel, (data, _, _) in name_overlays.items():
+        path = output/'assets/dr2c'/rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+    report['random_name_rows_applied'] = sum(row[2] for row in name_overlays.values())
+    report['random_name_tables_skipped'] = skipped_names
+    report['random_name_source_sha256'] = {rel: row[1] for rel, row in name_overlays.items()}
+    return report
 
 
 def main():

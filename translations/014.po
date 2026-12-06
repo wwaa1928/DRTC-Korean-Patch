@@ -96,7 +96,7 @@ msgstr "게임!!!"
 #: deathforth/events/common/PANCREAS.df:40
 msgctxt "deathforth/events/common/PANCREAS.df"
 msgid "K.O!!!"
-msgstr "K.O!!!"
+msgstr "녹아웃!!!"
 
 #: deathforth/events/common/PANCREAS.df:41
 msgctxt "deathforth/events/common/PANCREAS.df"

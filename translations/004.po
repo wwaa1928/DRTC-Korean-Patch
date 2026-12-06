@@ -203,7 +203,7 @@ msgstr "친숙한 캐릭터 익스트림"
 #: deathforth/carstats.df:720
 msgctxt "deathforth/carstats.df"
 msgid "K*E*P*A"
-msgstr "K*E*P*A"
+msgstr "케*파"
 
 #: deathforth/carstats.df:721
 msgctxt "deathforth/carstats.df"
