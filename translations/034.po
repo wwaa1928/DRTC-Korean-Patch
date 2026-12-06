@@ -4611,27 +4611,27 @@ msgstr "일등 항해사"
 #: deathforth/events/finale/end-of-the-road.df:667
 msgctxt "deathforth/events/finale/end-of-the-road.df"
 msgid "Rocketcat Games & Madgarden"
-msgstr "로켓캣 게임즈와 매드가든"
+msgstr "Rocketcat Games & Madgarden"
 
 #: deathforth/events/finale/end-of-the-road.df:675
 msgctxt "deathforth/events/finale/end-of-the-road.df"
 msgid "Kepa Auwae (Rocketcat Games)"
-msgstr "케파 아우와에 (로켓캣 게임즈)"
+msgstr "Kepa Auwae (Rocketcat Games)"
 
 #: deathforth/events/finale/end-of-the-road.df:676
 msgctxt "deathforth/events/finale/end-of-the-road.df"
 msgid "Paul Pridham (Madgarden)"
-msgstr "폴 프리덤 (매드가든)"
+msgstr "Paul Pridham (Madgarden)"
 
 #: deathforth/events/finale/end-of-the-road.df:677
 msgctxt "deathforth/events/finale/end-of-the-road.df"
 msgid "G.P. Lackey and 'Conzeit' Camilo Arturo"
-msgstr "G.P. 래키와 카밀로 아르투로(콘자이트)"
+msgstr "G.P. Lackey and 'Conzeit' Camilo Arturo"
 
 #: deathforth/events/finale/end-of-the-road.df:678
 msgctxt "deathforth/events/finale/end-of-the-road.df"
 msgid "Joey Grady"
-msgstr "조이 그레이디"
+msgstr "Joey Grady"
 
 #: deathforth/events/rareloc/dmv.df:14 deathforth/events/rareloc/dmv.df:60
 msgctxt "deathforth/events/rareloc/dmv.df"
@@ -4805,37 +4805,37 @@ msgstr "델타"
 #: deathforth/game-info.df:25
 msgctxt "deathforth/game-info.df"
 msgid "Kevin Clark"
-msgstr "케빈 클라크"
+msgstr "Kevin Clark"
 
 #: deathforth/game-info.df:35
 msgctxt "deathforth/game-info.df"
 msgid "Paul Pridham (Madgarden)"
-msgstr "폴 프리덤 (매드가든)"
+msgstr "Paul Pridham (Madgarden)"
 
 #: deathforth/game-info.df:36
 msgctxt "deathforth/game-info.df"
 msgid "Kepa Auwae (Rocketcat Games)"
-msgstr "케파 아우와에 (로켓캣 게임즈)"
+msgstr "Kepa Auwae (Rocketcat Games)"
 
 #: deathforth/game-info.df:37
 msgctxt "deathforth/game-info.df"
 msgid "G.P. Lackey and 'Conzeit' Camilo Arturo"
-msgstr "G.P. 래키와 카밀로 아르투로(콘자이트)"
+msgstr "G.P. Lackey and 'Conzeit' Camilo Arturo"
 
 #: deathforth/game-info.df:38
 msgctxt "deathforth/game-info.df"
 msgid "Sven 'ptoing' Ruthner, Madgarden, and Lyndsay Riches"
-msgstr "스벤 루트너(ptoing), 매드가든, 린지 리치스"
+msgstr "Sven 'ptoing' Ruthner, Madgarden, and Lyndsay Riches"
 
 #: deathforth/game-info.df:39
 msgctxt "deathforth/game-info.df"
 msgid "Joey Grady"
-msgstr "조이 그레이디"
+msgstr "Joey Grady"
 
 #: deathforth/game-info.df:40
 msgctxt "deathforth/game-info.df"
 msgid "P1XL Games, Don Thacker, Jon Auwae"
-msgstr "P1XL 게임즈, 돈 새커, 존 아우와에"
+msgstr "P1XL Games, Don Thacker, Jon Auwae"
 
 #: deathforth/paul/disco-51-region.df:75
 msgctxt "deathforth/paul/disco-51-region.df"

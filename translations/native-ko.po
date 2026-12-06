@@ -1807,7 +1807,7 @@ msgstr "걷는 중"
 
 msgctxt "Madgarden & Rocketcat Games"
 msgid "Madgarden & Rocketcat Games"
-msgstr "매드가든과 로켓캣 게임즈"
+msgstr "Madgarden & Rocketcat Games"
 
 msgctxt "OUTTA AMMO"
 msgid "OUTTA AMMO"
