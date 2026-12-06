@@ -68,6 +68,14 @@ class BuildClassificationTests(unittest.TestCase):
         self.assertIn('<- name drtc-ko-perk-display pbold', generated)
         self.assertIn('defperks <- name <- type $traitperk desc@', generated)
 
+    def test_news_back_labels_have_an_explicit_close_handler(self):
+        choice = b'\tchoice( "Back" )choice\r\n'
+        code = b'cyoa-blank: social\r\n' + choice + b';\r\ncyoa-blank: weblinks\r\n' + choice + b';\r\n'
+        with tempfile.TemporaryDirectory() as folder:
+            _, generated = run_build(Path(folder), code, [('Back', '뒤로')],
+                                     rel='deathforth/news/news.df')
+        self.assertEqual(generated.count('choice( "뒤로" )choice: clear-cyoa back-esc'), 2)
+
     def test_protected_weapon_name_translates_only_as_an_event_title(self):
         code = (b'"Chainsaw Hand" cyoa-title!\n'
                 b'"Chainsaw Hand" .perk!\n'

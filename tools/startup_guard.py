@@ -26,12 +26,13 @@ def guard_payload(payload, manifest):
     entry = next(item for item in manifest['files'] if item['target'] == LOADER_ENTRY)
     path = payload / entry['source']
     sources = {name: manifest['source_sha256'][name] for name in STARTUP_SCRIPTS}
-    bundle = guard_loader_bundle(path.read_bytes(), manifest['game_build'], executable_hash, sources)
+    bundle = guard_loader_bundle(path.read_bytes(), manifest['game_build'], executable_hash, sources,
+                                 windows=manifest['patched_exe_sha256'] is not None)
     path.write_bytes(bundle)
     entry['sha256'] = hashlib.sha256(bundle).hexdigest()
 
 
-def guard_loader_bundle(bundle, game_build, executable_hash, source_hashes):
+def guard_loader_bundle(bundle, game_build, executable_hash, source_hashes, *, windows=True):
     """Wrap the single entry module without changing the supplied loader code."""
     sections = bundle.split(_SECTION_SEPARATOR, 2)
     if len(sections) != 3:
@@ -43,9 +44,13 @@ def guard_loader_bundle(bundle, game_build, executable_hash, source_hashes):
     guard = Path(__file__).with_suffix('.js').read_bytes()
     args = ', '.join(json.dumps(value, separators=(',', ':'))
                      for value in (game_build, executable_hash, source_hashes))
+    windows_ui = windows and game_build in {'26825145', '26930053'}
+    if windows_ui:
+        guard += b'\n' + Path(__file__).with_name('windows_ui.js').read_bytes()
+    after_load = ' drtcKoWindowsUi();' if windows_ui else ''
     boot = (
         'rpc.exports.init = function () {\n'
-        f'    if (drtcKoAllowOverlay({args})) require_index();\n'
+        f'    if (drtcKoAllowOverlay({args})) {{ require_index();{after_load} }}\n'
         '};\n'
         'export default undefined;\n'
     )

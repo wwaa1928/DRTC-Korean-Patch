@@ -230,11 +230,11 @@ msgstr "수직동기화"
 
 msgctxt "Fullscreen SOFT"
 msgid "Fullscreen SOFT"
-msgstr "전체화면 SOFT"
+msgstr "테두리 없는 창"
 
 msgctxt "Fullscreen HARD"
 msgid "Fullscreen HARD"
-msgstr "전체화면 HARD"
+msgstr "독점 전체화면"
 
 msgctxt "Window size"
 msgid "Window size"
@@ -314,7 +314,7 @@ msgstr "십자키"
 
 msgctxt "JOY1"
 msgid "JOY1"
-msgstr "조이스틱 1"
+msgstr "패드 1"
 
 msgctxt "RESET"
 msgid "RESET"
@@ -2508,3 +2508,343 @@ msgstr "설정이 초기화됐습니다"
 msgctxt "Nuts"
 msgid "Nuts"
 msgstr "이런"
+
+msgctxt "AK47+"
+msgid "AK47+"
+msgstr "AK47+"
+
+msgctxt "AK47++"
+msgid "AK47++"
+msgstr "AK47++"
+
+msgctxt "AK47+++"
+msgid "AK47+++"
+msgstr "AK47+++"
+
+msgctxt "Autorevolver+"
+msgid "Autorevolver+"
+msgstr "자동 리볼버+"
+
+msgctxt "Autorevolver++"
+msgid "Autorevolver++"
+msgstr "자동 리볼버++"
+
+msgctxt "Autorevolver+++"
+msgid "Autorevolver+++"
+msgstr "자동 리볼버+++"
+
+msgctxt "Autoshotgun+"
+msgid "Autoshotgun+"
+msgstr "자동 산탄총+"
+
+msgctxt "Autoshotgun++"
+msgid "Autoshotgun++"
+msgstr "자동 산탄총++"
+
+msgctxt "Autoshotgun+++"
+msgid "Autoshotgun+++"
+msgstr "자동 산탄총+++"
+
+msgctxt "Battle Rifle+"
+msgid "Battle Rifle+"
+msgstr "전투 소총+"
+
+msgctxt "Battle Rifle++"
+msgid "Battle Rifle++"
+msgstr "전투 소총++"
+
+msgctxt "Battle Rifle+++"
+msgid "Battle Rifle+++"
+msgstr "전투 소총+++"
+
+msgctxt "Bonesword"
+msgid "Bonesword"
+msgstr "뼈검"
+
+msgctxt "Chakram"
+msgid "Chakram"
+msgstr "차크람"
+
+msgctxt "Chrome Shotgun+"
+msgid "Chrome Shotgun+"
+msgstr "크롬 산탄총+"
+
+msgctxt "Chrome Shotgun++"
+msgid "Chrome Shotgun++"
+msgstr "크롬 산탄총++"
+
+msgctxt "Chrome Shotgun+++"
+msgid "Chrome Shotgun+++"
+msgstr "크롬 산탄총+++"
+
+msgctxt "Controller connected"
+msgid "Controller connected"
+msgstr "컨트롤러 연결됨"
+
+msgctxt "Cowboy Rifle+"
+msgid "Cowboy Rifle+"
+msgstr "카우보이 소총+"
+
+msgctxt "Cowboy Rifle++"
+msgid "Cowboy Rifle++"
+msgstr "카우보이 소총++"
+
+msgctxt "Cowboy Rifle+++"
+msgid "Cowboy Rifle+++"
+msgstr "카우보이 소총+++"
+
+msgctxt "DNK-17"
+msgid "DNK-17"
+msgstr "DNK-17"
+
+msgctxt "DNK-18"
+msgid "DNK-18"
+msgstr "DNK-18"
+
+msgctxt "DNK-19"
+msgid "DNK-19"
+msgstr "DNK-19"
+
+msgctxt "Dolt ACP+"
+msgid "Dolt ACP+"
+msgstr "돌트 ACP+"
+
+msgctxt "Dolt ACP++"
+msgid "Dolt ACP++"
+msgstr "돌트 ACP++"
+
+msgctxt "Dolt ACP+++"
+msgid "Dolt ACP+++"
+msgstr "돌트 ACP+++"
+
+msgctxt "Dolt+"
+msgid "Dolt+"
+msgstr "돌트+"
+
+msgctxt "Dolt++"
+msgid "Dolt++"
+msgstr "돌트++"
+
+msgctxt "Dolt+++"
+msgid "Dolt+++"
+msgstr "돌트+++"
+
+msgctxt "Double Barrel+"
+msgid "Double Barrel+"
+msgstr "쌍열 산탄총+"
+
+msgctxt "Double Barrel++"
+msgid "Double Barrel++"
+msgstr "쌍열 산탄총++"
+
+msgctxt "Double Barrel+++"
+msgid "Double Barrel+++"
+msgstr "쌍열 산탄총+++"
+
+msgctxt "Evil Phaseblade"
+msgid "Evil Phaseblade"
+msgstr "사악한 위상검"
+
+msgctxt "F.O.A.R"
+msgid "F.O.A.R"
+msgstr "포어"
+
+msgctxt "FAT DAWG"
+msgid "FAT DAWG"
+msgstr "팻 도그"
+
+msgctxt "Flechette Shotgun+"
+msgid "Flechette Shotgun+"
+msgstr "플레셰트 산탄총+"
+
+msgctxt "Flechette Shotgun++"
+msgid "Flechette Shotgun++"
+msgstr "플레셰트 산탄총++"
+
+msgctxt "Flechette Shotgun+++"
+msgid "Flechette Shotgun+++"
+msgstr "플레셰트 산탄총+++"
+
+msgctxt "Football"
+msgid "Football"
+msgstr "미식축구공"
+
+msgctxt "G16 Gnomey Blaster"
+msgid "G16 Gnomey Blaster"
+msgstr "G16 노미 블래스터"
+
+msgctxt "Horseshoe Magnet"
+msgid "Horseshoe Magnet"
+msgstr "말굽 자석"
+
+msgctxt "Hunting Rifle+"
+msgid "Hunting Rifle+"
+msgstr "사냥용 소총+"
+
+msgctxt "Hunting Rifle++"
+msgid "Hunting Rifle++"
+msgstr "사냥용 소총++"
+
+msgctxt "Hunting Rifle+++"
+msgid "Hunting Rifle+++"
+msgstr "사냥용 소총+++"
+
+msgctxt "Intimidate Person"
+msgid "Intimidate Person"
+msgstr "위협하기"
+
+msgctxt "Javelin"
+msgid "Javelin"
+msgstr "투창"
+
+msgctxt "Jort-kenesis"
+msgid "Jort-kenesis"
+msgstr "청반바지 염력"
+
+msgctxt "M.O.A.R+"
+msgid "M.O.A.R+"
+msgstr "모어+"
+
+msgctxt "M.O.A.R++"
+msgid "M.O.A.R++"
+msgstr "모어++"
+
+msgctxt "MINI DAWG"
+msgid "MINI DAWG"
+msgstr "미니 도그"
+
+msgctxt "Machinepistol+"
+msgid "Machinepistol+"
+msgstr "기관권총+"
+
+msgctxt "Machinepistol++"
+msgid "Machinepistol++"
+msgstr "기관권총++"
+
+msgctxt "Machinepistol-S"
+msgid "Machinepistol-S"
+msgstr "소음 기관권총"
+
+msgctxt "Mamba+"
+msgid "Mamba+"
+msgstr "맘바+"
+
+msgctxt "Mamba++"
+msgid "Mamba++"
+msgstr "맘바++"
+
+msgctxt "Mamba+++"
+msgid "Mamba+++"
+msgstr "맘바+++"
+
+msgctxt "Minigun+"
+msgid "Minigun+"
+msgstr "미니건+"
+
+msgctxt "Minigun++"
+msgid "Minigun++"
+msgstr "미니건++"
+
+msgctxt "Pistol+"
+msgid "Pistol+"
+msgstr "권총+"
+
+msgctxt "Pistol++"
+msgid "Pistol++"
+msgstr "권총++"
+
+msgctxt "Pistol+++"
+msgid "Pistol+++"
+msgstr "권총+++"
+
+msgctxt "Scrap Launcher"
+msgid "Scrap Launcher"
+msgstr "고철 발사기"
+
+msgctxt "Shotgun+"
+msgid "Shotgun+"
+msgstr "산탄총+"
+
+msgctxt "Shotgun++"
+msgid "Shotgun++"
+msgstr "산탄총++"
+
+msgctxt "Shotgun+++"
+msgid "Shotgun+++"
+msgstr "산탄총+++"
+
+msgctxt "Slug Shotgun+"
+msgid "Slug Shotgun+"
+msgstr "슬러그 산탄총+"
+
+msgctxt "Slug Shotgun++"
+msgid "Slug Shotgun++"
+msgstr "슬러그 산탄총++"
+
+msgctxt "Slug Shotgun+++"
+msgid "Slug Shotgun+++"
+msgstr "슬러그 산탄총+++"
+
+msgctxt "Snubnose+"
+msgid "Snubnose+"
+msgstr "단총신 리볼버+"
+
+msgctxt "Snubnose++"
+msgid "Snubnose++"
+msgstr "단총신 리볼버++"
+
+msgctxt "Snubnose+++"
+msgid "Snubnose+++"
+msgstr "단총신 리볼버+++"
+
+msgctxt "T19 Tnomey Pistol"
+msgid "T19 Tnomey Pistol"
+msgstr "T19 토미 권총"
+
+msgctxt "Target Rifle+"
+msgid "Target Rifle+"
+msgstr "표적 소총+"
+
+msgctxt "Target Rifle++"
+msgid "Target Rifle++"
+msgstr "표적 소총++"
+
+msgctxt "Target Rifle+++"
+msgid "Target Rifle+++"
+msgstr "표적 소총+++"
+
+msgctxt "Tennis Launcher"
+msgid "Tennis Launcher"
+msgstr "테니스공 발사기"
+
+msgctxt "Throwing Knives"
+msgid "Throwing Knives"
+msgstr "투척용 단검"
+
+msgctxt "Uzi+"
+msgid "Uzi+"
+msgstr "우지+"
+
+msgctxt "Uzi++"
+msgid "Uzi++"
+msgstr "우지++"
+
+msgctxt "Uzi+++"
+msgid "Uzi+++"
+msgstr "우지+++"
+
+msgctxt "Z.D.S"
+msgid "Z.D.S"
+msgstr "Z.D.S"
+
+msgctxt "JOY %d"
+msgid "JOY %d"
+msgstr "패드 %d"
+
+msgctxt "JOY OFF"
+msgid "JOY OFF"
+msgstr "패드 끔"
+
+msgctxt "NO JOY"
+msgid "NO JOY"
+msgstr "패드 없음"

@@ -185,6 +185,7 @@ def character_name_edits(data, rows, path, name, translated):
 
 PERK_CONFIRM_SCRIPT = 'deathforth/events/unlock/perktrait.df'
 PERK_CONFIRM_NAME = ('deathforth/events/unlock/perk2.df', 'T*S*T*C', False)
+NEWS_BACK = ('deathforth/news/news.df', 'Back', False)
 
 
 def perk_confirmation_edits(data, translated):
@@ -351,6 +352,16 @@ def build(source, inventory, summary, po_paths, atlas_path, language_json, outpu
         if PERK_CONFIRM_SCRIPT in original:
             replacements[PERK_CONFIRM_SCRIPT].extend(
                 perk_confirmation_edits(original[PERK_CONFIRM_SCRIPT], label.encode('utf-8')))
+    if NEWS_BACK in translations:
+        path = NEWS_BACK[0]
+        _, labels = translations[NEWS_BACK]
+        # The original default action depends on the literal Back label.
+        # Explicitly close the dialog when showing its translated label.
+        choices = list(re.finditer(rb'(?m)^[ \t]*choice\( "Back" \)choice(?=[ \t]*\r?$)', original[path]))
+        if len(choices) != 2 or len(labels) != 2:
+            raise ValueError('Unexpected news Back choice layout.')
+        replacements[path].extend((choice.end(), choice.end(), b': clear-cyoa back-esc')
+                                  for choice in choices)
     for rel,edits in replacements.items():
         b=original[rel]
         last_start=len(b)+1
