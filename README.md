@@ -10,7 +10,7 @@
 
 | 항목 | 지원 범위 |
 | --- | --- |
-| 한글패치 | v0.3.3 |
+| 한글패치 | v0.3.4 |
 | 스팀 게임 빌드 | **UVULA `26825145`** · Windows판(`prog.exe`)은 **UVULA 핫픽스 `26930053`**도 지원한답니다. TRACHEA `24936165`는 [이전 패치](https://github.com/wwaa1928/DRTC-Korean-Patch/tree/bba45fd69301bbf9183fe4b00cbdcc4fceac937f)를 쓰시와요 |
 | 운영체제 | Windows · 스팀덱과 리눅스에서 네이티브판 또는 Proton으로 실행하는 Windows판(실험적) |
 
@@ -18,8 +18,8 @@
 
 ## 패치와 모드 로더 받기
 
-1. [GitHub의 v0.3.3 릴리즈](https://github.com/wwaa1928/DRTC-Korean-Patch/releases/tag/v0.3.3)를 여시와요. **Assets** 아래의 **Source code (zip)**을 받아 게임 폴더 바깥에 압축을 푸시와요. `install.py`가 보이는 곳이 **패치 폴더**랍니다.
-2. [ハム님의 일본어 패치 배포 페이지](https://arkwright1.blog.fc2.com/blog-entry-1576.html)에서 **V204.2**를 받아 게임 폴더 바깥에 압축을 푸시와요. 이미 받아 두신 **V204.0**과 **V202.0** 로더도 쓸 수 있답니다.
+1. [GitHub의 v0.3.4 릴리스](https://github.com/wwaa1928/DRTC-Korean-Patch/releases/tag/v0.3.4)를 여시와요. **Assets** 아래의 **Source code (zip)**을 받아 게임 폴더 바깥에 압축을 풀어 주시와요. `install.py`가 보이는 곳이 **패치 폴더**랍니다.
+2. [ハム님의 일본어 패치 배포 페이지](https://arkwright1.blog.fc2.com/blog-entry-1576.html)에서 **V204.2**를 받아 게임 폴더 바깥에 압축을 풀어 주시와요. 이미 받아 두신 **V204.0**과 **V202.0** 로더도 쓸 수 있답니다.
 3. 일본어 패치 압축을 푼 곳에서 **`1.MOD LOADER` 폴더**를 찾으시와요. 그 안에 `dr2c-gadget.dll`과 `mods` 폴더가 나란히 보여야 마땅하답니다. 설치 명령의 `--loader-root`에는 이 폴더를 지정하시와요.
 
 **`prog_Patch.exe`는 실행하지 마시와요.** 이름이 제법 그럴듯해도 게임 실행 파일을 다루는 일은 한글패치 설치 도구의 몫이랍니다. 로더도 해시를 검사하니 받은 그대로 두시와요.
@@ -54,7 +54,7 @@ python install.py --game-root "C:\Program Files (x86)\Steam\steamapps\common\Dea
    - **네이티브판**은 **특정 Steam Play 호환성 도구 강제 사용**을 끄고, 게임 폴더에 `prog-linux`가 내려받아졌는지 확인하시와요. Proton판에 한글패치를 설치해 두셨다면 [먼저 제거](#6-삭제하는-법)한 뒤 전환하시와요.
    - **Proton**은 같은 설정을 켜고 Proton을 선택하시와요. Windows판을 내려받으면 게임 폴더에 `prog.exe`가 생긴답니다. 설치와 플레이 중에는 Proton 설정을 유지하시와요.
    - 버전을 바꿨다면 **설치된 파일 → 게임 파일 무결성 검사**를 실행하시와요.
-2. [패치와 로더 받기](#패치와-모드-로더-받기)를 따라 압축을 푸시와요. 실행형 압축 파일이 리눅스에서 열리지 않으면 Windows에서 압축만 풀고 `1.MOD LOADER` 폴더를 옮겨 오시면 된답니다.
+2. [패치와 로더 받기](#패치와-모드-로더-받기)를 따라 압축을 풀어 주시와요. 실행형 압축 파일이 리눅스에서 열리지 않으면 Windows에서 압축만 풀고 `1.MOD LOADER` 폴더를 옮겨 오시면 된답니다.
 3. 게임을 끄고 패치 폴더에서 터미널을 여시와요. Dolphin에서는 **F4**를 누르면 된답니다. Python 3.10 이상과 `venv`가 필요하답니다. Debian/Ubuntu 계열에서 `venv`가 빠져 있다면 `sudo apt install python3-venv`로 설치하시와요.
 
 ```bash
@@ -155,8 +155,10 @@ python uninstall.py --game-root "게임 폴더" --check
 ### 번역 파일
 
 - `translations/001.po`~`034.po`는 게임 대사·이벤트·메뉴, `translations/native-ko.po`는 로더 UI 번역이랍니다.
+- `translations/character-names.po`에는 캐릭터 이름, `translations/random-names/`에는 무작위로 뽑히는 이름의 한글 표기가 들어 있답니다.
+- 타이틀과 제작진·감사 명단, 엔딩 크레딧의 회사명과 제작자 이름은 원문 표기를 따른답니다. 개발이나 음악처럼 역할을 알리는 문구는 한글로 표시한답니다.
 - `msgctxt`는 게임 안의 파일 경로랍니다. 비어 있거나 `fuzzy`인 번역은 영어로 표시되며, `<EMPTY>`는 빈 문자열이 된답니다.
-- 게임 내부 비교에 쓰는 문자열과 로더 UI 키는 원래대로 둔답니다. 빌드에서 자리표시자, 제어문자, 줄바꿈, 조사 조각, 폰트에 없는 글자도 검사한답니다.
+- 로더 UI 키는 원문을 유지한답니다. 일부 이벤트에서는 기존 세이브의 영문 이름과 새 한글 이름을 모두 인식한답니다. 빌드에서 자리표시자, 제어문자, 줄바꿈, 조사 조각, 폰트에 없는 글자도 검사한답니다.
 
 ### 회귀 테스트
 
