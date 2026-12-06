@@ -2679,7 +2679,7 @@ msgctxt "deathforth/events/common/cyoa-k-newbie.df"
 msgid ""
 "When comparing all rifles, the M.O.A.R has the highest possible pierce "
 "count, capping out at 11 targets per shot."
-msgstr "모든 소총 중 M.O.A.R는 관통 수가 가장 높아서, 한 발에 최대 11명까지 맞힌다."
+msgstr "모든 소총 중 모어는 관통 수가 가장 높아서, 한 발에 최대 11명까지 맞힌다."
 
 #: deathforth/events/common/cyoa-k-newbie.df:98
 msgctxt "deathforth/events/common/cyoa-k-newbie.df"

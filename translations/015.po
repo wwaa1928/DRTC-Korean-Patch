@@ -2168,7 +2168,7 @@ msgctxt "deathforth/events/exterior/region/canada-crossing-region.df"
 msgid ""
 "I'VE INCREASED YOUR ZP WALLET SIZE FOR ALL THAT ZOMBO SMASHING RESEARCH YOU "
 "DID. THANKS. ALSO, YOU SMELL"
-msgstr "좀보를 박살 내는 연구를 해 준 보답으로 ZP 지갑 크기를 늘려 줬어. 고마워. 그리고, 너 냄새나"
+msgstr "좀보를 박살 내는 연구를 해 준 보답으로 좀보 포인트 지갑 크기를 늘려 줬어. 고마워. 그리고, 너 냄새나"
 
 #: deathforth/events/exterior/region/canada-crossing-region.df:153
 msgctxt "deathforth/events/exterior/region/canada-crossing-region.df"

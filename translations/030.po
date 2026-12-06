@@ -87,7 +87,7 @@ msgid ""
 "\t\t\tSpend your excess ZP before starting a new game!"
 msgstr ""
 "좀보 포인트 최대치를 초과했다!\r\n"
-"\t\t\t새 게임을 시작하기 전에 남는 ZP를 쓰자!"
+"\t\t\t새 게임을 시작하기 전에 남는 좀보 포인트를 쓰자!"
 
 #: deathforth/events/unlock/twitter.df:62
 msgctxt "deathforth/events/unlock/twitter.df"
@@ -745,7 +745,7 @@ msgstr "좀보 포인트 받기"
 #: deathforth/events/unlock/ztown-npc.df:247
 msgctxt "deathforth/events/unlock/ztown-npc.df"
 msgid "COME BACK WHEN YOU HAVE LESS THAN 99 ZP!"
-msgstr "ZP가 99보다 적어지면 다시 와!!"
+msgstr "좀보 포인트가 99보다 적어지면 다시 와!!"
 
 #: deathforth/events/unlock/ztown-npc.df:249
 msgctxt "deathforth/events/unlock/ztown-npc.df"
@@ -1548,7 +1548,7 @@ msgstr "이 관통은 발사 속도가 느린 소총에 있다. 예를 들면...
 msgctxt "deathforth/events/unlock/ztown-npc.df"
 msgid ""
 "Cowboy Rifle, Hunting Rifle, Sniper Rifle, M.O.A.R, Slug Shotgun, Mamba"
-msgstr "카우보이 소총, 사냥용 소총, 저격 소총, M.O.A.R, 슬러그 산탄총, 맘바"
+msgstr "카우보이 소총, 사냥용 소총, 저격 소총, 모어, 슬러그 산탄총, 맘바"
 
 #: deathforth/events/unlock/ztown-npc.df:773
 msgctxt "deathforth/events/unlock/ztown-npc.df"
@@ -2095,7 +2095,7 @@ msgstr "   네 얼간이 EX: "
 #: deathforth/game-info.df:87
 msgctxt "deathforth/game-info.df"
 msgid "RPG: "
-msgstr "RPG: "
+msgstr "역할극 모드: "
 
 #: deathforth/game-info.df:88
 msgctxt "deathforth/game-info.df"

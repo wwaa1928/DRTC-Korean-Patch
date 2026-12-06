@@ -2093,7 +2093,7 @@ msgstr "감사합니다, TNOME-CO를 또 이용해 주세요!"
 #: deathforth/events/trade/gnomey.df:29
 msgctxt "deathforth/events/trade/gnomey.df"
 msgid "Thanks for the ZP!"
-msgstr "ZP 고마워!"
+msgstr "좀보 포인트 고마워!"
 
 #: deathforth/events/trade/gnomey.df:52
 msgctxt "deathforth/events/trade/gnomey.df"
@@ -2144,7 +2144,7 @@ msgstr "식량 4 - 10 "
 #: deathforth/events/trade/gnomey.df:158 deathforth/events/trade/gnomey.df:179
 msgctxt "deathforth/events/trade/gnomey.df"
 msgid "ZP"
-msgstr "ZP"
+msgstr "좀보 포인트"
 
 #: deathforth/events/trade/gnomey.df:125
 msgctxt "deathforth/events/trade/gnomey.df"

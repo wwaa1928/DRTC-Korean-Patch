@@ -1202,7 +1202,7 @@ msgstr "돌이켜 보면, 고속도로에서 타이어 터지는 수준의 나�
 #: deathforth/events/common/STOMACH.df:618
 msgctxt "deathforth/events/common/STOMACH.df"
 msgid "'s organs into pure ZP. Nothing remains."
-msgstr "의 장기가 순수한 ZP로 변한다. 아무것도 남지 않는다."
+msgstr "의 장기가 순수한 좀보 포인트로 변한다. 아무것도 남지 않는다."
 
 #: deathforth/events/common/STOMACH.df:619
 msgctxt "deathforth/events/common/STOMACH.df"

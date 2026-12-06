@@ -56,7 +56,7 @@ msgstr " "
 #: deathforth/dailydecks.df:15
 msgctxt "deathforth/dailydecks.df"
 msgid "ZP"
-msgstr "ZP"
+msgstr "좀보 포인트"
 
 #: deathforth/dailydecks.df:15
 msgctxt "deathforth/dailydecks.df"

@@ -268,7 +268,7 @@ msgstr "은(는) 마운트 딩거스 2개 묶음을 산다"
 #: deathforth/events/trade/weapons.df:1237
 msgctxt "deathforth/events/trade/weapons.df"
 msgid "[TM]"
-msgstr "[TM]"
+msgstr "[상표]"
 
 #: deathforth/events/trade/weapons.df:1202
 msgctxt "deathforth/events/trade/weapons.df"
@@ -836,7 +836,7 @@ msgstr "해금: "
 #: deathforth/events/unlock/gnome.df:41
 msgctxt "deathforth/events/unlock/gnome.df"
 msgid " ZP"
-msgstr " ZP"
+msgstr " 좀보 포인트"
 
 #: deathforth/events/unlock/gnome.df:43
 msgctxt "deathforth/events/unlock/gnome.df"
@@ -846,7 +846,7 @@ msgstr "비용: "
 #: deathforth/events/unlock/gnome.df:43
 msgctxt "deathforth/events/unlock/gnome.df"
 msgid " ZP to unlock!"
-msgstr " ZP로 해금!"
+msgstr " 좀보 포인트로 해금!"
 
 #: deathforth/events/unlock/gnome.df:60
 msgctxt "deathforth/events/unlock/gnome.df"
@@ -872,27 +872,27 @@ msgstr "좀보 포인트 한도 증가!"
 #: deathforth/events/unlock/gnome.df:69
 msgctxt "deathforth/events/unlock/gnome.df"
 msgid "Max ZP Increase (15)"
-msgstr "최대 ZP 증가 (15)"
+msgstr "최대 좀보 포인트 증가 (15)"
 
 #: deathforth/events/unlock/gnome.df:70
 msgctxt "deathforth/events/unlock/gnome.df"
 msgid "Max ZP Increase (20)"
-msgstr "최대 ZP 증가 (20)"
+msgstr "최대 좀보 포인트 증가 (20)"
 
 #: deathforth/events/unlock/gnome.df:71
 msgctxt "deathforth/events/unlock/gnome.df"
 msgid "Max ZP Increase (30)"
-msgstr "최대 ZP 증가 (30)"
+msgstr "최대 좀보 포인트 증가 (30)"
 
 #: deathforth/events/unlock/gnome.df:72
 msgctxt "deathforth/events/unlock/gnome.df"
 msgid "Max ZP Increase (50)"
-msgstr "최대 ZP 증가 (50)"
+msgstr "최대 좀보 포인트 증가 (50)"
 
 #: deathforth/events/unlock/gnome.df:73
 msgctxt "deathforth/events/unlock/gnome.df"
 msgid "Cheevos to Max ZP"
-msgstr "업적으로 최대 ZP 증가"
+msgstr "업적으로 최대 좀보 포인트 증가"
 
 #: deathforth/events/unlock/gnome.df:74
 msgctxt "deathforth/events/unlock/gnome.df"
@@ -932,22 +932,22 @@ msgstr "상인 노움 최종 강화"
 #: deathforth/events/unlock/gnome.df:81
 msgctxt "deathforth/events/unlock/gnome.df"
 msgid "Extra ZP I"
-msgstr "추가 ZP I"
+msgstr "추가 좀보 포인트 I"
 
 #: deathforth/events/unlock/gnome.df:82
 msgctxt "deathforth/events/unlock/gnome.df"
 msgid "Extra ZP II"
-msgstr "추가 ZP II"
+msgstr "추가 좀보 포인트 II"
 
 #: deathforth/events/unlock/gnome.df:83
 msgctxt "deathforth/events/unlock/gnome.df"
 msgid "Extra ZP III"
-msgstr "추가 ZP III"
+msgstr "추가 좀보 포인트 III"
 
 #: deathforth/events/unlock/gnome.df:84
 msgctxt "deathforth/events/unlock/gnome.df"
 msgid "Extra ZP ULTIMATE"
-msgstr "추가 ZP 최종 강화"
+msgstr "추가 좀보 포인트 최종 강화"
 
 #: deathforth/events/unlock/gnome.df:85
 msgctxt "deathforth/events/unlock/gnome.df"
@@ -997,12 +997,12 @@ msgstr "도전 오두막"
 #: deathforth/events/unlock/gnome.df:95
 msgctxt "deathforth/events/unlock/gnome.df"
 msgid "Max ZP Increase (75)"
-msgstr "최대 ZP 증가 (75)"
+msgstr "최대 좀보 포인트 증가 (75)"
 
 #: deathforth/events/unlock/gnome.df:96
 msgctxt "deathforth/events/unlock/gnome.df"
 msgid "Max ZP Increase (99)"
-msgstr "최대 ZP 증가 (99)"
+msgstr "최대 좀보 포인트 증가 (99)"
 
 #: deathforth/events/unlock/gnome.df:97 deathforth/events/unlock/gnome.df:421
 msgctxt "deathforth/events/unlock/gnome.df"
@@ -1020,7 +1020,7 @@ msgid ""
 "Increases your maximum ZP to 15!\r\n"
 "\t"
 msgstr ""
-"최대 ZP가 15로 늘어난다!\r\n"
+"최대 좀보 포인트가 15로 늘어난다!\r\n"
 "\t"
 
 #: deathforth/events/unlock/gnome.df:107 deathforth/events/unlock/gnome.df:117
@@ -1041,7 +1041,7 @@ msgid ""
 "Increases your maximum ZP to 20!\r\n"
 "\t"
 msgstr ""
-"최대 ZP가 20으로 늘어난다!\r\n"
+"최대 좀보 포인트가 20으로 늘어난다!\r\n"
 "\t"
 
 #: deathforth/events/unlock/gnome.df:117
@@ -1067,7 +1067,7 @@ msgid ""
 "Increases your maximum ZP to 30! The most expensive Trait or Perk is well "
 "under 30 points, but Unomey caters to a more upscale clientele."
 msgstr ""
-"최대 ZP가 30으로 늘어난다! 가장 비싼 특성이나 특전도 30포인트보다는 훨씬 싸지만, 우노미는 좀 더 고급스러운 고객층을 상대한다."
+"최대 좀보 포인트가 30으로 늘어난다! 가장 비싼 특성이나 특전도 30포인트보다는 훨씬 싸지만, 우노미는 좀 더 고급스러운 고객층을 상대한다."
 
 #: deathforth/events/unlock/gnome.df:136
 msgctxt "deathforth/events/unlock/gnome.df"
@@ -1085,7 +1085,7 @@ msgctxt "deathforth/events/unlock/gnome.df"
 msgid ""
 "Increases your maximum ZP to 50! This lets you buy Unomey's more expensive "
 "unlocks."
-msgstr "최대 ZP가 50으로 늘어난다! 우노미의 더 비싼 해금 상품을 살 수 있다."
+msgstr "최대 좀보 포인트가 50으로 늘어난다! 우노미의 더 비싼 해금 상품을 살 수 있다."
 
 #: deathforth/events/unlock/gnome.df:147
 msgctxt "deathforth/events/unlock/gnome.df"
@@ -1101,7 +1101,7 @@ msgstr ""
 #: deathforth/events/unlock/gnome.df:150
 msgctxt "deathforth/events/unlock/gnome.df"
 msgid "Increases your maximum ZP to 75! This lets you hoard even more points!"
-msgstr "최대 ZP가 75로 늘어난다! 포인트를 더 많이 쌓아 둘 수 있다!"
+msgstr "최대 좀보 포인트가 75로 늘어난다! 포인트를 더 많이 쌓아 둘 수 있다!"
 
 #: deathforth/events/unlock/gnome.df:158
 msgctxt "deathforth/events/unlock/gnome.df"
@@ -1117,7 +1117,7 @@ msgstr ""
 #: deathforth/events/unlock/gnome.df:161
 msgctxt "deathforth/events/unlock/gnome.df"
 msgid "Increases your maximum ZP to 99! The final ZP upgrade!"
-msgstr "최대 ZP가 99로 늘어난다! 마지막 ZP 강화다!"
+msgstr "최대 좀보 포인트가 99로 늘어난다! 마지막 좀보 포인트 강화다!"
 
 #: deathforth/events/unlock/gnome.df:167
 msgctxt "deathforth/events/unlock/gnome.df"
@@ -1307,7 +1307,7 @@ msgid ""
 " takes ZP as currency, and you may buy one thing from him per game. Besides "
 "supplies, he may also sell an extra recruit!"
 msgstr ""
-"상인 노움 트노미에게 추가 물자를 조금 살 수 있다. ZP로 거래하며 게임마다 한 번 구매할 수 있다. 물자 대신 추가 동료를 팔기도 "
+"상인 노움 트노미에게 추가 물자를 조금 살 수 있다. 좀보 포인트로 거래하며 게임마다 한 번 구매할 수 있다. 물자 대신 추가 동료를 팔기도 "
 "한다!"
 
 #: deathforth/events/unlock/gnome.df:230
@@ -1318,7 +1318,7 @@ msgstr "상인 노움 트노미 강화"
 #: deathforth/events/unlock/gnome.df:231
 msgctxt "deathforth/events/unlock/gnome.df"
 msgid "Unlock a 30 ZP tier of items in his final upgrade!"
-msgstr "마지막 강화로 30 ZP 상품을 해금하자!"
+msgstr "마지막 강화로 좀보 포인트 30점 상품을 해금하자!"
 
 #: deathforth/events/unlock/gnome.df:233
 msgctxt "deathforth/events/unlock/gnome.df"
@@ -1336,7 +1336,7 @@ msgid ""
 "an extra option in every shop, in addition to his 10 ZP item. He may sell "
 "cheap weapons and battle rodents!"
 msgstr ""
-"상인 노움이 20 ZP 상품을 취급하도록 강화된다. 모든 상점에서 10 ZP 상품 외에 새 상품을 고를 수 있다. 값싼 무기와 전투용 "
+"상인 노움이 좀보 포인트 20점 상품을 취급하도록 강화된다. 모든 상점에서 좀보 포인트 10점 상품 외에 새 상품을 고를 수 있다. 값싼 무기와 전투용 "
 "설치류를 팔기도 한다!"
 
 #: deathforth/events/unlock/gnome.df:241
@@ -1365,7 +1365,7 @@ msgctxt "deathforth/events/unlock/gnome.df"
 msgid ""
 "This will upgrade the Trade Gnome to also carry items worth 30 ZP. He may "
 "sell some new weapons and random rare characters!"
-msgstr "상인 노움이 30 ZP 상품도 취급하도록 강화된다. 새로운 무기나 무작위 희귀 캐릭터를 팔기도 한다!"
+msgstr "상인 노움이 좀보 포인트 30점 상품도 취급하도록 강화된다. 새로운 무기나 무작위 희귀 캐릭터를 팔기도 한다!"
 
 #: deathforth/events/unlock/gnome.df:253
 msgctxt "deathforth/events/unlock/gnome.df"
@@ -1375,7 +1375,7 @@ msgstr "좀비 종말의 영웅"
 #: deathforth/events/unlock/gnome.df:254
 msgctxt "deathforth/events/unlock/gnome.df"
 msgid "You now get 1 ZP for every successful rescue!"
-msgstr "이제 구조에 성공할 때마다 1 ZP를 얻는다!"
+msgstr "이제 구조에 성공할 때마다 1 좀보 포인트를 얻는다!"
 
 #: deathforth/events/unlock/gnome.df:256
 msgctxt "deathforth/events/unlock/gnome.df"
@@ -1394,7 +1394,7 @@ msgid ""
 "Get 1 ZP every time you rescue a person or dog!\r\n"
 "\t"
 msgstr ""
-"사람이나 개를 구할 때마다 1 ZP를 얻는다!\r\n"
+"사람이나 개를 구할 때마다 1 좀보 포인트를 얻는다!\r\n"
 "\t"
 
 #: deathforth/events/unlock/gnome.df:260
@@ -1410,7 +1410,7 @@ msgstr "구매 보상 프로그램"
 #: deathforth/events/unlock/gnome.df:267
 msgctxt "deathforth/events/unlock/gnome.df"
 msgid "You now get 1 ZP for each sale to the weapons buyers!"
-msgstr "이제 무기 매입상에게 팔 때마다 1 ZP를 얻는다!"
+msgstr "이제 무기 매입상에게 팔 때마다 1 좀보 포인트를 얻는다!"
 
 #: deathforth/events/unlock/gnome.df:269
 msgctxt "deathforth/events/unlock/gnome.df"
@@ -1426,7 +1426,7 @@ msgstr ""
 #: deathforth/events/unlock/gnome.df:272
 msgctxt "deathforth/events/unlock/gnome.df"
 msgid "Get 1 ZP every time you sell an item to the weapons buyers!"
-msgstr "무기 매입상에게 물건을 팔 때마다 1 ZP를 얻는다!"
+msgstr "무기 매입상에게 물건을 팔 때마다 1 좀보 포인트를 얻는다!"
 
 #: deathforth/events/unlock/gnome.df:278
 msgctxt "deathforth/events/unlock/gnome.df"
@@ -1436,7 +1436,7 @@ msgstr "새 친구 사귀기"
 #: deathforth/events/unlock/gnome.df:279
 msgctxt "deathforth/events/unlock/gnome.df"
 msgid "You now get 1 ZP for each time you get a new recruit!"
-msgstr "이제 새 동료를 영입할 때마다 1 ZP를 얻는다!"
+msgstr "이제 새 동료를 영입할 때마다 1 좀보 포인트를 얻는다!"
 
 #: deathforth/events/unlock/gnome.df:281
 msgctxt "deathforth/events/unlock/gnome.df"
@@ -1452,7 +1452,7 @@ msgstr ""
 #: deathforth/events/unlock/gnome.df:284
 msgctxt "deathforth/events/unlock/gnome.df"
 msgid "Get 1 ZP every time you recruit someone or something!"
-msgstr "누군가, 또는 무언가를 영입할 때마다 1 ZP를 얻는다!"
+msgstr "누군가, 또는 무언가를 영입할 때마다 1 좀보 포인트를 얻는다!"
 
 #: deathforth/events/unlock/gnome.df:290
 msgctxt "deathforth/events/unlock/gnome.df"
@@ -1462,12 +1462,12 @@ msgstr "새 해골 만들기"
 #: deathforth/events/unlock/gnome.df:291
 msgctxt "deathforth/events/unlock/gnome.df"
 msgid "You now get 1 ZP for each time an ally dies!"
-msgstr "이제 동료가 죽을 때마다 1 ZP를 얻는다!"
+msgstr "이제 동료가 죽을 때마다 1 좀보 포인트를 얻는다!"
 
 #: deathforth/events/unlock/gnome.df:292
 msgctxt "deathforth/events/unlock/gnome.df"
 msgid "THE ULTIMATE ZP GENERATOR"
-msgstr "궁극의 ZP 생성기"
+msgstr "궁극의 좀보 포인트 생성기"
 
 #: deathforth/events/unlock/gnome.df:294
 msgctxt "deathforth/events/unlock/gnome.df"
@@ -1483,7 +1483,7 @@ msgstr ""
 #: deathforth/events/unlock/gnome.df:297
 msgctxt "deathforth/events/unlock/gnome.df"
 msgid "Get 1 ZP every time an ally dies!"
-msgstr "동료가 죽을 때마다 1 ZP를 얻는다!"
+msgstr "동료가 죽을 때마다 1 좀보 포인트를 얻는다!"
 
 #: deathforth/events/unlock/gnome.df:303
 msgctxt "deathforth/events/unlock/gnome.df"
@@ -1820,7 +1820,7 @@ msgstr ""
 msgctxt "deathforth/events/unlock/gnome.df"
 msgid ""
 "Buy from Tnomey the Trade Gnome up to three times per game! Burn that ZP!"
-msgstr "상인 노움 트노미에게 한 게임에 세 번까지 구매할 수 있다! ZP를 불태우자!"
+msgstr "상인 노움 트노미에게 한 게임에 세 번까지 구매할 수 있다! 좀보 포인트를 불태우자!"
 
 #: deathforth/events/unlock/gnome.df:444
 msgctxt "deathforth/events/unlock/gnome.df"
@@ -2496,7 +2496,7 @@ msgstr "뒤로"
 #: deathforth/events/unlock/perktrait.df:150
 msgctxt "deathforth/events/unlock/perktrait.df"
 msgid " ZP"
-msgstr " ZP"
+msgstr " 좀보 포인트"
 
 #: deathforth/events/unlock/perktrait.df:134
 msgctxt "deathforth/events/unlock/perktrait.df"
@@ -2506,7 +2506,7 @@ msgstr "비용: "
 #: deathforth/events/unlock/perktrait.df:134
 msgctxt "deathforth/events/unlock/perktrait.df"
 msgid " ZP to unlock!"
-msgstr " ZP로 해금!"
+msgstr " 좀보 포인트로 해금!"
 
 #: deathforth/events/unlock/perktrait.df:136
 msgctxt "deathforth/events/unlock/perktrait.df"

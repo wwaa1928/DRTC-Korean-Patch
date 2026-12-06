@@ -125,6 +125,13 @@ PROTECTED_NAME_ASSIGNMENTS = {('deathforth/events/OPPmode.df', 'Sumo')}
 
 # Limit shared identifiers to the reviewed display operation and occurrence count.
 REVIEWED_DISPLAY_SITES = {
+    ('deathforth/charmisc.df', 'ck'): (rb'[ \t]+\$\)[ \t]+swap[ \t]+\.name!(?=\s|$)', 1),
+    ('deathforth/events/common/RETINA.df', 'Defective'): (rb'[ \t]+endof(?=\s|$)', 1),
+    ('deathforth/events/unlock/perk2.df', 'T*S*T*C'): (
+        rb'[ \t]+(?:"perk-tstc"[ \t]+gstats\{[ \t]+perk-tstc[ \t]+\}[ \t]+perk-buy!|'
+        rb"TSTC_COST[ \t]+perk-tstc[ \t]+zpview[ \t]+'[ \t]+perk2-tstc[ \t]+perk-view!)(?=\s|$)", 2),
+    ('deathforth/events/unlock/ztown-npc.df', 'M.O.A.R'): (rb'[ \t]+ice(?=\s|$)', 1),
+    ('deathforth/events/sc/cyoa-screcruit5.df', 'AMERICA'): (rb'[ \t]+fbold[ \t]+\.\.(?=\s|$)', 1),
     ('deathforth/events/sc/cyoa-screcruit5.df', 'Chainsaw Hand'): (rb'[ \t]+cyoa-title!(?=\s|$)', 1),
     ('deathforth/charstatmods.df', 'CARL!'): (rb'[ \t]+endof(?=\s|$)', 12),
     ('deathforth/events/common/common5.df', 'Spiked Bat'): (rb'[ \t]+bbold[ \t]+\.\.(?=\s|$)', 1),
@@ -174,6 +181,32 @@ def character_name_edits(data, rows, path, name, translated):
     if not edits or comparisons != int(supports_comparison):
         raise ValueError(f'Invalid character name assignment or comparison: {path}/{name!r}')
     return edits
+
+
+PERK_CONFIRM_SCRIPT = 'deathforth/events/unlock/perktrait.df'
+PERK_CONFIRM_NAME = ('deathforth/events/unlock/perk2.df', 'T*S*T*C', False)
+
+
+def perk_confirmation_edits(data, translated):
+    """Localize the displayed perk name without changing the description lookup."""
+    marker = b': shared-confirm! args( name level handler type exit )'
+    title = b'<- name cyoa-title!'
+    choice = b'<- level unlockupgrade? .. <- name pbold'
+    sites = (marker, title, choice)
+    if any(data.count(site) != 1 for site in sites):
+        raise ValueError('Unexpected perk confirmation display sites.')
+    start, title_start, choice_start = (data.index(site) for site in sites)
+    if not start < title_start < choice_start < data.index(b': perk-confirm!', choice_start):
+        raise ValueError('Unexpected perk confirmation display order.')
+
+    newline = b'\r\n' if b'\r\n' in data else b'\n'
+    definition = (b': drtc-ko-perk-display dup "T*S*T*C" $= if drop "'
+                  + translated + b'" then ;' + newline)
+    return [
+        (start, start, definition),
+        (title_start, title_start + len(title), b'<- name drtc-ko-perk-display cyoa-title!'),
+        (choice_start, choice_start + len(choice), choice.replace(b'<- name pbold', b'<- name drtc-ko-perk-display pbold')),
+    ]
 
 
 def build(source, inventory, summary, po_paths, atlas_path, language_json, output, native_po=None,
@@ -313,6 +346,11 @@ def build(source, inventory, summary, po_paths, atlas_path, language_json, outpu
     replacements=collections.defaultdict(list)
     for (rel, _, _), (_, edits) in translations.items():
         replacements[rel].extend(edits)
+    if PERK_CONFIRM_NAME in translations:
+        label, _ = translations[PERK_CONFIRM_NAME]
+        if PERK_CONFIRM_SCRIPT in original:
+            replacements[PERK_CONFIRM_SCRIPT].extend(
+                perk_confirmation_edits(original[PERK_CONFIRM_SCRIPT], label.encode('utf-8')))
     for rel,edits in replacements.items():
         b=original[rel]
         last_start=len(b)+1

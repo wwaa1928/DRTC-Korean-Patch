@@ -2119,7 +2119,7 @@ msgstr "맘바 팔기 - 식량 7"
 #: deathforth/events/trade/supplies.df:927
 msgctxt "deathforth/events/trade/supplies.df"
 msgid "Sell M.O.A.R - 8 food"
-msgstr "M.O.A.R 팔기 - 식량 8"
+msgstr "모어 팔기 - 식량 8"
 
 #: deathforth/events/trade/supplies.df:928
 msgctxt "deathforth/events/trade/supplies.df"

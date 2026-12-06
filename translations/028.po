@@ -1466,7 +1466,7 @@ msgid ""
 " buys the M.O.A.R: Mother Of All Rifles. The pinnacle of slow-shot firearms, the M.O.A.R penetrates columns of zombies or cars with ease.\r\n"
 "\t"
 msgstr ""
-"은(는) M.O.A.R, 모든 소총의 어머니를 산다. 느린 발사 무기의 정점인 M.O.A.R은 좀비나 자동차의 대열도 쉽게 관통한다.\r\n"
+"은(는) 모어, 모든 소총의 어머니를 산다. 느린 발사 무기의 정점인 모어은 좀비나 자동차의 대열도 쉽게 관통한다.\r\n"
 "\t"
 
 #: deathforth/events/trade/weapons.df:224
@@ -1527,7 +1527,7 @@ msgstr "미니건 - 식량 65개"
 #: deathforth/events/trade/weapons.df:243
 msgctxt "deathforth/events/trade/weapons.df"
 msgid "M.O.A.R Gun for 32 food"
-msgstr "M.O.A.R 총 - 식량 32개"
+msgstr "모어 소총 - 식량 32개"
 
 #: deathforth/events/trade/weapons.df:249
 msgctxt "deathforth/events/trade/weapons.df"

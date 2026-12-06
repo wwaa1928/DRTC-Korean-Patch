@@ -2195,7 +2195,7 @@ msgid ""
 "\t\t\tSpend your excess ZP in the UNLOCKS section before starting a new game!"
 msgstr ""
 "좀보 포인트가 최대치를 넘었습니다!\r\n"
-"\t\t\t새 게임을 시작하기 전에 해금 메뉴에서 초과한 ZP를 사용하세요!"
+"\t\t\t새 게임을 시작하기 전에 해금 메뉴에서 초과한 좀보 포인트를 사용하세요!"
 
 #: deathforth/boot-end.df:32
 msgctxt "deathforth/boot-end.df"
