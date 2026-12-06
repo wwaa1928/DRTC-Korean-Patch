@@ -10,15 +10,17 @@
 
 | 항목 | 지원 범위 |
 | --- | --- |
-| 한글패치 | v0.3.4 |
+| 한글패치 | v0.3.5 |
 | 스팀 게임 빌드 | **UVULA `26825145`** · Windows판(`prog.exe`)은 **UVULA 핫픽스 `26930053`**도 지원한답니다. TRACHEA `24936165`는 [이전 패치](https://github.com/wwaa1928/DRTC-Korean-Patch/tree/bba45fd69301bbf9183fe4b00cbdcc4fceac937f)를 쓰시와요 |
 | 운영체제 | Windows · 스팀덱과 리눅스에서 네이티브판 또는 Proton으로 실행하는 Windows판(실험적) |
 
 스팀 정품의 순정 게임 파일과 **Python 3.10 이상**을 갖춰 주시와요. macOS와 GOG 등 다른 배포판은 지원 범위 밖이랍니다. 이전 한글패치를 설치하셨다면 [먼저 제거](#6-삭제하는-법)하시와요. 두 겹으로 덮는다고 번역이 두 배로 호화로워지진 않는답니다.
 
+v0.3.5에서는 강화형을 포함해 무기 이름 81개를 번역표에 추가하고, 뉴스 화면의 ‘뒤로’를 고쳤사와요. Windows판에서는 로딩과 협동 참가 안내, 컨트롤러 선택, 전체화면 설정의 표시도 다듬었답니다.
+
 ## 패치와 모드 로더 받기
 
-1. [GitHub의 v0.3.4 릴리스](https://github.com/wwaa1928/DRTC-Korean-Patch/releases/tag/v0.3.4)를 여시와요. **Assets** 아래의 **Source code (zip)**을 받아 게임 폴더 바깥에 압축을 풀어 주시와요. `install.py`가 보이는 곳이 **패치 폴더**랍니다.
+1. [GitHub의 v0.3.5 릴리스](https://github.com/wwaa1928/DRTC-Korean-Patch/releases/tag/v0.3.5)를 여시와요. **Assets** 아래의 **Source code (zip)**을 받아 게임 폴더 바깥에 압축을 풀어 주시와요. `install.py`가 보이는 곳이 **패치 폴더**랍니다.
 2. [ハム님의 일본어 패치 배포 페이지](https://arkwright1.blog.fc2.com/blog-entry-1576.html)에서 **V204.2**를 받아 게임 폴더 바깥에 압축을 풀어 주시와요. 이미 받아 두신 **V204.0**과 **V202.0** 로더도 쓸 수 있답니다.
 3. 일본어 패치 압축을 푼 곳에서 **`1.MOD LOADER` 폴더**를 찾으시와요. 그 안에 `dr2c-gadget.dll`과 `mods` 폴더가 나란히 보여야 마땅하답니다. 설치 명령의 `--loader-root`에는 이 폴더를 지정하시와요.
 

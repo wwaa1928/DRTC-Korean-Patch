@@ -59,3 +59,40 @@ test('a missing original also leaves the overlay disabled', () => {
     assert.equal(result.enabled, false);
     assert.match(result.messages[0], /파일 읽기 실패/);
 });
+
+test('Windows late labels are translated only at their verified callers in Korean', () => {
+    const windowsUi = readFileSync(join(__dirname, '../tools/windows_ui.js'), 'utf8');
+    const hooks = new Map();
+    const runtime = {
+        language: 'ko',
+        Process: { platform: 'windows', arch: 'ia32',
+            mainModule: { path: executable, base: { add: rva => rva } } },
+        File: {
+            readAllText(path) {
+                assert.equal(path, root + 'mods/DRTC_KO/assets/lang.json');
+                return JSON.stringify({ string_literal: { ko: {
+                    'LOADING': '로딩 중', 'Press START to JOIN!': 'START를 눌러 참가!',
+                    'Controller connected': '컨트롤러 연결됨',
+                    'JOY %d': '패드 %d', 'JOY OFF': '패드 끔', 'NO JOY': '패드 없음',
+                } } });
+            },
+        },
+        Memory: {
+            alloc: () => ({ writeByteArray() {}, add: () => ({ writeUtf8String() {} }) }),
+            allocUtf8String: text => ({ readCString: () => text }),
+        },
+        Interceptor: { attach: (address, callbacks) => hooks.set(address, callbacks) },
+    };
+    runInNewContext(windowsUi + '\ndrtcKoWindowsUi();', runtime);
+    const display = (address, returnAddress, index, text) => {
+        const args = [];
+        args[index] = { readCString: () => text };
+        hooks.get(address).onEnter.call({ returnAddress: { equals: rva => returnAddress === rva } }, args);
+        return args[index].readCString();
+    };
+    assert.equal(display(0x38b0, 0x7c77a, 1, 'LOADING'), '로딩 중');
+    assert.equal(display(0x38b0, 0x7c77b, 1, 'LOADING'), 'LOADING');
+    assert.equal(display(0x4f810, 0x5d622, 0, 'Press START to JOIN!'), 'START를 눌러 참가!');
+    runtime.language = 'en';
+    assert.equal(display(0x38b0, 0x7c77a, 1, 'LOADING'), 'LOADING');
+});

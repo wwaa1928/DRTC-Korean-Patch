@@ -21,7 +21,13 @@ class StartupGuardTests(unittest.TestCase):
         self.assertTrue(index.startswith(b'// Loader test fixture\n'))
         self.assertIn(b'drtcKoAllowOverlay("26825145", "exe-hash", {"deathforth/base.df":"source-hash"})', index)
         self.assertIn(b'rpc.exports.init = function () {', index)
-        self.assertTrue(index.endswith(b')) require_index();\n};\nexport default undefined;\n'))
+        self.assertTrue(index.endswith(b')) { require_index(); drtcKoWindowsUi(); }\n};\nexport default undefined;\n'))
+        self.assertIn(b'function drtcKoWindowsUi()', index)
+
+    def test_native_linux_bundle_does_not_run_windows_hooks(self):
+        _, index, _ = guard_loader_bundle(BUNDLE, '26825145', 'exe-hash', {}, windows=False).split(SEPARATOR, 2)
+        self.assertIn(b'{ require_index(); }', index)
+        self.assertNotIn(b'drtcKoWindowsUi', index)
 
     def test_unknown_bundle_structure_is_rejected(self):
         for bundle in (b'arbitrary JavaScript', BUNDLE.replace(b'require_index', b'require_other')):
