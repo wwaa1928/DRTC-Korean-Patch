@@ -10,7 +10,7 @@
 
 | 항목 | 지원 범위 |
 | --- | --- |
-| 한글패치 | v0.3.2 |
+| 한글패치 | v0.3.3 |
 | 스팀 게임 빌드 | **UVULA `26825145`** · Windows판(`prog.exe`)은 **UVULA 핫픽스 `26930053`**도 지원한답니다. TRACHEA `24936165`는 [이전 패치](https://github.com/wwaa1928/DRTC-Korean-Patch/tree/bba45fd69301bbf9183fe4b00cbdcc4fceac937f)를 쓰시와요 |
 | 운영체제 | Windows · 스팀덱과 리눅스에서 네이티브판 또는 Proton으로 실행하는 Windows판(실험적) |
 
@@ -18,7 +18,7 @@
 
 ## 패치와 모드 로더 받기
 
-1. [GitHub의 v0.3.2 릴리즈](https://github.com/wwaa1928/DRTC-Korean-Patch/releases/tag/v0.3.2)를 여시와요. **Assets** 아래의 **Source code (zip)**을 받아 게임 폴더 바깥에 압축을 푸시와요. `install.py`가 보이는 곳이 **패치 폴더**랍니다.
+1. [GitHub의 v0.3.3 릴리즈](https://github.com/wwaa1928/DRTC-Korean-Patch/releases/tag/v0.3.3)를 여시와요. **Assets** 아래의 **Source code (zip)**을 받아 게임 폴더 바깥에 압축을 푸시와요. `install.py`가 보이는 곳이 **패치 폴더**랍니다.
 2. [ハム님의 일본어 패치 배포 페이지](https://arkwright1.blog.fc2.com/blog-entry-1576.html)에서 **V204.2**를 받아 게임 폴더 바깥에 압축을 푸시와요. 이미 받아 두신 **V204.0**과 **V202.0** 로더도 쓸 수 있답니다.
 3. 일본어 패치 압축을 푼 곳에서 **`1.MOD LOADER` 폴더**를 찾으시와요. 그 안에 `dr2c-gadget.dll`과 `mods` 폴더가 나란히 보여야 마땅하답니다. 설치 명령의 `--loader-root`에는 이 폴더를 지정하시와요.
 
