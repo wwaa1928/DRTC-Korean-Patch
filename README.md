@@ -4,23 +4,23 @@
 
 **만든 이** wwaa1928, wwwwwwwoooo · 무단 재배포와 사칭은 금지랍니다. 자세한 내용은 [저작권](#저작권)을 보시와요.
 
-[Windows 설치](#windows에서-설치하기) · [스팀덱·리눅스 설치](#스팀덱과-리눅스에서-깔기-실험적) · [패치 제거](#6-삭제하는-법) · [문제 해결](#7-오류가-뜨면)
+[Windows 설치](#windows에서-설치하기) · [스팀덱·리눅스 설치](#스팀덱과-리눅스에서-깔기-실험적) · [한글패치 업데이트](#한글패치-업데이트) · [패치 제거](#6-삭제하는-법) · [문제 해결](#7-오류가-뜨면)
 
 ## 시작하기 전에
 
 | 항목 | 지원 범위 |
 | --- | --- |
-| 한글패치 | v0.3.5 |
+| 한글패치 | v0.3.6 |
 | 스팀 게임 빌드 | **UVULA `26825145`** · Windows판(`prog.exe`)은 **UVULA 핫픽스 `26930053`**도 지원한답니다. TRACHEA `24936165`는 [이전 패치](https://github.com/wwaa1928/DRTC-Korean-Patch/tree/bba45fd69301bbf9183fe4b00cbdcc4fceac937f)를 쓰시와요 |
 | 운영체제 | Windows · 스팀덱과 리눅스에서 네이티브판 또는 Proton으로 실행하는 Windows판(실험적) |
 
-스팀 정품의 순정 게임 파일과 **Python 3.10 이상**을 갖춰 주시와요. macOS와 GOG 등 다른 배포판은 지원 범위 밖이랍니다. 이전 한글패치를 설치하셨다면 [먼저 제거](#6-삭제하는-법)하시와요. 두 겹으로 덮는다고 번역이 두 배로 호화로워지진 않는답니다.
+스팀 정품의 순정 게임 파일과 **Python 3.10 이상**을 갖춰 주시와요. macOS와 GOG 등 다른 배포판은 지원 범위 밖이랍니다. 한글패치 v0.3.2~v0.3.5를 설치하셨다면 같은 게임 빌드에서 [한글패치 업데이트](#한글패치-업데이트)를 이용하시와요.
 
-v0.3.5에서는 강화형을 포함해 무기 이름 81개를 번역표에 추가하고, 뉴스 화면의 ‘뒤로’를 고쳤사와요. Windows판에서는 로딩과 협동 참가 안내, 컨트롤러 선택, 전체화면 설정의 표시도 다듬었답니다.
+v0.3.6에서는 한글패치를 한 명령으로 업데이트할 수 있답니다. v0.3.5에서 추가한 무기 이름 81개와 뉴스 화면, Windows판 메뉴의 번역도 들어 있사와요.
 
 ## 패치와 모드 로더 받기
 
-1. [GitHub의 v0.3.5 릴리스](https://github.com/wwaa1928/DRTC-Korean-Patch/releases/tag/v0.3.5)를 여시와요. **Assets** 아래의 **Source code (zip)**을 받아 게임 폴더 바깥에 압축을 풀어 주시와요. `install.py`가 보이는 곳이 **패치 폴더**랍니다.
+1. [GitHub의 최신 릴리스](https://github.com/wwaa1928/DRTC-Korean-Patch/releases/latest)를 여시와요. **Assets** 아래의 **Source code (zip)**을 받아 게임 폴더 바깥에 압축을 풀어 주시와요. `install.py`가 보이는 곳이 **패치 폴더**랍니다.
 2. [ハム님의 일본어 패치 배포 페이지](https://arkwright1.blog.fc2.com/blog-entry-1576.html)에서 **V204.2**를 받아 게임 폴더 바깥에 압축을 풀어 주시와요. 이미 받아 두신 **V204.0**과 **V202.0** 로더도 쓸 수 있답니다.
 3. 일본어 패치 압축을 푼 곳에서 **`1.MOD LOADER` 폴더**를 찾으시와요. 그 안에 `dr2c-gadget.dll`과 `mods` 폴더가 나란히 보여야 마땅하답니다. 설치 명령의 `--loader-root`에는 이 폴더를 지정하시와요.
 
@@ -84,6 +84,28 @@ python3 -m venv ~/drtc-venv
 LD_PRELOAD="$LD_PRELOAD:\$ORIGIN/dr2c-gadget.so" %command%
 ```
 
+## 한글패치 업데이트
+
+게임을 완전히 끄고 **새 한글패치 폴더**에서 명령창을 여시와요. 설치할 때 쓰신 게임 폴더와 원본 로더 폴더를 지정하시와요. 네이티브판을 쓰시면서 Frida Gadget을 따로 받아 두셨다면 `--frida-gadget "받은 파일 경로"`도 넣으시면 된답니다.
+
+Windows PowerShell
+
+```powershell
+python install.py --game-root "게임 폴더" --loader-root "로더 폴더" --update --apply
+```
+
+스팀덱·리눅스 터미널
+
+```bash
+~/drtc-venv/bin/python install.py --game-root "게임 폴더" --loader-root "로더 폴더" --update --apply
+```
+
+먼저 검사만 하시려면 **`--apply`를 `--check`로 바꾸시와요**. 결과의 `changed_files`, `added_files`, `removed_files`에서 바뀔 파일 수를 확인할 수 있답니다. Steam 빌드가 바뀌었거나 설치된 파일과 원본 백업의 해시가 맞지 않으면 도구가 멈춘답니다.
+
+기존 백업은 그대로 간직하고, 게임 폴더 옆에 `게임 폴더_KO_update_backup_날짜_시각`을 새로 만든답니다. 다른 곳에 두려면 `--backup-root "새 폴더 경로"`를 지정하시와요. 업데이트 후 패치를 제거할 때는 새 백업에서 한글패치 적용 전의 파일을 되돌린답니다.
+
+업데이트 도중 오류가 나면 업데이트 직전의 상태로 되돌린답니다. `Rollback incomplete`가 뜨면 게임과 파일을 사용 중인 프로그램을 닫고, 백업과 설치 기록을 간직한 채 **같은 업데이트 명령**을 다시 실행하시와요. `"status": "rolled-back"`이 보이면 복구가 끝났답니다. 다시 업데이트할 때 `--backup-root`를 쓰신다면 새 경로를 지정하시와요.
+
 ## 6. 삭제하는 법
 
 영어판으로 돌아가시겠다니 조금 섭섭하지만, 돌아가는 길도 챙겨 두었사와요. 게임을 끄고 패치 폴더에서 명령창을 여시와요. 스팀덱·리눅스에서 Proton판을 쓰셨다면 **Proton을 해제하기 전에** 제거를 마쳐 주시와요.
@@ -137,7 +159,8 @@ python uninstall.py --game-root "게임 폴더" --check
 | `urlopen error` / `HTTP Error` / `Frida gadget SHA-256 mismatch` | 네이티브판에 필요한 파일을 받지 못했거나 해시가 다르답니다. [실행 옵션 안내](#네이티브판-실행-옵션)의 Frida Gadget 파일을 받아 `--frida-gadget`으로 지정하시와요. |
 | `Loader SHA-256 mismatch or missing file` | V204.2, V204.0 또는 V202.0의 원본 `1.MOD LOADER` 폴더인지 확인하시와요. |
 | `Download the loader into a separate folder outside the game` | 로더 폴더를 게임 폴더 바깥으로 옮기시와요. |
-| `Remove the existing Korean patch` / `An installation record or operation lock already exists` | [제거 안내](#6-삭제하는-법)를 따르시와요. 복구 중에는 게임 폴더의 설치 기록을 간직해 두시와요. |
+| `An installation record already exists; use --update` | 같은 Steam 빌드에서 [한글패치 업데이트](#한글패치-업데이트)를 실행하시와요. |
+| `An operation lock already exists` | 다른 설치·업데이트·제거 작업이 끝날 때까지 기다리시와요. 프로그램이 강제로 종료된 뒤에도 잠금이 남았다면 백업과 설치 기록을 간직하고 Issues에 오류 문구를 남겨 주시와요. |
 | `Backup root must be a new, nonexistent folder` | `--backup-root`를 아직 존재하지 않는 경로로 바꾸시와요. |
 | `No Korean patch installation record` | 제거 명령이 실제 패치를 설치했던 게임 폴더를 가리키는지 확인하시와요. |
 | `This installer requires Windows or Linux` | 위의 [지원 범위](#시작하기-전에)를 확인하시와요. |
