@@ -1,6 +1,6 @@
 """Verified DRTC Korean loader installer; standard library + vendored pefile."""
 from pathlib import Path, PurePosixPath
-import ctypes, datetime, hashlib, json, os, re, shutil, struct, sys, uuid
+import ctypes, datetime, hashlib, json, os, re, shutil, stat, struct, sys, uuid
 
 sys.dont_write_bytecode = True
 
@@ -13,6 +13,7 @@ LINUX_EXE = 'prog-linux'
 LINUX_EXE_SHA256 = '4f0c2beee9ea9b617522642f79b814095a75a4e562279353b8760b3b0a93016f'
 STATE_FILE = '.drtc_ko_install.json'
 LOCK_FILE = '.drtc_ko_install.lock'
+UPDATE_FILE = '.drtc_ko_update.json'
 BACKUP_MANIFEST = 'installation_manifest.json'
 
 
@@ -247,17 +248,22 @@ def json_bytes(value):
 def write_installation_record(root,record_path,record):
     """Keep a discoverable installation record, including incomplete rollbacks."""
     atomic_write(record_path,json_bytes(record))
-    state={'schema':1,'installation_id':record['installation_id'],
-           'game_root':str(root),'backup_root':record['backup_root'],
-           'manifest_sha256':file_sha(record_path)}
-    atomic_write(target(root,STATE_FILE),json_bytes(state))
+    atomic_write(target(root,STATE_FILE),installation_state(root,record_path,record))
 
 
-def atomic_write(path,data):
+def installation_state(root,record_path,record):
+    return json_bytes({'schema':1,'installation_id':record['installation_id'],
+                       'game_root':str(root),'backup_root':record['backup_root'],
+                       'manifest_sha256':file_sha(record_path)})
+
+
+def atomic_write(path,data,*,metadata=None):
     temp=path.parent/('.drtc-ko-'+uuid.uuid4().hex+'.tmp')
     try:
         with temp.open('xb') as f:
             f.write(data);f.flush();os.fsync(f.fileno())
+        if metadata is not None:
+            os.chmod(temp, stat.S_IMODE(metadata.stat().st_mode))
         os.replace(temp,path)
     finally:
         if temp.exists():temp.unlink()
@@ -335,7 +341,7 @@ def load_payload(payload_root):
         rel=safe_relative(entry['target']);src=safe_relative(entry['source'])
         if rel.casefold() in names:raise ValueError('Duplicate payload target.')
         names.add(rel.casefold());validate_hash(entry['sha256'])
-        if rel in {'prog.exe',LINUX_EXE,STATE_FILE,LOCK_FILE,'steam_appid.txt'} or rel.startswith('deathforth/'):
+        if rel.casefold() in {'prog.exe',LINUX_EXE,STATE_FILE,LOCK_FILE,UPDATE_FILE,'steam_appid.txt'} or rel.casefold().startswith('deathforth/'):
             raise ValueError(f'Forbidden payload target: {rel}')
         if not (src.startswith('loader/') or src.startswith('DRTC_KO/')):
             raise ValueError('Payload source must be loader/ or DRTC_KO/.')
@@ -357,29 +363,13 @@ def load_payload(payload_root):
 
 def preflight(game,payload_root,backup_root=None):
     root=game_root(game);assert_not_running(root)
-    if target(root,STATE_FILE).exists() or target(root,LOCK_FILE).exists():
+    if any(target(root,name).exists() for name in (STATE_FILE,LOCK_FILE,UPDATE_FILE)):
         raise ValueError('An installation record or operation lock already exists.')
-    payload,definition=load_payload(payload_root)
-    if payload==root or payload.is_relative_to(root) or root.is_relative_to(payload):
-        raise ValueError('Payload and game folders must not overlap.')
+    payload,definition=payload_for_game(root,payload_root)
     original,patched=executable(root)
-    if sha(original)!=definition['original_exe_sha256']:
-        raise ValueError('Payload was prepared for another game executable.')
-    for rel,expected in definition['source_sha256'].items():
-        p=target(root,rel)
-        if not p.is_file() or file_sha(p) not in allowed_hashes(expected):
-            raise ValueError(f'Unsupported/modified English script: {rel}')
     snapshot,dirs=tree(root)
-    for rel, expected in definition.get('random_name_source_sha256', {}).items():
-        if snapshot.get(rel, {}).get('sha256') != expected:
-            raise ValueError(f'Random-name table changed during preparation: {rel}')
-    stamp=datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
-    backup=(Path(backup_root) if backup_root else root.parent/(root.name+'_KO_backup_'+stamp)).resolve()
-    if backup.exists():raise ValueError('Backup root must be a new, nonexistent folder.')
-    if backup==root or backup.is_relative_to(root) or root.is_relative_to(backup):
-        raise ValueError('Backup and game roots must not overlap.')
-    if backup==payload or backup.is_relative_to(payload) or payload.is_relative_to(backup):
-        raise ValueError('Backup and payload roots must not overlap.')
+    validate_sources(snapshot,definition,sha(original))
+    backup=backup_location(root,payload,backup_root)
     changes=[]
     for entry in definition['files']:
         rel=entry['target'];path=target(root,rel)
@@ -391,6 +381,53 @@ def preflight(game,payload_root,backup_root=None):
     return root,payload,backup,definition,snapshot,dirs,changes,patched
 
 
+def payload_for_game(root,payload_root):
+    payload,definition=load_payload(payload_root)
+    if paths_overlap(payload,root):
+        raise ValueError('Payload and game folders must not overlap.')
+    return payload,definition
+
+
+def paths_overlap(first,second):
+    return first.is_relative_to(second) or second.is_relative_to(first)
+
+
+def validate_sources(snapshot,definition,original_hash):
+    if original_hash!=definition['original_exe_sha256']:
+        raise ValueError('Payload was prepared for another game executable.')
+    for rel,expected in definition['source_sha256'].items():
+        if snapshot.get(rel,{}).get('sha256') not in allowed_hashes(expected):
+            raise ValueError(f'Unsupported/modified English script: {rel}')
+    for rel, expected in definition.get('random_name_source_sha256', {}).items():
+        if snapshot.get(rel, {}).get('sha256') != expected:
+            raise ValueError(f'Random-name table changed during preparation: {rel}')
+
+
+def backup_location(root,payload,backup_root,update=False):
+    stamp=datetime.datetime.now().strftime('%Y%m%d_%H%M%S_%f' if update else '%Y%m%d_%H%M%S')
+    label='_KO_update_backup_' if update else '_KO_backup_'
+    backup=(Path(backup_root) if backup_root else root.parent/(root.name+label+stamp)).resolve()
+    if backup.exists():raise ValueError('Backup root must be a new, nonexistent folder.')
+    if paths_overlap(backup,root):
+        raise ValueError('Backup and game roots must not overlap.')
+    if paths_overlap(backup,payload):
+        raise ValueError('Backup and payload roots must not overlap.')
+    return backup
+
+
+def copy_backup(destination,files,dirs,source_for):
+    destination.mkdir()
+    for rel in dirs:
+        target(destination,rel).mkdir(parents=True,exist_ok=True)
+    for rel in files:
+        dest=target(destination,rel)
+        dest.parent.mkdir(parents=True,exist_ok=True)
+        shutil.copy2(source_for(rel),dest)
+    copied,copied_dirs=tree(destination)
+    if copied!=files or copied_dirs!=dirs:
+        raise ValueError(f'Backup verification failed; inspect {destination.parent}.')
+
+
 def install(game,payload_root,backup_root=None,apply=False,_fail_after=None):
     root,payload,backup,definition,snapshot,dirs,changes,patched=preflight(game,payload_root,backup_root)
     result={'mode':'install','apply':apply,'game_root':str(root),'backup_root':str(backup),'game_build':definition['game_build'],
@@ -399,14 +436,8 @@ def install(game,payload_root,backup_root=None,apply=False,_fail_after=None):
             'patched_exe_sha256':PATCHED_EXE if patched else None}
     if not apply:return result
     backup.mkdir(parents=True,exist_ok=False)
-    original_root=backup/'original';original_root.mkdir()
-    for rel in dirs:target(original_root,rel).mkdir(parents=True,exist_ok=True)
-    for rel in snapshot:
-        dest=target(original_root,rel);dest.parent.mkdir(parents=True,exist_ok=True)
-        shutil.copy2(target(root,rel),dest)
-    copied,copied_dirs=tree(original_root)
-    if copied!=snapshot or copied_dirs!=dirs:
-        raise ValueError(f'Full backup verification failed; game unchanged. Inspect {backup}')
+    original_root=backup/'original'
+    copy_backup(original_root,snapshot,dirs,lambda rel:target(root,rel))
     if tree(root)!=(snapshot,dirs):
         raise ValueError(f'Game changed while copying the backup; game unchanged by installer. Backup: {backup}')
     assert_not_running(root)
@@ -464,24 +495,33 @@ def install(game,payload_root,backup_root=None,apply=False,_fail_after=None):
         release_lock(root,token)
 
 
-def uninstall(game,apply=False,_fail_after=None):
-    root=game_root(game);assert_not_running(root)
-    if target(root,LOCK_FILE).exists():raise ValueError('An operation lock already exists.')
+def installation_record(root,statuses):
     state_path=target(root,STATE_FILE)
     if not state_path.is_file():raise ValueError('No Korean patch installation record in this game folder.')
     state=json.loads(state_path.read_bytes())
     if state.get('schema')!=1 or Path(state['game_root']).resolve()!=root:raise ValueError('Installation root does not match the record.')
     backup=Path(state['backup_root']).resolve(strict=True)
     if backup==root or backup.is_relative_to(root) or root.is_relative_to(backup):raise ValueError('Unsafe backup root in record.')
-    record_path=backup/BACKUP_MANIFEST
+    record_path=target(backup,BACKUP_MANIFEST)
     if file_sha(record_path)!=state['manifest_sha256']:raise ValueError('Backup installation manifest changed.')
     record=read_json(record_path)
-    prior_status=record.get('status')
-    if prior_status not in {'installed','rollback-incomplete'} or record.get('installation_id')!=state['installation_id']:
+    if record.get('status') not in statuses or record.get('installation_id')!=state['installation_id']:
         raise ValueError('Invalid installation record state.')
-    original_root=backup/'original'
-    if tree(original_root)!=(record['original_files'],record['original_directories']):
+    original_root=target(backup,'original')
+    if not original_root.is_dir() or tree(original_root)!=(record['original_files'],record['original_directories']):
         raise ValueError('Full original backup hash/directory verification failed.')
+    return state,backup,record
+
+
+def uninstall(game,apply=False,_fail_after=None):
+    root=game_root(game);assert_not_running(root)
+    if target(root,LOCK_FILE).exists():raise ValueError('An operation lock already exists.')
+    if target(root,UPDATE_FILE).exists():raise ValueError('Update recovery is pending; rerun the update command.')
+    state,backup,record=installation_record(root,{'installed','rollback-incomplete'})
+    prior_status=record['status']
+    state_path=target(root,STATE_FILE)
+    record_path=target(backup,BACKUP_MANIFEST)
+    original_root=target(backup,'original')
     originals={};actions=[]
     for change in record['changes']:
         path=target(root,change['path']);validate_hash(change['installed_sha256'])
@@ -500,6 +540,12 @@ def uninstall(game,apply=False,_fail_after=None):
     if not apply:return result
     token=uuid.uuid4().hex;applied=[];created=set()
     assert_not_running(root);acquire_lock(root,token)
+    try:
+        if target(root,UPDATE_FILE).exists() or not state_path.is_file() or read_json(state_path)!=state:
+            raise ValueError('Installation state changed during removal preflight; retry.')
+    except BaseException:
+        release_lock(root,token)
+        raise
     try:
         for change in reversed(actions):
             path=target(root,change['path'])

@@ -2,6 +2,7 @@
 import argparse,base64,json,lzma,shutil,sys,tempfile,urllib.request,zlib
 from pathlib import Path
 from . import installer_common as common
+from .patch_update import update
 from .startup_guard import guard_payload
 from build_ko import build_local,verified_loader,RELEASE_ROOT
 
@@ -54,12 +55,20 @@ def prepare_payload(game,loader,payload,gadget=None):
     return record
 
 
-def install_local(game,loader,backup=None,apply=False,gadget=None):
+def install_local(game,loader,backup=None,apply=False,gadget=None,*,updating=False):
     root=common.game_root(game)
     common.assert_not_running(root)
-    if common.target(root,common.STATE_FILE).exists() or common.target(root,common.LOCK_FILE).exists():
-        raise ValueError('Remove the existing Korean patch before installing this version.')
-    common.executable(root)
+    if common.target(root,common.LOCK_FILE).exists():
+        raise ValueError('An operation lock already exists.')
+    if updating and common.target(root,common.UPDATE_FILE).exists():
+        return update(root,None,apply=apply)
+    installed=common.target(root,common.STATE_FILE).is_file()
+    if updating and not installed:
+        raise ValueError('No Korean patch installation record in this game folder.')
+    if not updating:
+        if installed or common.target(root,common.UPDATE_FILE).exists():
+            raise ValueError('An installation record already exists; use --update.')
+        common.executable(root)
     loader,_=verified_loader(loader)
     if root==loader or loader.is_relative_to(root) or root.is_relative_to(loader):
         raise ValueError('Download the loader into a separate folder outside the game.')
@@ -74,7 +83,8 @@ def install_local(game,loader,backup=None,apply=False,gadget=None):
     with tempfile.TemporaryDirectory(prefix='drtc-ko-install-') as folder:
         payload=Path(folder)/'payload'
         record=prepare_payload(root,loader,payload,gadget)
-        result=common.install(root,payload,backup,apply)
+        operation=update if updating else common.install
+        result=operation(root,payload,backup,apply)
         result['build']={k:record[k] for k in ('source_df_hashes_verified','translated_script_entries',
             'replaced_literal_occurrences','generated_df_files','native_po_entries_applied','empty_sentinel_entries',
             'random_name_rows_applied','random_name_tables_skipped')}
@@ -117,11 +127,12 @@ def main():
     parser.add_argument('--loader-root',type=Path,required=True,help='Unmodified V204.2, V204.0, or V202.0 loader folder.')
     parser.add_argument('--backup-root',type=Path,help='New nonexistent directory; defaults to a timestamped game sibling.')
     parser.add_argument('--frida-gadget',type=Path,help='Native Linux only: local frida-gadget-17.19.0-linux-x86_64.so.xz; downloaded when omitted.')
+    parser.add_argument('--update',action='store_true',help='Update a verified existing installation and keep its backup.')
     mode=parser.add_mutually_exclusive_group()
-    mode.add_argument('--apply',action='store_true',help='Install after a verified full backup.')
+    mode.add_argument('--apply',action='store_true',help='Install or update after a verified backup.')
     mode.add_argument('--check','--dry-run',dest='check',action='store_true',help='Validate and build in temporary storage; game unchanged (default).')
     parser.add_argument('--wait',action=_Art,nargs=0,help='???')
     args=parser.parse_args()
-    try:print(json.dumps(install_local(args.game_root,args.loader_root,args.backup_root,args.apply,args.frida_gadget),ensure_ascii=False,indent=2))
+    try:print(json.dumps(install_local(args.game_root,args.loader_root,args.backup_root,args.apply,args.frida_gadget,updating=args.update),ensure_ascii=False,indent=2))
     except Exception as error:print('ERROR: '+str(error),file=sys.stderr);return 1
     return 0
