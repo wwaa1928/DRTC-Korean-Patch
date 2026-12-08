@@ -58,10 +58,10 @@ def prepare_payload(game,loader,payload,gadget=None):
 def install_local(game,loader,backup=None,apply=False,gadget=None,*,updating=False):
     root=common.game_root(game)
     common.assert_not_running(root)
-    if common.target(root,common.LOCK_FILE).exists():
-        raise ValueError('An operation lock already exists.')
     if updating and common.target(root,common.UPDATE_FILE).exists():
         return update(root,None,apply=apply)
+    if not updating and common.target(root,common.LOCK_FILE).exists():
+        raise ValueError('An operation lock already exists.')
     installed=common.target(root,common.STATE_FILE).is_file()
     if updating and not installed:
         raise ValueError('No Korean patch installation record in this game folder.')

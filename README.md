@@ -10,13 +10,13 @@
 
 | 항목 | 지원 범위 |
 | --- | --- |
-| 한글패치 | v0.3.6 |
+| 한글패치 | v0.3.7 |
 | 스팀 게임 빌드 | **UVULA `26825145`** · Windows판(`prog.exe`)은 **UVULA 핫픽스 `26930053`**도 지원한답니다. TRACHEA `24936165`는 [이전 패치](https://github.com/wwaa1928/DRTC-Korean-Patch/tree/bba45fd69301bbf9183fe4b00cbdcc4fceac937f)를 쓰시와요 |
 | 운영체제 | Windows · 스팀덱과 리눅스에서 네이티브판 또는 Proton으로 실행하는 Windows판(실험적) |
 
-스팀 정품의 순정 게임 파일과 **Python 3.10 이상**을 갖춰 주시와요. macOS와 GOG 등 다른 배포판은 지원 범위 밖이랍니다. 한글패치 v0.3.2~v0.3.5를 설치하셨다면 같은 게임 빌드에서 [한글패치 업데이트](#한글패치-업데이트)를 이용하시와요.
+스팀 정품의 순정 게임 파일과 **Python 3.10 이상**을 갖춰 주시와요. macOS와 GOG 등 다른 배포판은 지원 범위 밖이랍니다. 한글패치 v0.3.2~v0.3.6을 설치하셨다면 같은 게임 빌드에서 [한글패치 업데이트](#한글패치-업데이트)를 이용하시와요.
 
-v0.3.6에서는 한글패치를 한 명령으로 업데이트할 수 있답니다. v0.3.5에서 추가한 무기 이름 81개와 뉴스 화면, Windows판 메뉴의 번역도 들어 있사와요.
+v0.3.7에서는 업데이트가 도중에 끊겼을 때 명령을 다시 실행해 복구할 수 있답니다. v0.3.5에서 추가한 무기 이름 81개와 뉴스 화면, Windows판 메뉴의 번역도 들어 있사와요.
 
 ## 패치와 모드 로더 받기
 
@@ -100,11 +100,13 @@ python install.py --game-root "게임 폴더" --loader-root "로더 폴더" --up
 ~/drtc-venv/bin/python install.py --game-root "게임 폴더" --loader-root "로더 폴더" --update --apply
 ```
 
-먼저 검사만 하시려면 **`--apply`를 `--check`로 바꾸시와요**. 결과의 `changed_files`, `added_files`, `removed_files`에서 바뀔 파일 수를 확인할 수 있답니다. Steam 빌드가 바뀌었거나 설치된 파일과 원본 백업의 해시가 맞지 않으면 도구가 멈춘답니다.
+먼저 검사만 하시려면 **`--apply`를 `--check`로 바꾸시와요**. 결과의 `changed_files`, `added_files`, `removed_files`에서 바뀔 파일 수를 확인할 수 있답니다. `"status": "already-up-to-date"`는 적용할 변경이 없다는 뜻이와요. 이 경우 기존 설치 기록과 백업을 그대로 쓴답니다. Steam 빌드가 바뀌었거나 설치된 파일과 원본 백업의 해시가 맞지 않으면 도구가 멈춘답니다.
 
 기존 백업은 그대로 간직하고, 게임 폴더 옆에 `게임 폴더_KO_update_backup_날짜_시각`을 새로 만든답니다. 다른 곳에 두려면 `--backup-root "새 폴더 경로"`를 지정하시와요. 업데이트 후 패치를 제거할 때는 새 백업에서 한글패치 적용 전의 파일을 되돌린답니다.
 
-업데이트 도중 오류가 나면 업데이트 직전의 상태로 되돌린답니다. `Rollback incomplete`가 뜨면 게임과 파일을 사용 중인 프로그램을 닫고, 백업과 설치 기록을 간직한 채 **같은 업데이트 명령**을 다시 실행하시와요. `"status": "rolled-back"`이 보이면 복구가 끝났답니다. 다시 업데이트할 때 `--backup-root`를 쓰신다면 새 경로를 지정하시와요.
+업데이트 도중 오류가 나면 업데이트 직전의 상태로 되돌린답니다. `Rollback incomplete`가 뜨거나 업데이트가 강제로 종료되었다면 게임과 파일을 사용 중인 프로그램을 닫고, 백업과 설치 기록을 간직한 채 **같은 업데이트 명령**을 다시 실행하시와요. `--check`에서 `"status": "recovery-pending"`이 보이면 `--apply`로 복구를 마치시와요. `"status": "rolled-back"`이 나온 뒤에 업데이트를 다시 실행할 수 있답니다. 그때 `--backup-root`를 쓰신다면 새 경로를 지정하시와요.
+
+게임 폴더에 남는 `.drtc_ko_update.lock`은 다음 업데이트에서 다시 쓰는 파일이랍니다. 도구가 실행 중일 때는 옮기지 마시와요.
 
 ## 6. 삭제하는 법
 
@@ -134,7 +136,7 @@ python uninstall.py --game-root "게임 폴더" --check
 
 잘 나오던 한글이 온데간데없어졌다니요! Windows판, Proton판, 리눅스 네이티브판 모두 게임을 켤 때 확인 가능한 Steam 빌드 번호와 실행 파일·주요 원본 스크립트의 해시를 검사한답니다. 지원 기준과 다른 빌드나 파일을 발견하면 한글 로더를 건너뛴답니다. 게임 폴더에 **`drtc-ko-startup.log`**가 남아 있다면 거기서 사정을 확인하시와요.
 
-지원하는 빌드용 패치를 받은 뒤 [기존 패치를 제거](#6-삭제하는-법)하고 다시 설치하시와요. Steam이 `prog.exe`를 바꾸어 제거 검사에서 멈췄다면 아래 복구 순서를 따르시와요.
+지원하는 빌드용 패치를 받은 뒤 [기존 패치를 제거](#6-삭제하는-법)하고 다시 설치하시와요. Steam이 백업과 같은 원본으로 되돌린 파일은 제거 도구가 그대로 둔답니다. Steam이 `prog.exe`를 다른 빌드로 바꾸어 제거 검사에서 멈췄다면 아래 복구 순서를 따르시와요.
 
 ### 게임이 업데이트됐거나 Proton을 먼저 해제해 제거가 멈춘다면
 
@@ -156,11 +158,12 @@ python uninstall.py --game-root "게임 폴더" --check
 | `The target game is running` / `A prog.exe is running ... cannot be verified` | 게임을 완전히 종료하시와요. 어느 프로세스인지 확인할 수 없다는 오류가 나면 스팀에서 실행 중인 다른 게임도 종료하시와요. |
 | `Game root must be the folder containing prog.exe or prog-linux` | Windows·Proton판의 `prog.exe` 또는 네이티브판의 `prog-linux`가 바로 들어 있는 경로인지 확인하시와요. |
 | `Unsupported prog.exe SHA-256` / `Unsupported prog-linux SHA-256` / `Unsupported/modified English script` | 스팀에서 게임 파일 무결성 검사를 실행하고 지원 빌드인지 확인하시와요. |
+| `Steam build mismatch` | 오류에 표시된 설치 빌드를 지원하는 한글패치를 받으시와요. |
 | `urlopen error` / `HTTP Error` / `Frida gadget SHA-256 mismatch` | 네이티브판에 필요한 파일을 받지 못했거나 해시가 다르답니다. [실행 옵션 안내](#네이티브판-실행-옵션)의 Frida Gadget 파일을 받아 `--frida-gadget`으로 지정하시와요. |
 | `Loader SHA-256 mismatch or missing file` | V204.2, V204.0 또는 V202.0의 원본 `1.MOD LOADER` 폴더인지 확인하시와요. |
 | `Download the loader into a separate folder outside the game` | 로더 폴더를 게임 폴더 바깥으로 옮기시와요. |
 | `An installation record already exists; use --update` | 같은 Steam 빌드에서 [한글패치 업데이트](#한글패치-업데이트)를 실행하시와요. |
-| `An operation lock already exists` | 다른 설치·업데이트·제거 작업이 끝날 때까지 기다리시와요. 프로그램이 강제로 종료된 뒤에도 잠금이 남았다면 백업과 설치 기록을 간직하고 Issues에 오류 문구를 남겨 주시와요. |
+| `An operation lock already exists` | 다른 설치·업데이트·제거 작업이 끝날 때까지 기다리시와요. v0.3.6으로 업데이트하던 중 강제로 종료됐다면, 게임과 설치 도구가 모두 종료된 것을 확인한 뒤 `.drtc_ko_install.lock`만 게임 폴더 밖으로 옮기고 새 버전으로 업데이트 명령을 다시 실행하시와요. 백업과 `.drtc_ko_update.json`은 간직하시와요. |
 | `Backup root must be a new, nonexistent folder` | `--backup-root`를 아직 존재하지 않는 경로로 바꾸시와요. |
 | `No Korean patch installation record` | 제거 명령이 실제 패치를 설치했던 게임 폴더를 가리키는지 확인하시와요. |
 | `This installer requires Windows or Linux` | 위의 [지원 범위](#시작하기-전에)를 확인하시와요. |

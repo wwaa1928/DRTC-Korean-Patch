@@ -14,6 +14,7 @@ LINUX_EXE_SHA256 = '4f0c2beee9ea9b617522642f79b814095a75a4e562279353b8760b3b0a93
 STATE_FILE = '.drtc_ko_install.json'
 LOCK_FILE = '.drtc_ko_install.lock'
 UPDATE_FILE = '.drtc_ko_update.json'
+UPDATE_GUARD_FILE = '.drtc_ko_update.lock'
 BACKUP_MANIFEST = 'installation_manifest.json'
 
 
@@ -70,7 +71,7 @@ def game_root(path):
     return root
 
 
-def tree(root):
+def tree(root, *, skip_root_files=()):
     """Full regular-file and directory inventory; never follows a junction."""
     files, directories = {}, []
     for directory, dirnames, filenames in os.walk(root, followlinks=False):
@@ -82,11 +83,17 @@ def tree(root):
             directories.append(p.relative_to(root).as_posix())
         for name in filenames:
             p = base/name
+            if base == root and name in skip_root_files:
+                continue
             if is_link(p) or not p.is_file():
                 raise ValueError(f'Non-regular file in tree: {p}')
             relative = safe_relative(p.relative_to(root).as_posix())
             files[relative] = {'sha256': file_sha(p), 'size': p.stat().st_size}
     return dict(sorted(files.items())), sorted(directories)
+
+
+def game_inventory(root):
+    return tree(root, skip_root_files=(LOCK_FILE, UPDATE_GUARD_FILE))
 
 
 def allowed_hashes(value):
@@ -341,7 +348,7 @@ def load_payload(payload_root):
         rel=safe_relative(entry['target']);src=safe_relative(entry['source'])
         if rel.casefold() in names:raise ValueError('Duplicate payload target.')
         names.add(rel.casefold());validate_hash(entry['sha256'])
-        if rel.casefold() in {'prog.exe',LINUX_EXE,STATE_FILE,LOCK_FILE,UPDATE_FILE,'steam_appid.txt'} or rel.casefold().startswith('deathforth/'):
+        if rel.casefold() in {'prog.exe',LINUX_EXE,STATE_FILE,LOCK_FILE,UPDATE_FILE,UPDATE_GUARD_FILE,'steam_appid.txt'} or rel.casefold().startswith('deathforth/'):
             raise ValueError(f'Forbidden payload target: {rel}')
         if not (src.startswith('loader/') or src.startswith('DRTC_KO/')):
             raise ValueError('Payload source must be loader/ or DRTC_KO/.')
@@ -367,8 +374,9 @@ def preflight(game,payload_root,backup_root=None):
         raise ValueError('An installation record or operation lock already exists.')
     payload,definition=payload_for_game(root,payload_root)
     original,patched=executable(root)
-    snapshot,dirs=tree(root)
+    snapshot,dirs=game_inventory(root)
     validate_sources(snapshot,definition,sha(original))
+    validate_steam_build(root,definition['game_build'])
     backup=backup_location(root,payload,backup_root)
     changes=[]
     for entry in definition['files']:
@@ -401,6 +409,18 @@ def validate_sources(snapshot,definition,original_hash):
     for rel, expected in definition.get('random_name_source_sha256', {}).items():
         if snapshot.get(rel, {}).get('sha256') != expected:
             raise ValueError(f'Random-name table changed during preparation: {rel}')
+
+
+def validate_steam_build(root, expected):
+    # A standalone copy can still be checked by its file hashes alone.
+    path = root.parent.parent / 'appmanifest_252610.acf'
+    try:
+        contents = path.read_text(encoding='utf-8', errors='replace')
+    except OSError:
+        return
+    match = re.search(r'^\s*"buildid"\s+"([0-9]+)"', contents, re.MULTILINE)
+    if match and match[1] != expected:
+        raise ValueError(f'Steam build mismatch: installed {match[1]}, patch expects {expected}.')
 
 
 def backup_location(root,payload,backup_root,update=False):
@@ -438,8 +458,9 @@ def install(game,payload_root,backup_root=None,apply=False,_fail_after=None):
     backup.mkdir(parents=True,exist_ok=False)
     original_root=backup/'original'
     copy_backup(original_root,snapshot,dirs,lambda rel:target(root,rel))
-    if tree(root)!=(snapshot,dirs):
+    if game_inventory(root)!=(snapshot,dirs):
         raise ValueError(f'Game changed while copying the backup; game unchanged by installer. Backup: {backup}')
+    validate_steam_build(root,definition['game_build'])
     assert_not_running(root)
     token=uuid.uuid4().hex;created=set();applied=[]
     record={'schema':1,'status':'prepared','installation_id':token,'created_at':datetime.datetime.now().astimezone().isoformat(),
@@ -522,12 +543,14 @@ def uninstall(game,apply=False,_fail_after=None):
     state_path=target(root,STATE_FILE)
     record_path=target(backup,BACKUP_MANIFEST)
     original_root=target(backup,'original')
-    originals={};actions=[]
+    originals={};actions=[];already_restored={}
     for change in record['changes']:
         path=target(root,change['path']);validate_hash(change['installed_sha256'])
         current=file_sha(path) if path.is_file() else None
-        if current is None and change['original_sha256'] is None:continue
-        if prior_status=='rollback-incomplete' and current==change['original_sha256']:continue
+        # Steam may already have restored or removed a file. Preserve that state.
+        if current==change['original_sha256']:
+            already_restored[change['path']]=current
+            continue
         if current!=change['installed_sha256']:
             raise ValueError(f'Installed file was modified or removed; removal refused: {change["path"]}')
         if change['original_sha256'] is not None:
@@ -543,6 +566,10 @@ def uninstall(game,apply=False,_fail_after=None):
     try:
         if target(root,UPDATE_FILE).exists() or not state_path.is_file() or read_json(state_path)!=state:
             raise ValueError('Installation state changed during removal preflight; retry.')
+        for rel,expected in already_restored.items():
+            path=target(root,rel)
+            current=file_sha(path) if path.is_file() else None
+            if current!=expected:raise ValueError(f'Concurrent modification: {rel}')
     except BaseException:
         release_lock(root,token)
         raise

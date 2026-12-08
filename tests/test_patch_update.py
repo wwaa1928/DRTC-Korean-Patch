@@ -2,13 +2,34 @@
 import contextlib
 import io
 import json
+import multiprocessing
+import os
 from pathlib import Path
+import shutil
 import tempfile
 import unittest
 from unittest.mock import patch
 
 from tools import installer_common as common
 from tools import patch_update, release_install
+
+
+STEAM_BUILD = '26825145'
+
+
+def exit_after_replacing_file(game, payload, backup, sources, ready, exit_now):
+    replace = patch_update.replace_file
+
+    def replace_and_exit(*args, **kwargs):
+        replace(*args, **kwargs)
+        ready.set()
+        os._exit(75 if exit_now.wait(25) else 76)
+
+    with patch.object(common, 'LINUX_EXE_SHA256', common.file_sha(game/common.LINUX_EXE)), \
+         patch.object(common, 'source_builds', return_value={STEAM_BUILD: sources}), \
+         patch.object(common, 'assert_not_running'), \
+         patch.object(patch_update, 'replace_file', side_effect=replace_and_exit):
+        patch_update.update(game, payload, backup, apply=True)
 
 
 class UpdateTests(unittest.TestCase):
@@ -37,16 +58,16 @@ class UpdateTests(unittest.TestCase):
             ('LINUX_EXE_SHA256', common.sha(b'native executable fixture')),
         ):
             mocks.enter_context(patch.object(common, name, value))
-        mocks.enter_context(patch.object(common, 'source_builds', return_value={'test-build': self.sources}))
+        mocks.enter_context(patch.object(common, 'source_builds', return_value={STEAM_BUILD: self.sources}))
         mocks.enter_context(patch.object(common, 'assert_not_running'))
 
-    def payload(self, folder, native, new=False):
+    def payload(self, folder, native, new=False, package=None):
         gadget = 'dr2c-gadget.so' if native else 'dr2c-gadget.dll'
         files = {
             'loader/'+gadget: b'gadget',
             'loader/dr2c-gadget.config': b'config',
             'loader/mods/dr2c-mod-loader/index.js': b'loader',
-            'DRTC_KO/package.json': b'new package' if new else b'old package',
+            'DRTC_KO/package.json': package or (b'new package' if new else b'old package'),
         }
         if new:
             files.update({'DRTC_KO/new/sub/file.txt': b'new Korean file',
@@ -62,7 +83,7 @@ class UpdateTests(unittest.TestCase):
             target = rel.removeprefix('loader/') if rel.startswith('loader/') else 'mods/'+rel
             entries.append({'source': rel, 'target': target, 'sha256': common.sha(data)})
         manifest = {
-            'schema': 1, 'game_build': 'test-build',
+            'schema': 1, 'game_build': STEAM_BUILD,
             'original_exe_sha256': common.LINUX_EXE_SHA256 if native else common.ORIGINAL_EXE,
             'patched_exe_sha256': None if native else common.sha(self.patched_exe),
             'source_sha256': self.sources, 'files': entries,
@@ -119,7 +140,7 @@ class UpdateTests(unittest.TestCase):
 
     def test_ctrl_c_after_state_replace_rolls_back(self):
         self.install()
-        before = common.tree(self.game)
+        before = common.game_inventory(self.game)
         write = common.atomic_write
         interrupted = False
 
@@ -133,13 +154,13 @@ class UpdateTests(unittest.TestCase):
         with patch.object(common, 'atomic_write', side_effect=interrupt):
             with self.assertRaisesRegex(ValueError, 'Rolled back'):
                 self.update()
-        self.assertEqual(common.tree(self.game), before)
+        self.assertEqual(common.game_inventory(self.game), before)
         self.assertEqual(common.tree(self.original_backup), self.old_backup)
         common.uninstall(self.game, apply=True)
 
     def test_retry_finishes_incomplete_rollback(self):
         self.install(native=True)
-        before = common.tree(self.game)
+        before = common.game_inventory(self.game)
         write = common.atomic_write
         calls = 0
 
@@ -159,36 +180,109 @@ class UpdateTests(unittest.TestCase):
             common.uninstall(self.game, apply=True)
         self.assertEqual(self.update(apply=False)['status'], 'recovery-pending')
         self.assertEqual(self.update()['status'], 'rolled-back')
-        self.assertEqual(common.tree(self.game), before)
+        self.assertEqual(common.game_inventory(self.game), before)
         self.assertEqual(common.tree(self.original_backup), self.old_backup)
         self.update_backup = self.base/'retry backup'
         self.assertEqual(self.update()['status'], 'updated')
 
+    def test_recover_after_process_exits_without_cleanup(self):
+        self.install(native=True)
+        before = common.game_inventory(self.game)
+        context = multiprocessing.get_context('spawn')
+        ready, exit_now = context.Event(), context.Event()
+        child = context.Process(target=exit_after_replacing_file, args=(
+            self.game, self.new_payload, self.update_backup, self.sources, ready, exit_now,
+        ))
+        child.start()
+        try:
+            self.assertTrue(ready.wait(20), 'Updater did not reach its first file replacement')
+            self.assertTrue((self.game/common.UPDATE_FILE).is_file())
+            for apply in (False, True):
+                with self.assertRaisesRegex(FileExistsError, 'An operation lock already exists'):
+                    release_install.install_local(self.game, self.loader, apply=apply, updating=True)
+        finally:
+            exit_now.set()
+            child.join(10)
+            if child.is_alive():
+                child.terminate()
+                child.join(10)
+        self.assertEqual(child.exitcode, 75)
+        self.assertTrue((self.game/common.LOCK_FILE).is_file())
+        self.assertEqual(release_install.install_local(self.game, self.loader, updating=True)['status'],
+                         'recovery-pending')
+        self.assertTrue((self.game/common.LOCK_FILE).is_file())
+        self.assertEqual(release_install.install_local(self.game, self.loader, apply=True, updating=True)['status'],
+                         'rolled-back')
+        self.assertFalse((self.game/common.LOCK_FILE).exists())
+        self.assertEqual(common.game_inventory(self.game), before)
+        self.assertEqual(common.tree(self.original_backup), self.old_backup)
+
+    def test_mismatched_steam_build_refuses_install_and_update(self):
+        steamapps = self.base/'steamapps'
+        game = steamapps/'common'/self.game.name
+        game.parent.mkdir(parents=True)
+        self.game.rename(game)
+        self.game = game
+        self.install()
+        clean_game = self.game.with_name('clean game')
+        shutil.copytree(self.original_backup/'original', clean_game)
+        appmanifest = steamapps/'appmanifest_252610.acf'
+        appmanifest.write_text('"AppState"\n{\n\t"buildid"\t"99999"\n}\n', encoding='utf-8')
+        with patch.object(common, 'patch_bytes', return_value=self.patched_exe):
+            with self.assertRaisesRegex(ValueError, 'Steam build mismatch: installed 99999'):
+                common.install(clean_game, self.new_payload, apply=False)
+        with self.assertRaisesRegex(ValueError, 'Steam build mismatch: installed 99999'):
+            self.update(apply=False)
+        with self.assertRaisesRegex(ValueError, 'Steam build mismatch: installed 99999'):
+            self.update()
+        self.assertFalse(self.update_backup.exists())
+        self.assertFalse((clean_game/common.STATE_FILE).exists())
+        appmanifest.write_text(f'"AppState"\n{{\n\t"buildid"\t"{STEAM_BUILD}"\n}}\n', encoding='utf-8')
+        with patch.object(common, 'patch_bytes', return_value=self.patched_exe):
+            self.assertEqual(common.install(clean_game, self.new_payload, apply=False)['game_build'], STEAM_BUILD)
+        self.assertEqual(self.update()['status'], 'updated')
+
+    def test_repeated_update_skips_backup_and_preserves_state(self):
+        self.install()
+        self.update()
+        before = common.tree(self.game)
+        original = common.tree(self.update_backup)
+        for apply in (False, True):
+            result = self.update(apply=apply)
+            self.assertEqual(result['status'], 'already-up-to-date')
+            self.assertIsNone(result['backup_root'])
+            self.assertEqual((result['changed_files'], result['added_files'], result['removed_files']), (0, 0, 0))
+        self.update_backup = self.base/'unused backup'
+        self.assertEqual(self.update()['status'], 'already-up-to-date')
+        self.assertFalse(self.update_backup.exists())
+        self.assertEqual(common.tree(self.game), before)
+        self.assertEqual(common.tree(self.base/'update backup'), original)
+
     def test_refuses_altered_installed_file(self):
         self.install()
         (self.game/'mods/DRTC_KO/package.json').write_bytes(b'local edit')
-        before = common.tree(self.game)
+        before = common.game_inventory(self.game)
         with self.assertRaisesRegex(ValueError, 'Installed file was modified'):
             self.update()
-        self.assertEqual(common.tree(self.game), before)
+        self.assertEqual(common.game_inventory(self.game), before)
         self.assertFalse(self.update_backup.exists())
 
     def test_refuses_altered_original_backup(self):
         self.install()
         (self.original_backup/'original/prog.exe').write_bytes(b'corrupt backup')
-        before = common.tree(self.game)
+        before = common.game_inventory(self.game)
         with self.assertRaisesRegex(ValueError, 'Full original backup hash'):
             self.update()
-        self.assertEqual(common.tree(self.game), before)
+        self.assertEqual(common.game_inventory(self.game), before)
         self.assertFalse(self.update_backup.exists())
 
     def test_refuses_altered_payload(self):
         self.install()
         (self.new_payload/'DRTC_KO/package.json').write_bytes(b'corrupt payload')
-        before = common.tree(self.game)
+        before = common.game_inventory(self.game)
         with self.assertRaisesRegex(ValueError, 'Payload file SHA-256 mismatch'):
             self.update()
-        self.assertEqual(common.tree(self.game), before)
+        self.assertEqual(common.game_inventory(self.game), before)
         self.assertFalse(self.update_backup.exists())
 
     def test_refuses_overlapping_backup_and_concurrent_operation(self):
@@ -207,6 +301,8 @@ class UpdateTests(unittest.TestCase):
         self.update()
         prior = self.update_backup
         prior_snapshot = common.tree(prior)
+        self.new_payload = self.base/'third payload'
+        self.payload(self.new_payload, native=False, new=True, package=b'third package')
         self.update_backup = self.original_backup/'nested'
         with self.assertRaisesRegex(ValueError, 'backup folders must not overlap'):
             self.update()

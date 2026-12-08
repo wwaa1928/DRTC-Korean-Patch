@@ -1,12 +1,15 @@
 """Update a verified installation without uninstalling it first."""
+from contextlib import contextmanager
 import datetime
-import shutil
+import errno
+import os
 import uuid
 from pathlib import Path
 
 from . import installer_common as common
 
 JOURNAL = 'update_transaction.json'
+UPDATE_LOCK_PREFIX = 'drtc-ko-update:'
 
 
 def parent_dirs(paths):
@@ -18,10 +21,32 @@ def parent_dirs(paths):
     }
 
 
-def game_inventory(root):
-    files, dirs = common.tree(root)
-    files.pop(common.LOCK_FILE, None)
-    return files, dirs
+@contextmanager
+def hold_update_guard(root, *, create):
+    # Opening the same file every time keeps the lock valid across retries.
+    # The OS releases it even if the updater exits without running finally.
+    path = common.target(root, common.UPDATE_GUARD_FILE)
+    try:
+        guard = path.open('a+b' if create else 'r+b')
+    except FileNotFoundError:
+        if create:
+            raise
+        yield False
+        return
+    with guard:
+        try:
+            if os.name == 'nt':
+                import msvcrt
+                guard.seek(0)
+                msvcrt.locking(guard.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(guard.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as error:
+            if error.errno in (errno.EACCES, errno.EAGAIN):
+                raise FileExistsError('An operation lock already exists.') from error
+            raise
+        yield True
 
 
 def current_hash(path):
@@ -35,12 +60,8 @@ def current_hash(path):
 def update_plan(root, payload_root, backup_root):
     state, previous, record = common.installation_record(root, {'installed'})
     payload, definition = common.payload_for_game(root, payload_root)
-    backup = common.backup_location(root, payload, backup_root, update=True)
-    backup_history = [str(previous), *record.get('previous_backup_roots', [])]
-    if any(common.paths_overlap(backup, Path(path).resolve()) for path in backup_history):
-        raise ValueError('New and previous backup folders must not overlap.')
 
-    snapshot, dirs = game_inventory(root)
+    snapshot, dirs = common.game_inventory(root)
     if common.read_json(common.target(root, common.STATE_FILE)) != state:
         raise ValueError('Installation state changed during update preflight; retry.')
     baseline = snapshot.copy()
@@ -49,7 +70,7 @@ def update_plan(root, payload_root, backup_root):
     for change in record['changes']:
         rel = common.safe_relative(change['path'])
         if rel.casefold() in old_paths or rel.casefold() in {
-            common.STATE_FILE, common.LOCK_FILE, common.UPDATE_FILE,
+            common.STATE_FILE, common.LOCK_FILE, common.UPDATE_FILE, common.UPDATE_GUARD_FILE,
         }:
             raise ValueError(f'Invalid installed target: {rel}')
         old_paths[rel.casefold()] = rel
@@ -76,6 +97,7 @@ def update_plan(root, payload_root, backup_root):
     common.validate_sources(snapshot, definition, baseline[exe]['sha256'])
     if record['game_build'] != definition['game_build']:
         raise ValueError('Game build changed since installation; update refused.')
+    common.validate_steam_build(root, definition['game_build'])
 
     # Reconstruct the new uninstall baseline from old originals and live,
     # untouched files. Keep any directories that now contain user files.
@@ -107,6 +129,12 @@ def update_plan(root, payload_root, backup_root):
     new_dirs = parent_dirs(changes)
     if new_dirs & changes.keys():
         raise ValueError('Update payload contains conflicting file and directory targets.')
+    if not actions:
+        return previous, None, payload, snapshot, dirs, old_paths, record, changes, actions
+    backup = common.backup_location(root, payload, backup_root, update=True)
+    backup_history = [str(previous), *record.get('previous_backup_roots', [])]
+    if any(common.paths_overlap(backup, Path(path).resolve()) for path in backup_history):
+        raise ValueError('New and previous backup folders must not overlap.')
     manifest = {
         'schema': 1, 'status': 'installed', 'installation_id': uuid.uuid4().hex,
         'created_at': datetime.datetime.now().astimezone().isoformat(),
@@ -180,17 +208,26 @@ def recover(root, apply):
 def update(game, payload_root, backup_root=None, apply=False):
     root = common.game_root(game)
     common.assert_not_running(root)
-    if not apply:
-        if common.target(root, common.LOCK_FILE).exists():
-            raise ValueError('An operation lock already exists.')
-        return run_update(root, payload_root, backup_root, apply)
+    with hold_update_guard(root, create=apply) as held:
+        lock = common.target(root, common.LOCK_FILE)
+        try:
+            existing = lock.read_bytes()
+        except FileNotFoundError:
+            existing = None
+        if existing is not None:
+            if not held or not existing.startswith(UPDATE_LOCK_PREFIX.encode('ascii')):
+                raise FileExistsError('An operation lock already exists.')
+            if apply:
+                lock.unlink()
+        if not apply:
+            return run_update(root, payload_root, backup_root, apply)
 
-    token = uuid.uuid4().hex
-    common.acquire_lock(root, token)
-    try:
-        return run_update(root, payload_root, backup_root, apply)
-    finally:
-        common.release_lock(root, token)
+        token = UPDATE_LOCK_PREFIX + uuid.uuid4().hex
+        common.acquire_lock(root, token)
+        try:
+            return run_update(root, payload_root, backup_root, apply)
+        finally:
+            common.release_lock(root, token)
 
 
 def run_update(root, payload_root, backup_root, apply):
@@ -205,11 +242,13 @@ def run_update(root, payload_root, backup_root, apply):
     )
     result = {
         'mode': 'update', 'apply': apply, 'game_root': str(root), 'game_build': manifest['game_build'],
-        'previous_backup_root': str(previous), 'backup_root': str(backup),
+        'previous_backup_root': str(previous), 'backup_root': str(backup) if backup is not None else None,
         'changed_files': sum(a['before'] is not None and a['after'] is not None for a in actions),
         'added_files': sum(a['before'] is None for a in actions),
         'removed_files': sum(a['after'] is None for a in actions),
     }
+    if not actions:
+        return {**result, 'status': 'already-up-to-date'}
     if not apply:
         return result
 
@@ -236,8 +275,9 @@ def run_update(root, payload_root, backup_root, apply):
                'new_directories': sorted(parent_dirs(changes) - set(dirs))}
     journal_path = backup/JOURNAL
     common.atomic_write(journal_path, common.json_bytes(journal))
-    if game_inventory(root) != (snapshot, dirs):
+    if common.game_inventory(root) != (snapshot, dirs):
         raise ValueError(f'Game changed while copying update backup. Backup: {backup}')
+    common.validate_steam_build(root, manifest['game_build'])
     common.assert_not_running(root)
 
     try:

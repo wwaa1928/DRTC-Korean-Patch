@@ -158,9 +158,21 @@ class TransactionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'modified or removed'):common.uninstall(self.game,apply=True)
         self.assertEqual(common.tree(self.game),before)
 
-    def test_installed_record_still_refuses_unexpected_original_exe(self):
+    def test_uninstall_accepts_exe_already_restored_by_steam(self):
         self.install()
         (self.game/'prog.exe').write_bytes(self.original_exe)
+        original_mtime = (self.game/'prog.exe').stat().st_mtime_ns
+        check = common.uninstall(self.game,apply=False)
+        self.assertEqual((check['restore_files'],check['remove_added_files']),(0,1))
+        self.assertEqual(common.uninstall(self.game,apply=True)['status'],'uninstalled')
+        self.assertEqual((self.game/'prog.exe').read_bytes(),self.original_exe)
+        self.assertEqual((self.game/'prog.exe').stat().st_mtime_ns,original_mtime)
+        self.assertFalse((self.game/'mods/ko.txt').exists())
+        self.assertFalse((self.game/common.STATE_FILE).exists())
+
+    def test_uninstall_refuses_unknown_exe(self):
+        self.install()
+        (self.game/'prog.exe').write_bytes(b'different Steam executable fixture')
         with self.assertRaisesRegex(ValueError,'modified or removed'):common.uninstall(self.game,apply=True)
 
     def test_interrupt_after_final_state_unlink_restores_record(self):
