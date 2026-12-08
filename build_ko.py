@@ -210,6 +210,20 @@ def perk_confirmation_edits(data, translated):
     ]
 
 
+def unique_po_entries(paths, *, native=False):
+    seen = {}
+    for path in paths:
+        for entry in polib.pofile(str(path)):
+            if entry.obsolete:
+                continue
+            key = (entry.msgctxt or entry.msgid) if native else (entry.msgctxt, entry.msgid)
+            location = f'{path.name}:{entry.linenum}'
+            if key in seen:
+                raise ValueError(f'Duplicate PO key {key!r}: {seen[key]} and {location}.')
+            seen[key] = location
+            yield entry
+
+
 def build(source, inventory, summary, po_paths, atlas_path, language_json, output, native_po=None,
           native_samples=None, do_not_translate=None, *, character_names_po=None):
     source,output=source.resolve(strict=True),output.resolve()
@@ -380,8 +394,8 @@ def build(source, inventory, summary, po_paths, atlas_path, language_json, outpu
         check(key,val,f'native sample {key!r}',atlas,script=False)
         ko[key]=val
     if native_po:
-        for e in polib.pofile(str(native_po)):
-            if e.obsolete or not e.msgstr or 'fuzzy' in e.flags:
+        for e in unique_po_entries([native_po], native=True):
+            if not e.msgstr or 'fuzzy' in e.flags:
                 continue
             key=e.msgctxt or e.msgid
             t='' if e.msgstr=='<EMPTY>' else e.msgstr

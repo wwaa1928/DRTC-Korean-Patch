@@ -16,7 +16,7 @@
 
 스팀 정품의 순정 게임 파일과 **Python 3.10 이상**을 갖춰 주시와요. macOS와 GOG 등 다른 배포판은 지원 범위 밖이랍니다. 한글패치 v0.3.2~v0.3.6을 설치하셨다면 같은 게임 빌드에서 [한글패치 업데이트](#한글패치-업데이트)를 이용하시와요.
 
-v0.3.7에서는 업데이트가 도중에 끊겼을 때 명령을 다시 실행해 복구할 수 있답니다. v0.3.5에서 추가한 무기 이름 81개와 뉴스 화면, Windows판 메뉴의 번역도 들어 있사와요.
+v0.3.7에서는 설치·업데이트·제거가 도중에 끊겼을 때 명령을 다시 실행해 복구할 수 있답니다. v0.3.5에서 추가한 무기 이름 81개와 뉴스 화면, Windows판 메뉴의 번역도 들어 있사와요.
 
 ## 패치와 모드 로더 받기
 
@@ -76,7 +76,7 @@ python3 -m venv ~/drtc-venv
 
 ### 네이티브판 실행 옵션
 
-설치 도구는 네이티브판에 필요한 [Frida Gadget 17.19.0](https://github.com/frida/frida/releases/download/17.19.0/frida-gadget-17.19.0-linux-x86_64.so.xz)을 내려받아 해시를 검증한답니다. 파일을 따로 받았다면 검사와 설치 명령에 `--frida-gadget "받은 파일 경로"`를 함께 넣으시와요.
+설치 도구는 네이티브판에 필요한 [Frida Gadget 17.19.0](https://github.com/frida/frida/releases/download/17.19.0/frida-gadget-17.19.0-linux-x86_64.so.xz)의 해시를 검증한답니다. 이미 설치한 파일의 해시가 일치하면 그대로 쓰고, 필요할 때 내려받아 두지요. 파일을 따로 받았다면 검사와 설치 명령에 `--frida-gadget "받은 파일 경로"`를 함께 넣으시와요.
 
 스팀에서 게임 **속성 → 일반 → 실행 옵션**에 아래 한 줄을 입력하시와요. 스팀덱은 설정을 마친 뒤 게임 모드로 돌아가셔도 좋사와요.
 
@@ -104,9 +104,21 @@ python install.py --game-root "게임 폴더" --loader-root "로더 폴더" --up
 
 기존 백업은 그대로 간직하고, 게임 폴더 옆에 `게임 폴더_KO_update_backup_날짜_시각`을 새로 만든답니다. 다른 곳에 두려면 `--backup-root "새 폴더 경로"`를 지정하시와요. 업데이트 후 패치를 제거할 때는 새 백업에서 한글패치 적용 전의 파일을 되돌린답니다.
 
+`--check` 결과의 `backup_required_bytes`는 백업에 담길 파일의 예상 용량이고, `backup_free_bytes`는 대상 드라이브의 여유 공간이랍니다. `backup_space_sufficient`가 `false`라면 공간을 확보하거나 다른 백업 위치를 고르시와요. 여유 공간이 부족하면 도구는 백업을 시작하기 전에 멈춘답니다.
+
 업데이트 도중 오류가 나면 업데이트 직전의 상태로 되돌린답니다. `Rollback incomplete`가 뜨거나 업데이트가 강제로 종료되었다면 게임과 파일을 사용 중인 프로그램을 닫고, 백업과 설치 기록을 간직한 채 **같은 업데이트 명령**을 다시 실행하시와요. `--check`에서 `"status": "recovery-pending"`이 보이면 `--apply`로 복구를 마치시와요. `"status": "rolled-back"`이 나온 뒤에 업데이트를 다시 실행할 수 있답니다. 그때 `--backup-root`를 쓰신다면 새 경로를 지정하시와요.
 
-게임 폴더에 남는 `.drtc_ko_update.lock`은 다음 업데이트에서 다시 쓰는 파일이랍니다. 도구가 실행 중일 때는 옮기지 마시와요.
+게임 폴더에 남는 `.drtc_ko_update.lock`은 다음 설치·업데이트·제거에서 다시 쓰는 파일이랍니다. 도구가 실행 중일 때는 옮기지 마시와요.
+
+### 게임이나 백업 폴더를 옮겼다면
+
+새 게임 폴더를 `--game-root`에, 원본을 담은 기존 백업 폴더를 `--existing-backup-root`에 지정하시와요. 이 옵션은 업데이트와 제거에 쓸 수 있답니다. 업데이트에서 새로 만들 백업의 경로는 따로 `--backup-root`로 지정하시와요. 먼저 `--check`를 실행하면 새 위치의 설치 ID와 파일 해시를 확인할 수 있답니다.
+
+설치·업데이트·제거가 중단되었다면 복구를 마친 뒤 폴더를 옮기시와요.
+
+### 첫 설치가 강제로 종료됐다면
+
+게임과 설치 도구가 종료된 상태에서 `install.py --game-root "게임 폴더" --check`를 다시 실행하시와요. `"status": "recovery-pending"`이 보이면 `--check`를 `--apply`로 바꿔 순정 파일을 되돌리시와요. `"status": "rolled-back"`이 나오면 평소 설치 명령부터 다시 진행하시면 된답니다.
 
 ## 6. 삭제하는 법
 
@@ -128,7 +140,7 @@ python uninstall.py --game-root "게임 폴더" --check
 
 네이티브판에서는 스팀 실행 옵션에 추가했던 [한글패치 실행 옵션](#네이티브판-실행-옵션)도 지우시와요.
 
-중단이나 파일 잠금으로 복구가 끝나지 않았다면 **설치 기록과 백업을 보관**하시와요. 게임을 끄고 잠금을 해소한 다음 다시 `--check`부터 실행하시와요. 패치 파일이 바뀌었거나 백업 검증에 실패하면 제거 도구가 멈춘답니다.
+제거가 중단됐다면 **설치 기록과 백업을 보관**하시와요. 게임을 끄고 파일 잠금을 해소한 다음 다시 `--check`부터 실행하시와요. `"status": "recovery-pending"`이 보이면 `--apply`로 제거를 마치시와요. 패치 파일이 바뀌었거나 백업 검증에 실패하면 제거 도구가 멈춘답니다.
 
 ## 7. 오류가 뜨면
 
@@ -164,6 +176,7 @@ python uninstall.py --game-root "게임 폴더" --check
 | `Download the loader into a separate folder outside the game` | 로더 폴더를 게임 폴더 바깥으로 옮기시와요. |
 | `An installation record already exists; use --update` | 같은 Steam 빌드에서 [한글패치 업데이트](#한글패치-업데이트)를 실행하시와요. |
 | `An operation lock already exists` | 다른 설치·업데이트·제거 작업이 끝날 때까지 기다리시와요. v0.3.6으로 업데이트하던 중 강제로 종료됐다면, 게임과 설치 도구가 모두 종료된 것을 확인한 뒤 `.drtc_ko_install.lock`만 게임 폴더 밖으로 옮기고 새 버전으로 업데이트 명령을 다시 실행하시와요. 백업과 `.drtc_ko_update.json`은 간직하시와요. |
+| `Insufficient backup space` | 백업 대상 드라이브의 공간을 확보하거나 `--backup-root`로 다른 드라이브에 새 백업 위치를 지정하시와요. |
 | `Backup root must be a new, nonexistent folder` | `--backup-root`를 아직 존재하지 않는 경로로 바꾸시와요. |
 | `No Korean patch installation record` | 제거 명령이 실제 패치를 설치했던 게임 폴더를 가리키는지 확인하시와요. |
 | `This installer requires Windows or Linux` | 위의 [지원 범위](#시작하기-전에)를 확인하시와요. |

@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import shutil
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -257,6 +258,49 @@ class UpdateTests(unittest.TestCase):
         self.assertFalse(self.update_backup.exists())
         self.assertEqual(common.tree(self.game), before)
         self.assertEqual(common.tree(self.base/'update backup'), original)
+
+    def test_moved_game_and_backup_relink_when_patch_is_current(self):
+        self.install()
+        self.update()
+        moved_game = self.game.rename(self.base/'moved game')
+        moved_backup = self.update_backup.rename(self.base/'moved backup')
+        before = common.read_json(moved_game/common.STATE_FILE)
+        with self.assertRaisesRegex(ValueError, 'Backup installation manifest changed'):
+            patch_update.update(moved_game, self.new_payload, existing_backup_root=self.original_backup)
+        check = patch_update.update(moved_game, self.new_payload, existing_backup_root=moved_backup)
+        self.assertEqual(check['status'], 'already-up-to-date')
+        self.assertEqual(common.read_json(moved_game/common.STATE_FILE), before)
+        result = patch_update.update(moved_game, self.new_payload, apply=True, existing_backup_root=moved_backup)
+        self.assertTrue(result['paths_relinked'])
+        self.assertEqual(common.read_json(moved_game/common.STATE_FILE)['backup_root'], str(moved_backup))
+        self.assertEqual(common.uninstall(moved_game, apply=True)['status'], 'uninstalled')
+
+    def test_moved_backup_can_be_used_for_changed_update(self):
+        self.install()
+        moved_backup = self.original_backup.rename(self.base/'moved backup')
+        arguments = (self.game, self.new_payload, self.update_backup)
+        result = patch_update.update(*arguments, apply=True, existing_backup_root=moved_backup)
+        self.assertEqual(result['status'], 'updated')
+        self.assertEqual(result['previous_backup_root'], str(moved_backup))
+        self.assertEqual(common.tree(moved_backup), self.old_backup)
+        self.assertEqual(common.uninstall(self.game, apply=True)['status'], 'uninstalled')
+
+    def test_update_reports_space_and_stops_before_copying_if_insufficient(self):
+        self.install()
+        self.update_backup = self.base/'new backup parent'/'backup'
+        free = 1
+        with patch.object(patch_update.shutil, 'disk_usage', return_value=SimpleNamespace(free=free)) as usage:
+            check = self.update(apply=False)
+            usage.assert_called_once_with(self.base)
+            self.assertEqual(check['backup_free_bytes'], free)
+            self.assertGreater(check['backup_required_bytes'], free)
+            self.assertFalse(check['backup_space_sufficient'])
+            with self.assertRaisesRegex(ValueError, 'Insufficient backup space'):
+                self.update()
+        self.assertFalse(self.update_backup.parent.exists())
+        result = self.update()
+        files, _ = common.tree(self.update_backup)
+        self.assertEqual(result['backup_required_bytes'], sum(file['size'] for file in files.values()))
 
     def test_refuses_altered_installed_file(self):
         self.install()

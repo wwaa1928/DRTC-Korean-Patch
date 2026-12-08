@@ -2844,7 +2844,3 @@ msgstr "패드 %d"
 msgctxt "JOY OFF"
 msgid "JOY OFF"
 msgstr "패드 끔"
-
-msgctxt "NO JOY"
-msgid "NO JOY"
-msgstr "패드 없음"

@@ -12,6 +12,24 @@ import polib
 import build_ko
 
 
+class CatalogTests(unittest.TestCase):
+    def test_shipped_catalog_keys_are_unique(self):
+        translations = build_ko.RELEASE_ROOT/'translations'
+        script_catalogs = sorted(translations.glob('[0-9][0-9][0-9].po'))
+        self.assertEqual(len(script_catalogs), 34)
+        for group, native in ((script_catalogs, False), ([translations/'character-names.po'], False),
+                              ([translations/'native-ko.po'], True)):
+            self.assertTrue(list(build_ko.unique_po_entries(group, native=native)))
+
+    def test_both_native_context_and_msgid_can_name_the_same_key(self):
+        with tempfile.TemporaryDirectory() as folder:
+            catalog = Path(folder)/'duplicate.po'
+            catalog.write_text('msgid "Key"\nmsgstr "one"\n\nmsgctxt "Key"\nmsgid "Other"\nmsgstr "two"\n',
+                               encoding='utf-8')
+            with self.assertRaisesRegex(ValueError, "Duplicate PO key 'Key'"):
+                list(build_ko.unique_po_entries([catalog], native=True))
+
+
 def run_build(base,code,entries,source_hashes=None,*,character_names=None,rel='deathforth/test.df'):
     """Build test.df from code and (msgid, msgstr) entries. Return the build record and the generated text."""
     source = base/'source'

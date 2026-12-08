@@ -1,4 +1,5 @@
 """Native Linux install payload: game executable, Frida gadget and file layout, without game files."""
+import io
 import json
 import lzma
 from pathlib import Path
@@ -38,6 +39,18 @@ class NativeLinuxTests(unittest.TestCase):
             gadget.write_bytes(b'other file')
             with self.assertRaisesRegex(ValueError, 'Frida gadget SHA-256 mismatch'):
                 release_install.linux_gadget(gadget)
+
+    def test_gadget_reuses_verified_install_and_downloads_on_mismatch(self):
+        installed = self.game/'dr2c-gadget.so'
+        verified = b'verified Gadget'
+        installed.write_bytes(verified)
+        with patch.object(release_install, 'GADGET_SHA256', common.sha(verified)), \
+             patch.object(release_install.urllib.request, 'urlopen', return_value=io.BytesIO(verified)) as download:
+            self.assertEqual(release_install.linux_gadget(installed=installed), verified)
+            download.assert_not_called()
+            installed.write_bytes(b'older Gadget version')
+            self.assertEqual(release_install.linux_gadget(installed=installed), verified)
+            download.assert_called_once()
 
     def test_payload_copies_korean_assets_and_guards_native_loader(self):
         loader = self.base/'loader'

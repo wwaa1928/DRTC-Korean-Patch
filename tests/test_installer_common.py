@@ -1,10 +1,29 @@
 """Filesystem transaction regressions; no game files or Windows process APIs."""
+import multiprocessing
+import os
 from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
 
 from tools import installer_common as common
+from tools import release_install
+
+
+def exit_after_write(game, destination, prepared):
+    write = common.atomic_write
+
+    def write_and_exit(path, data, **kwargs):
+        write(path, data, **kwargs)
+        if path == destination:
+            os._exit(75)
+
+    with patch.object(common, 'atomic_write', side_effect=write_and_exit), patch.object(common, 'assert_not_running'):
+        if prepared is None:
+            common.uninstall(game, apply=True)
+        else:
+            with patch.object(common, 'preflight', return_value=prepared):
+                common.install(game, prepared[1], apply=True)
 
 
 class TransactionTests(unittest.TestCase):
@@ -26,16 +45,20 @@ class TransactionTests(unittest.TestCase):
         self.addCleanup(patch.stopall)
         patch.object(common,'assert_not_running').start()
 
-    def install(self,**kwargs):
+    def prepared_install(self):
         payload=self.base/'payload'
         payload.mkdir(exist_ok=True)
         (payload/'DRTC_KO').mkdir(exist_ok=True)
         (payload/'DRTC_KO/ko.txt').write_bytes(b'translated fixture')
         (payload/'manifest.json').write_text('{}')
-        snapshot,dirs=common.tree(self.game)
-        prepared=(self.game,payload,self.backup,{'game_build':'24936165'},
-                  snapshot,dirs,self.changes,self.installed_exe)
+        snapshot,dirs=common.game_inventory(self.game)
+        return (self.game,payload,self.backup,{'game_build':'24936165'},
+                snapshot,dirs,self.changes,self.installed_exe)
+
+    def install(self,**kwargs):
+        prepared = self.prepared_install()
         with patch.object(common,'preflight',return_value=prepared):
+            payload = prepared[1]
             return common.install(self.game,payload,apply=True,**kwargs)
 
     def record(self):
@@ -200,6 +223,59 @@ class TransactionTests(unittest.TestCase):
         self.install()
         with self.assertRaises(ValueError):common.uninstall(self.game,apply=True,_fail_after=1)
         self.assert_installed()
+
+    def force_exit(self, destination, prepared=None):
+        context = multiprocessing.get_context('spawn')
+        child = context.Process(target=exit_after_write, args=(self.game, destination, prepared))
+        child.start()
+        child.join(20)
+        if child.is_alive():
+            child.terminate()
+            child.join(10)
+        self.assertEqual(child.exitcode, 75)
+        child.close()
+        self.assertTrue((self.game/common.LOCK_FILE).is_file())
+        self.assertTrue((self.game/common.TRANSACTION_FILE).is_file())
+
+    def test_recover_first_install_after_hard_exit(self):
+        before = common.game_inventory(self.game)
+        self.force_exit(self.game/'mods/ko.txt', self.prepared_install())
+        self.assertFalse((self.game/common.STATE_FILE).exists())
+        self.assertTrue((self.game/'mods/ko.txt').is_file())
+        self.assertEqual(release_install.install_local(self.game, None)['status'], 'recovery-pending')
+        self.assertTrue((self.game/common.TRANSACTION_FILE).exists())
+        self.assertEqual(release_install.install_local(self.game, None, apply=True)['status'], 'rolled-back')
+        self.assertEqual(common.game_inventory(self.game), before)
+        self.assertFalse((self.game/common.TRANSACTION_FILE).exists())
+        self.assertEqual(common.read_json(self.backup/common.BACKUP_MANIFEST)['status'], 'rolled-back')
+        self.backup = self.base/'second backup'
+        self.install()
+        self.assert_installed()
+
+    def test_finish_uninstall_after_manifest_write_hard_exit(self):
+        self.install()
+        self.force_exit(self.backup/common.BACKUP_MANIFEST)
+        self.assertTrue((self.game/common.STATE_FILE).exists())
+        self.assertEqual(common.read_json(self.backup/common.BACKUP_MANIFEST)['status'], 'uninstalled')
+        self.assertEqual(common.uninstall(self.game)['status'], 'recovery-pending')
+        self.assertTrue((self.game/common.STATE_FILE).exists())
+        self.assertEqual(common.uninstall(self.game,apply=True)['status'], 'uninstalled')
+        self.assertEqual((self.game/'prog.exe').read_bytes(), self.original_exe)
+        for name in (common.STATE_FILE, common.LOCK_FILE, common.TRANSACTION_FILE, 'mods'):
+            self.assertFalse((self.game/name).exists(), name)
+
+    def test_uninstall_moved_game_and_backup(self):
+        self.install()
+        moved_game = self.game.rename(self.base/'moved game')
+        moved_backup = self.backup.rename(self.base/'moved backup')
+        with self.assertRaisesRegex(ValueError, 'specify --existing-backup-root'):
+            common.uninstall(moved_game)
+        result = common.uninstall(moved_game, existing_backup_root=moved_backup)
+        self.assertEqual(result['restore_files'], 1)
+        self.assertEqual(common.uninstall(moved_game, apply=True, existing_backup_root=moved_backup)['status'],
+                         'uninstalled')
+        self.assertEqual((moved_game/'prog.exe').read_bytes(), self.original_exe)
+        self.assertFalse((moved_game/'mods/ko.txt').exists())
 
 
 if __name__=='__main__':unittest.main()

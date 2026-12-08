@@ -1,15 +1,13 @@
 """Update a verified installation without uninstalling it first."""
-from contextlib import contextmanager
 import datetime
-import errno
-import os
+import json
+import shutil
 import uuid
 from pathlib import Path
 
 from . import installer_common as common
 
 JOURNAL = 'update_transaction.json'
-UPDATE_LOCK_PREFIX = 'drtc-ko-update:'
 
 
 def parent_dirs(paths):
@@ -21,34 +19,6 @@ def parent_dirs(paths):
     }
 
 
-@contextmanager
-def hold_update_guard(root, *, create):
-    # Opening the same file every time keeps the lock valid across retries.
-    # The OS releases it even if the updater exits without running finally.
-    path = common.target(root, common.UPDATE_GUARD_FILE)
-    try:
-        guard = path.open('a+b' if create else 'r+b')
-    except FileNotFoundError:
-        if create:
-            raise
-        yield False
-        return
-    with guard:
-        try:
-            if os.name == 'nt':
-                import msvcrt
-                guard.seek(0)
-                msvcrt.locking(guard.fileno(), msvcrt.LK_NBLCK, 1)
-            else:
-                import fcntl
-                fcntl.flock(guard.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except OSError as error:
-            if error.errno in (errno.EACCES, errno.EAGAIN):
-                raise FileExistsError('An operation lock already exists.') from error
-            raise
-        yield True
-
-
 def current_hash(path):
     if path.is_file():
         return common.file_sha(path)
@@ -57,8 +27,8 @@ def current_hash(path):
     return None
 
 
-def update_plan(root, payload_root, backup_root):
-    state, previous, record = common.installation_record(root, {'installed'})
+def update_plan(root, payload_root, backup_root, existing_backup_root):
+    state, previous, record = common.installation_record(root, {'installed'}, existing_backup_root)
     payload, definition = common.payload_for_game(root, payload_root)
 
     snapshot, dirs = common.game_inventory(root)
@@ -70,7 +40,8 @@ def update_plan(root, payload_root, backup_root):
     for change in record['changes']:
         rel = common.safe_relative(change['path'])
         if rel.casefold() in old_paths or rel.casefold() in {
-            common.STATE_FILE, common.LOCK_FILE, common.UPDATE_FILE, common.UPDATE_GUARD_FILE,
+            common.STATE_FILE, common.LOCK_FILE, common.UPDATE_FILE,
+            common.UPDATE_GUARD_FILE, common.TRANSACTION_FILE,
         }:
             raise ValueError(f'Invalid installed target: {rel}')
         old_paths[rel.casefold()] = rel
@@ -205,32 +176,16 @@ def recover(root, apply):
             'status': 'rolled-back' if apply else 'recovery-pending'}
 
 
-def update(game, payload_root, backup_root=None, apply=False):
+def update(game, payload_root, backup_root=None, apply=False, *, existing_backup_root=None):
     root = common.game_root(game)
     common.assert_not_running(root)
-    with hold_update_guard(root, create=apply) as held:
-        lock = common.target(root, common.LOCK_FILE)
-        try:
-            existing = lock.read_bytes()
-        except FileNotFoundError:
-            existing = None
-        if existing is not None:
-            if not held or not existing.startswith(UPDATE_LOCK_PREFIX.encode('ascii')):
-                raise FileExistsError('An operation lock already exists.')
-            if apply:
-                lock.unlink()
-        if not apply:
-            return run_update(root, payload_root, backup_root, apply)
-
-        token = UPDATE_LOCK_PREFIX + uuid.uuid4().hex
-        common.acquire_lock(root, token)
-        try:
-            return run_update(root, payload_root, backup_root, apply)
-        finally:
-            common.release_lock(root, token)
+    with common.operation_lock(root, apply):
+        if common.target(root, common.TRANSACTION_FILE).exists():
+            raise ValueError('Install or removal recovery is pending; rerun the interrupted command.')
+        return run_update(root, payload_root, backup_root, apply, existing_backup_root)
 
 
-def run_update(root, payload_root, backup_root, apply):
+def run_update(root, payload_root, backup_root, apply, existing_backup_root):
     marker = common.target(root, common.UPDATE_FILE)
     if marker.exists():
         return recover(root, apply)
@@ -238,7 +193,7 @@ def run_update(root, payload_root, backup_root, apply):
         raise ValueError('Update recovery already finished; rerun the update command.')
 
     previous, backup, payload, snapshot, dirs, old_paths, manifest, changes, actions = update_plan(
-        root, payload_root, backup_root,
+        root, payload_root, backup_root, existing_backup_root,
     )
     result = {
         'mode': 'update', 'apply': apply, 'game_root': str(root), 'game_build': manifest['game_build'],
@@ -248,9 +203,46 @@ def run_update(root, payload_root, backup_root, apply):
         'removed_files': sum(a['after'] is None for a in actions),
     }
     if not actions:
+        if existing_backup_root is not None and apply:
+            state_path = common.target(root, common.STATE_FILE)
+            existing_state = state_path.read_bytes()
+            record_path = common.target(previous, common.BACKUP_MANIFEST)
+            record_hash = common.file_sha(record_path)
+            if (common.sha(existing_state) != snapshot[common.STATE_FILE]['sha256']
+                    or record_hash != json.loads(existing_state)['manifest_sha256']):
+                raise ValueError('Installation state changed during update.')
+            new_state = common.installation_state(root, record_path, manifest, manifest_sha256=record_hash)
+            if new_state != existing_state:
+                common.atomic_write(state_path, new_state)
+                result['paths_relinked'] = True
+        result.update(backup_required_bytes=0, backup_free_bytes=None, backup_space_sufficient=True)
         return {**result, 'status': 'already-up-to-date'}
+
+    record_path = backup/common.BACKUP_MANIFEST
+    record_data = common.json_bytes(manifest)
+    state_data = common.installation_state(root, record_path, manifest, manifest_sha256=common.sha(record_data))
+    state_action = {'path': common.STATE_FILE, 'before': snapshot[common.STATE_FILE]['sha256'],
+                    'after': common.sha(state_data)}
+    saved_files = {
+        action['path']: snapshot[action['path']]
+        for action in [state_action, *actions] if action['before'] is not None
+    }
+    saved_dirs = sorted(parent_dirs(saved_files))
+    journal = {'game_root': str(root), 'actions': [state_action, *actions],
+               'files': saved_files, 'directories': saved_dirs,
+               'new_directories': sorted(parent_dirs(changes) - set(dirs))}
+    journal_data = common.json_bytes(journal)
+    required = (sum(file['size'] for file in manifest['original_files'].values())
+                + sum(file['size'] for file in saved_files.values()) + len(record_data) + len(journal_data))
+    destination = next(parent for parent in backup.parents if parent.exists())
+    if not destination.is_dir():
+        raise ValueError(f'Backup parent is not a directory: {destination}')
+    free = shutil.disk_usage(destination).free
+    result.update(backup_required_bytes=required, backup_free_bytes=free, backup_space_sufficient=free >= required)
     if not apply:
         return result
+    if free < required:
+        raise ValueError(f'Insufficient backup space: {required} bytes needed, {free} bytes free at {destination}.')
 
     backup.mkdir(parents=True, exist_ok=False)
     originals = backup/'original'
@@ -259,22 +251,10 @@ def run_update(root, payload_root, backup_root, apply):
         originals, manifest['original_files'], manifest['original_directories'],
         lambda rel: common.target(old_originals if rel.casefold() in old_paths else root, rel),
     )
-    record_path = backup/common.BACKUP_MANIFEST
-    common.atomic_write(record_path, common.json_bytes(manifest))
-    state_data = common.installation_state(root, record_path, manifest)
-    state_action = {'path': common.STATE_FILE, 'before': snapshot[common.STATE_FILE]['sha256'],
-                    'after': common.sha(state_data)}
-    saved_files = {
-        action['path']: snapshot[action['path']]
-        for action in [state_action, *actions] if action['before'] is not None
-    }
-    saved_dirs = sorted(parent_dirs(saved_files))
+    common.atomic_write(record_path, record_data)
     common.copy_backup(backup/'before_update', saved_files, saved_dirs, lambda rel: common.target(root, rel))
-    journal = {'game_root': str(root), 'actions': [state_action, *actions],
-               'files': saved_files, 'directories': saved_dirs,
-               'new_directories': sorted(parent_dirs(changes) - set(dirs))}
     journal_path = backup/JOURNAL
-    common.atomic_write(journal_path, common.json_bytes(journal))
+    common.atomic_write(journal_path, journal_data)
     if common.game_inventory(root) != (snapshot, dirs):
         raise ValueError(f'Game changed while copying update backup. Backup: {backup}')
     common.validate_steam_build(root, manifest['game_build'])

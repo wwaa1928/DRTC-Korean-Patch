@@ -1,6 +1,7 @@
 """Verified DRTC Korean loader installer; standard library + vendored pefile."""
+from contextlib import contextmanager
 from pathlib import Path, PurePosixPath
-import ctypes, datetime, hashlib, json, os, re, shutil, stat, struct, sys, uuid
+import ctypes, datetime, errno, hashlib, json, os, re, shutil, stat, struct, sys, uuid
 
 sys.dont_write_bytecode = True
 
@@ -15,6 +16,7 @@ STATE_FILE = '.drtc_ko_install.json'
 LOCK_FILE = '.drtc_ko_install.lock'
 UPDATE_FILE = '.drtc_ko_update.json'
 UPDATE_GUARD_FILE = '.drtc_ko_update.lock'
+TRANSACTION_FILE = '.drtc_ko_transaction.json'
 BACKUP_MANIFEST = 'installation_manifest.json'
 
 
@@ -258,10 +260,10 @@ def write_installation_record(root,record_path,record):
     atomic_write(target(root,STATE_FILE),installation_state(root,record_path,record))
 
 
-def installation_state(root,record_path,record):
+def installation_state(root,record_path,record,*,manifest_sha256=None):
     return json_bytes({'schema':1,'installation_id':record['installation_id'],
-                       'game_root':str(root),'backup_root':record['backup_root'],
-                       'manifest_sha256':file_sha(record_path)})
+                       'game_root':str(root),'backup_root':str(record_path.parent),
+                       'manifest_sha256':manifest_sha256 or file_sha(record_path)})
 
 
 def atomic_write(path,data,*,metadata=None):
@@ -303,6 +305,60 @@ def acquire_lock(root,token):
 def release_lock(root,token):
     path=target(root,LOCK_FILE)
     if path.exists() and path.read_text('ascii')==token:path.unlink()
+
+
+@contextmanager
+def hold_operation_guard(root, *, create):
+    # Opening the same file every time keeps the lock valid across retries.
+    # The OS releases it even if the installer exits without running finally.
+    path = target(root, UPDATE_GUARD_FILE)
+    try:
+        guard = path.open('a+b' if create else 'r+b')
+    except FileNotFoundError:
+        if create:
+            raise
+        yield False
+        return
+    with guard:
+        try:
+            if os.name == 'nt':
+                import msvcrt
+                guard.seek(0)
+                msvcrt.locking(guard.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(guard.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as error:
+            if error.errno in (errno.EACCES, errno.EAGAIN):
+                raise FileExistsError('An operation lock already exists.') from error
+            raise
+        yield True
+
+
+@contextmanager
+def operation_lock(root, apply):
+    with hold_operation_guard(root, create=apply) as held:
+        lock = target(root, LOCK_FILE)
+        try:
+            existing = lock.read_bytes()
+        except FileNotFoundError:
+            existing = None
+        if existing is not None:
+            if not held or not existing.startswith((b'drtc-ko-operation:', b'drtc-ko-update:')):
+                raise FileExistsError('An operation lock already exists.')
+            if apply:
+                lock.unlink()
+        if not apply:
+            yield
+            return
+
+        token = 'drtc-ko-operation:' + uuid.uuid4().hex
+        acquire_lock(root, token)
+        try:
+            yield
+        finally:
+            if not any((root/name).exists() for name in (UPDATE_FILE, TRANSACTION_FILE)):
+                release_lock(root, token)
 
 
 def source_builds(summary=None):
@@ -348,7 +404,8 @@ def load_payload(payload_root):
         rel=safe_relative(entry['target']);src=safe_relative(entry['source'])
         if rel.casefold() in names:raise ValueError('Duplicate payload target.')
         names.add(rel.casefold());validate_hash(entry['sha256'])
-        if rel.casefold() in {'prog.exe',LINUX_EXE,STATE_FILE,LOCK_FILE,UPDATE_FILE,UPDATE_GUARD_FILE,'steam_appid.txt'} or rel.casefold().startswith('deathforth/'):
+        if rel.casefold() in {'prog.exe',LINUX_EXE,STATE_FILE,LOCK_FILE,UPDATE_FILE,UPDATE_GUARD_FILE,
+                              TRANSACTION_FILE,'steam_appid.txt'} or rel.casefold().startswith('deathforth/'):
             raise ValueError(f'Forbidden payload target: {rel}')
         if not (src.startswith('loader/') or src.startswith('DRTC_KO/')):
             raise ValueError('Payload source must be loader/ or DRTC_KO/.')
@@ -370,8 +427,8 @@ def load_payload(payload_root):
 
 def preflight(game,payload_root,backup_root=None):
     root=game_root(game);assert_not_running(root)
-    if any(target(root,name).exists() for name in (STATE_FILE,LOCK_FILE,UPDATE_FILE)):
-        raise ValueError('An installation record or operation lock already exists.')
+    if any(target(root,name).exists() for name in (STATE_FILE,UPDATE_FILE,TRANSACTION_FILE)):
+        raise ValueError('An installation or recovery record already exists.')
     payload,definition=payload_for_game(root,payload_root)
     original,patched=executable(root)
     snapshot,dirs=game_inventory(root)
@@ -448,7 +505,95 @@ def copy_backup(destination,files,dirs,source_for):
         raise ValueError(f'Backup verification failed; inspect {destination.parent}.')
 
 
+def begin_recovery(root, backup, mode, record):
+    journal = target(backup, f'{mode}_transaction.json')
+    data = json_bytes({'game_root': str(root), 'record': record})
+    atomic_write(journal, data)
+    marker = target(root, TRANSACTION_FILE)
+    atomic_write(marker, json_bytes({'mode': mode, 'backup_root': str(backup), 'journal_sha256': sha(data)}))
+    return marker
+
+
+def recover_installation(root, mode, apply):
+    marker_path = target(root, TRANSACTION_FILE)
+    marker = read_json(marker_path)
+    if marker['mode'] != mode:
+        other = 'installation' if marker['mode'] == 'install' else 'removal'
+        raise ValueError(f'An interrupted {other} is pending; rerun its command.')
+    backup = Path(marker['backup_root']).resolve(strict=True)
+    if paths_overlap(root, backup):
+        raise ValueError('Unsafe recovery backup root.')
+    journal_data = target(backup, f'{mode}_transaction.json').read_bytes()
+    if sha(journal_data) != marker['journal_sha256']:
+        raise ValueError('Recovery journal changed.')
+    journal = json.loads(journal_data)
+    if journal['game_root'] != str(root):
+        raise ValueError('Recovery journal belongs to another game folder.')
+    record = journal['record']
+    original_root = target(backup, 'original')
+    if not original_root.is_dir() or tree(original_root) != (record['original_files'], record['original_directories']):
+        raise ValueError('Full original backup hash/directory verification failed.')
+    record_path = target(backup, BACKUP_MANIFEST)
+    live_record = read_json(record_path)
+    for key in ('installation_id', 'game_build', 'original_files', 'original_directories', 'changes'):
+        if live_record.get(key) != record[key]:
+            raise ValueError('Backup installation manifest differs from the recovery journal.')
+    state_path = target(root, STATE_FILE)
+    if state_path.exists() and read_json(state_path).get('installation_id') != record['installation_id']:
+        raise ValueError('Installation state belongs to another installation.')
+
+    pending = []
+    for change in reversed(record['changes']):
+        rel = change['path']
+        path = target(root, rel)
+        current = file_sha(path) if path.is_file() else None
+        if current == change['original_sha256']:
+            continue
+        if current != change['installed_sha256']:
+            raise ValueError(f'File changed externally; recovery refused: {rel}')
+        pending.append(change)
+    result = {'mode': mode, 'apply': apply, 'backup_root': str(backup), 'status': 'recovery-pending'}
+    if not apply:
+        return result
+
+    assert_not_running(root)
+    for change in pending:
+        rel = change['path']
+        path = target(root, rel)
+        if not path.is_file() or file_sha(path) != change['installed_sha256']:
+            raise ValueError(f'Concurrent modification: {rel}')
+        if change['original_sha256'] is None:
+            path.unlink()
+        else:
+            source = target(original_root, rel)
+            data = source.read_bytes()
+            if sha(data) != change['original_sha256']:
+                raise ValueError(f'Restoration file hash mismatch: {rel}')
+            atomic_write(path, data, metadata=source)
+    remove_empty_dirs(root, record['created_directories'])
+    record['status'] = 'rolled-back' if mode == 'install' else 'uninstalled'
+    if mode == 'uninstall':
+        record['removed_at'] = datetime.datetime.now().astimezone().isoformat()
+    atomic_write(record_path, json_bytes(record))
+    state_path.unlink(missing_ok=True)
+    marker_path.unlink()
+    return {**result, 'status': record['status']}
+
+
 def install(game,payload_root,backup_root=None,apply=False,_fail_after=None):
+    root = game_root(game)
+    assert_not_running(root)
+    with operation_lock(root, apply):
+        if target(root, UPDATE_FILE).exists():
+            raise ValueError('Update recovery is pending; rerun the update command.')
+        if target(root, TRANSACTION_FILE).exists():
+            return recover_installation(root, 'install', apply)
+        if payload_root is None:
+            raise ValueError('Installation recovery already finished; rerun the install command.')
+        return apply_install(root,payload_root,backup_root,apply,_fail_after)
+
+
+def apply_install(game,payload_root,backup_root,apply,_fail_after):
     root,payload,backup,definition,snapshot,dirs,changes,patched=preflight(game,payload_root,backup_root)
     result={'mode':'install','apply':apply,'game_root':str(root),'backup_root':str(backup),'game_build':definition['game_build'],
             'original_files':len(snapshot),'original_bytes':sum(v['size'] for v in snapshot.values()),
@@ -467,7 +612,9 @@ def install(game,payload_root,backup_root=None,apply=False,_fail_after=None):
             'game_root':str(root),'backup_root':str(backup),'game_build':definition['game_build'],'original_files':snapshot,
             'original_directories':dirs,'changes':changes,'created_directories':[],'payload_manifest_sha256':file_sha(payload/'manifest.json')}
     record_path=backup/BACKUP_MANIFEST;atomic_write(record_path,json_bytes(record))
-    acquire_lock(root,token)
+    planned_dirs = {parent.as_posix() for change in changes for parent in PurePosixPath(change['path']).parents
+                    if parent != PurePosixPath('.') and not target(root, parent.as_posix()).is_dir()}
+    marker = begin_recovery(root, backup, 'install', {**record, 'created_directories': sorted(planned_dirs)})
     try:
         for change in changes:
             path=target(root,change['path'])
@@ -485,7 +632,6 @@ def install(game,payload_root,backup_root=None,apply=False,_fail_after=None):
         record['status']='installed';record['created_directories']=sorted(created)
         write_installation_record(root,record_path,record)
         result.update({'status':'installed','backup_verified':True,'manifest':str(record_path)})
-        return result
     except (Exception,KeyboardInterrupt) as error:
         failures=[]
         for change in reversed(applied):
@@ -511,21 +657,33 @@ def install(game,payload_root,backup_root=None,apply=False,_fail_after=None):
                 if read_json(state_path).get('installation_id')!=token:
                     raise ValueError('Installation state changed externally; preserved.') from error
                 state_path.unlink()
+        marker.unlink()
         raise ValueError(f'Installation failed: {error}. Rollback: {record["status"]}. Backup: {backup}. '+ '; '.join(failures)) from error
-    finally:
-        release_lock(root,token)
+    marker.unlink()
+    return result
 
 
-def installation_record(root,statuses):
+def installation_record(root,statuses,existing_backup_root=None):
     state_path=target(root,STATE_FILE)
     if not state_path.is_file():raise ValueError('No Korean patch installation record in this game folder.')
     state=json.loads(state_path.read_bytes())
-    if state.get('schema')!=1 or Path(state['game_root']).resolve()!=root:raise ValueError('Installation root does not match the record.')
-    backup=Path(state['backup_root']).resolve(strict=True)
+    if state.get('schema')!=1:raise ValueError('Unsupported installation record schema.')
+    recorded_root = Path(state['game_root']).resolve()
+    if recorded_root != root:
+        if existing_backup_root is None:
+            raise ValueError('Installation root does not match the record; specify --existing-backup-root.')
+        old_state = target(recorded_root, STATE_FILE)
+        if old_state.is_file() and read_json(old_state).get('installation_id') == state['installation_id']:
+            raise ValueError('The same installation record is still present at the previous game folder.')
+    try:
+        backup=Path(existing_backup_root or state['backup_root']).resolve(strict=True)
+    except FileNotFoundError as error:
+        raise ValueError('Original backup folder not found; specify --existing-backup-root.') from error
     if backup==root or backup.is_relative_to(root) or root.is_relative_to(backup):raise ValueError('Unsafe backup root in record.')
     record_path=target(backup,BACKUP_MANIFEST)
-    if file_sha(record_path)!=state['manifest_sha256']:raise ValueError('Backup installation manifest changed.')
-    record=read_json(record_path)
+    record_data = record_path.read_bytes()
+    if sha(record_data)!=state['manifest_sha256']:raise ValueError('Backup installation manifest changed.')
+    record=json.loads(record_data)
     if record.get('status') not in statuses or record.get('installation_id')!=state['installation_id']:
         raise ValueError('Invalid installation record state.')
     original_root=target(backup,'original')
@@ -534,11 +692,19 @@ def installation_record(root,statuses):
     return state,backup,record
 
 
-def uninstall(game,apply=False,_fail_after=None):
-    root=game_root(game);assert_not_running(root)
-    if target(root,LOCK_FILE).exists():raise ValueError('An operation lock already exists.')
-    if target(root,UPDATE_FILE).exists():raise ValueError('Update recovery is pending; rerun the update command.')
-    state,backup,record=installation_record(root,{'installed','rollback-incomplete'})
+def uninstall(game,apply=False,_fail_after=None,*,existing_backup_root=None):
+    root = game_root(game)
+    assert_not_running(root)
+    with operation_lock(root, apply):
+        if target(root, UPDATE_FILE).exists():
+            raise ValueError('Update recovery is pending; rerun the update command.')
+        if target(root, TRANSACTION_FILE).exists():
+            return recover_installation(root, 'uninstall', apply)
+        return apply_uninstall(root,apply,_fail_after,existing_backup_root)
+
+
+def apply_uninstall(root,apply,_fail_after,existing_backup_root):
+    state,backup,record=installation_record(root,{'installed','rollback-incomplete'},existing_backup_root)
     prior_status=record['status']
     state_path=target(root,STATE_FILE)
     record_path=target(backup,BACKUP_MANIFEST)
@@ -561,18 +727,15 @@ def uninstall(game,apply=False,_fail_after=None):
     result={'mode':'uninstall','apply':apply,'game_root':str(root),'backup_root':str(backup),
             'restore_files':sum(c['original_sha256'] is not None for c in actions),'remove_added_files':sum(c['original_sha256'] is None for c in actions)}
     if not apply:return result
-    token=uuid.uuid4().hex;applied=[];created=set()
-    assert_not_running(root);acquire_lock(root,token)
-    try:
-        if target(root,UPDATE_FILE).exists() or not state_path.is_file() or read_json(state_path)!=state:
-            raise ValueError('Installation state changed during removal preflight; retry.')
-        for rel,expected in already_restored.items():
-            path=target(root,rel)
-            current=file_sha(path) if path.is_file() else None
-            if current!=expected:raise ValueError(f'Concurrent modification: {rel}')
-    except BaseException:
-        release_lock(root,token)
-        raise
+    applied=[];created=set()
+    assert_not_running(root)
+    if not state_path.is_file() or read_json(state_path)!=state or file_sha(record_path)!=state['manifest_sha256']:
+        raise ValueError('Installation state changed during removal preflight; retry.')
+    for rel,expected in already_restored.items():
+        path=target(root,rel)
+        current=file_sha(path) if path.is_file() else None
+        if current!=expected:raise ValueError(f'Concurrent modification: {rel}')
+    marker = begin_recovery(root, backup, 'uninstall', record)
     try:
         for change in reversed(actions):
             path=target(root,change['path'])
@@ -588,7 +751,7 @@ def uninstall(game,apply=False,_fail_after=None):
         record['status']='uninstalled';record['removed_at']=datetime.datetime.now().astimezone().isoformat()
         atomic_write(record_path,json_bytes(record))
         state_path.unlink()
-        result['status']='uninstalled';return result
+        result['status']='uninstalled'
     except (Exception,KeyboardInterrupt) as error:
         failures=[]
         for change in reversed(applied):
@@ -603,7 +766,8 @@ def uninstall(game,apply=False,_fail_after=None):
         record.pop('removed_at',None)
         record['error']=str(error);record['rollback_errors']=failures
         write_installation_record(root,record_path,record)
+        marker.unlink()
         raise ValueError(f'Removal failed: {error}; rollback errors: {failures}; backup: {backup}') from error
-    finally:
-        release_lock(root,token)
+    marker.unlink()
+    return result
 
