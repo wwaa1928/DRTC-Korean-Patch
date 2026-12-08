@@ -44,7 +44,7 @@ python -m pip install -r requirements.txt
 python install.py --game-root "C:\Program Files (x86)\Steam\steamapps\common\Death Road to Canada" --loader-root "C:\DRTC-Loader\1.MOD LOADER" --check
 ```
 
-`--check`는 게임 파일을 변경하지 않고 설치할 수 있는지 검사한답니다. 결과에 `"mode": "install"`과 `"apply": false`가 보이면 같은 명령의 마지막 **`--check`를 `--apply`로 바꿔** 다시 실행하시와요. `ERROR:`가 나오면 [문제 해결](#7-오류가-뜨면)을 보시와요.
+`--check`는 게임 파일을 변경하지 않고 설치와 백업에 필요한 공간을 검사한답니다. `"backup_space_sufficient": true`가 보이면 같은 명령의 마지막 **`--check`를 `--apply`로 바꿔** 다시 실행하시와요. `false`라면 [백업 공간을 확보](#백업-공간-확인하기)하시와요. `ERROR:`가 나오면 [문제 해결](#7-오류가-뜨면)을 보시와요.
 
 설치를 마쳤다면 스팀에서 평소처럼 실행하시와요. 백업은 게임 폴더 옆의 `Death Road to Canada_KO_backup_날짜_시각` 폴더에 생긴답니다. 게임 전체를 복사할 여유 공간을 마련하고, 패치를 지울 때까지 백업도 간직해 두시와요. 위치를 직접 정하려면 설치 명령에 `--backup-root "새 폴더 경로"`를 추가하시와요. 아직 존재하지 않는 폴더여야 한답니다.
 
@@ -72,7 +72,7 @@ python3 -m venv ~/drtc-venv
 ~/drtc-venv/bin/python install.py --game-root "스팀에서 확인한 게임 폴더" --loader-root "$HOME/DRTC-Loader/1.MOD LOADER" --check
 ```
 
-검사가 성공하면 **`--check`를 `--apply`로 바꿔** 다시 실행하시와요. Proton판은 스팀에서 평소처럼 실행하시고, 네이티브판은 아래 실행 옵션을 넣어 주시와요.
+`"backup_space_sufficient": true`가 보이면 **`--check`를 `--apply`로 바꿔** 다시 실행하시와요. Proton판은 스팀에서 평소처럼 실행하시고, 네이티브판은 아래 실행 옵션을 넣어 주시와요.
 
 ### 네이티브판 실행 옵션
 
@@ -104,11 +104,15 @@ python install.py --game-root "게임 폴더" --loader-root "로더 폴더" --up
 
 기존 백업은 그대로 간직하고, 게임 폴더 옆에 `게임 폴더_KO_update_backup_날짜_시각`을 새로 만든답니다. 다른 곳에 두려면 `--backup-root "새 폴더 경로"`를 지정하시와요. 업데이트 후 패치를 제거할 때는 새 백업에서 한글패치 적용 전의 파일을 되돌린답니다.
 
-`--check` 결과의 `backup_required_bytes`는 백업에 담길 파일의 예상 용량이고, `backup_free_bytes`는 대상 드라이브의 여유 공간이랍니다. `backup_space_sufficient`가 `false`라면 공간을 확보하거나 다른 백업 위치를 고르시와요. 여유 공간이 부족하면 도구는 백업을 시작하기 전에 멈춘답니다.
-
-업데이트 도중 오류가 나면 업데이트 직전의 상태로 되돌린답니다. `Rollback incomplete`가 뜨거나 업데이트가 강제로 종료되었다면 게임과 파일을 사용 중인 프로그램을 닫고, 백업과 설치 기록을 간직한 채 **같은 업데이트 명령**을 다시 실행하시와요. `--check`에서 `"status": "recovery-pending"`이 보이면 `--apply`로 복구를 마치시와요. `"status": "rolled-back"`이 나온 뒤에 업데이트를 다시 실행할 수 있답니다. 그때 `--backup-root`를 쓰신다면 새 경로를 지정하시와요.
+업데이트 도중 오류가 나면 업데이트 직전의 상태로 되돌린답니다. `Rollback incomplete`가 뜨거나 업데이트가 강제로 종료되었다면 [중단된 작업 복구](#중단된-작업-복구)를 보시와요.
 
 게임 폴더에 남는 `.drtc_ko_update.lock`은 다음 설치·업데이트·제거에서 다시 쓰는 파일이랍니다. 도구가 실행 중일 때는 옮기지 마시와요.
+
+### 백업 공간 확인하기
+
+첫 설치와 업데이트에서 `--check` 결과의 `backup_required_bytes`는 백업의 예상 용량이고, `backup_free_bytes`는 백업 대상 드라이브의 현재 여유 공간이랍니다. `backup_space_sufficient`가 `false`라면 공간을 확보하거나 `--backup-root`로 다른 백업 위치를 지정하시와요. `--apply`는 복사 전에 공간을 다시 확인한답니다.
+
+백업을 복사하던 중 강제로 종료됐다면 같은 설치 또는 업데이트 명령과 같은 `--backup-root`로 다시 실행하시와요. `--check`의 `"backup_cleanup_pending": true`는 미완성 임시 백업이 있다는 뜻이랍니다. `--apply`는 도구가 만든 임시 백업을 정리한 뒤 공간을 다시 확인하고 복사를 시작한답니다.
 
 ### 게임이나 백업 폴더를 옮겼다면
 
@@ -116,9 +120,15 @@ python install.py --game-root "게임 폴더" --loader-root "로더 폴더" --up
 
 설치·업데이트·제거가 중단되었다면 복구를 마친 뒤 폴더를 옮기시와요.
 
-### 첫 설치가 강제로 종료됐다면
+### 중단된 작업 복구
 
-게임과 설치 도구가 종료된 상태에서 `install.py --game-root "게임 폴더" --check`를 다시 실행하시와요. `"status": "recovery-pending"`이 보이면 `--check`를 `--apply`로 바꿔 순정 파일을 되돌리시와요. `"status": "rolled-back"`이 나오면 평소 설치 명령부터 다시 진행하시면 된답니다.
+게임과 설치 도구를 닫은 뒤 아래 명령으로 중단된 설치·업데이트·제거 작업을 확인하시와요. 스팀덱·리눅스에서는 `python` 자리에 `~/drtc-venv/bin/python`을 쓰시면 된답니다.
+
+```powershell
+python install.py --game-root "게임 폴더" --recover --check
+```
+
+`"status": "recovery-pending"`이 보이면 `--check`를 `--apply`로 바꾸시와요. 설치·업데이트는 이전 상태로 돌아가고, 제거는 원본 복원을 마친답니다. `"status": "rolled-back"`이 나온 뒤 다시 설치·업데이트할 때 이미 완성된 백업의 경로를 직접 지정하셨다면 새 경로를 쓰시와요. `"status": "no-recovery-needed"`가 나오고 백업을 복사하던 중 종료됐다면 [같은 경로로 다시 시도](#백업-공간-확인하기)하시와요.
 
 ## 6. 삭제하는 법
 
@@ -140,7 +150,7 @@ python uninstall.py --game-root "게임 폴더" --check
 
 네이티브판에서는 스팀 실행 옵션에 추가했던 [한글패치 실행 옵션](#네이티브판-실행-옵션)도 지우시와요.
 
-제거가 중단됐다면 **설치 기록과 백업을 보관**하시와요. 게임을 끄고 파일 잠금을 해소한 다음 다시 `--check`부터 실행하시와요. `"status": "recovery-pending"`이 보이면 `--apply`로 제거를 마치시와요. 패치 파일이 바뀌었거나 백업 검증에 실패하면 제거 도구가 멈춘답니다.
+제거가 중단됐다면 **설치 기록과 백업을 보관**한 뒤 [중단된 작업 복구](#중단된-작업-복구)를 따라 주시와요. 패치 파일이 바뀌었거나 백업 검증에 실패하면 제거 도구가 멈춘답니다.
 
 ## 7. 오류가 뜨면
 

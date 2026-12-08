@@ -33,6 +33,21 @@ def exit_after_replacing_file(game, payload, backup, sources, ready, exit_now):
         patch_update.update(game, payload, backup, apply=True)
 
 
+def exit_during_backup_copy(game, payload, backup, sources, updating):
+    copy_file = common.shutil.copy2
+
+    def copy_and_exit(source, destination):
+        copy_file(source, destination)
+        os._exit(75)
+
+    operation = patch_update.update if updating else common.install
+    with patch.object(common, 'LINUX_EXE_SHA256', common.file_sha(game/common.LINUX_EXE)), \
+         patch.object(common, 'source_builds', return_value={STEAM_BUILD: sources}), \
+         patch.object(common, 'assert_not_running'), \
+         patch.object(common.shutil, 'copy2', side_effect=copy_and_exit):
+        operation(game, payload, backup, apply=True)
+
+
 class UpdateTests(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
@@ -211,12 +226,62 @@ class UpdateTests(unittest.TestCase):
         self.assertTrue((self.game/common.LOCK_FILE).is_file())
         self.assertEqual(release_install.install_local(self.game, self.loader, updating=True)['status'],
                          'recovery-pending')
+        self.assertEqual(release_install.recover_local(self.game)['mode'], 'update')
         self.assertTrue((self.game/common.LOCK_FILE).is_file())
         self.assertEqual(release_install.install_local(self.game, self.loader, apply=True, updating=True)['status'],
                          'rolled-back')
         self.assertFalse((self.game/common.LOCK_FILE).exists())
         self.assertEqual(common.game_inventory(self.game), before)
         self.assertEqual(common.tree(self.original_backup), self.old_backup)
+
+    def check_retry_after_backup_copy_is_interrupted(self, updating):
+        if updating:
+            self.install(native=True)
+            operation, payload, backup = patch_update.update, self.new_payload, self.update_backup
+        else:
+            (self.game/common.LINUX_EXE).write_bytes(b'native executable fixture')
+            payload, backup = self.base/'initial payload', self.original_backup
+            self.payload(payload, native=True)
+            operation = common.install
+
+        before = common.game_inventory(self.game)
+        child = multiprocessing.get_context('spawn').Process(
+            target=exit_during_backup_copy, args=(self.game, payload, backup, self.sources, updating),
+        )
+        child.start()
+        try:
+            child.join(20)
+            self.assertEqual(child.exitcode, 75)
+        finally:
+            if child.is_alive():
+                child.terminate()
+                child.join(10)
+            child.close()
+
+        workspace, _ = common.backup_workspace(self.game, backup)
+        self.assertTrue(workspace.is_dir())
+        self.assertFalse(backup.exists())
+        self.assertEqual(common.game_inventory(self.game), before)
+        self.assertEqual(release_install.recover_local(self.game)['status'], 'no-recovery-needed')
+        self.assertTrue(operation(self.game, payload, backup)['backup_cleanup_pending'])
+        self.assertTrue(workspace.exists())
+
+        def disk_after_cleanup(_):
+            self.assertFalse(workspace.exists())
+            return SimpleNamespace(free=2**30)
+
+        with patch.object(common.shutil, 'disk_usage', side_effect=disk_after_cleanup):
+            result = operation(self.game, payload, backup, apply=True)
+        self.assertEqual(result['status'], 'updated' if updating else 'installed')
+        self.assertTrue(backup.is_dir())
+        self.assertFalse(workspace.exists())
+        self.assertEqual(common.uninstall(self.game, apply=True)['status'], 'uninstalled')
+
+    def test_install_retries_interrupted_backup_at_the_same_path(self):
+        self.check_retry_after_backup_copy_is_interrupted(updating=False)
+
+    def test_update_retries_interrupted_backup_at_the_same_path(self):
+        self.check_retry_after_backup_copy_is_interrupted(updating=True)
 
     def test_mismatched_steam_build_refuses_install_and_update(self):
         steamapps = self.base/'steamapps'
@@ -289,7 +354,7 @@ class UpdateTests(unittest.TestCase):
         self.install()
         self.update_backup = self.base/'new backup parent'/'backup'
         free = 1
-        with patch.object(patch_update.shutil, 'disk_usage', return_value=SimpleNamespace(free=free)) as usage:
+        with patch.object(common.shutil, 'disk_usage', return_value=SimpleNamespace(free=free)) as usage:
             check = self.update(apply=False)
             usage.assert_called_once_with(self.base)
             self.assertEqual(check['backup_free_bytes'], free)

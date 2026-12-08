@@ -1,8 +1,12 @@
 """Filesystem transaction regressions; no game files or Windows process APIs."""
+from contextlib import redirect_stdout
+import io
+import json
 import multiprocessing
 import os
 from pathlib import Path
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -219,6 +223,32 @@ class TransactionTests(unittest.TestCase):
         self.assertFalse((self.game/common.LOCK_FILE).exists())
         self.assertFalse((self.game/'mods').exists())
 
+    def test_install_reports_disk_space_and_stops_before_copy_if_insufficient(self):
+        self.backup = self.base/'new backup parent'/'backup'
+        prepared = self.prepared_install()
+        before = common.game_inventory(self.game)
+        with patch.object(common, 'preflight', return_value=prepared), \
+             patch.object(common.shutil, 'disk_usage', return_value=SimpleNamespace(free=0)) as usage:
+            check = common.install(self.game, prepared[1])
+            usage.assert_called_once_with(self.base)
+            self.assertEqual(check['backup_free_bytes'], 0)
+            self.assertGreater(check['backup_required_bytes'], check['original_bytes'])
+            self.assertFalse(check['backup_space_sufficient'])
+            with self.assertRaisesRegex(ValueError, 'Insufficient backup space'):
+                common.install(self.game, prepared[1], apply=True)
+        self.assertFalse(self.backup.parent.exists())
+        self.assertEqual(common.game_inventory(self.game), before)
+
+    def test_install_preserves_an_unowned_backup_workspace(self):
+        workspace, _ = common.backup_workspace(self.game, self.backup)
+        workspace.mkdir()
+        other_file = workspace/'unrelated.txt'
+        other_file.write_text('keep this file', encoding='utf-8')
+        with self.assertRaisesRegex(ValueError, 'Backup staging folder is already in use'):
+            self.install()
+        self.assertEqual(other_file.read_text(encoding='utf-8'), 'keep this file')
+        self.assertFalse(self.backup.exists())
+
     def test_ordinary_error_rollback(self):
         self.install()
         with self.assertRaises(ValueError):common.uninstall(self.game,apply=True,_fail_after=1)
@@ -259,7 +289,14 @@ class TransactionTests(unittest.TestCase):
         self.assertEqual(common.read_json(self.backup/common.BACKUP_MANIFEST)['status'], 'uninstalled')
         self.assertEqual(common.uninstall(self.game)['status'], 'recovery-pending')
         self.assertTrue((self.game/common.STATE_FILE).exists())
-        self.assertEqual(common.uninstall(self.game,apply=True)['status'], 'uninstalled')
+        args = ['install.py', '--game-root', str(self.game), '--recover']
+        for flag, status in (('--check', 'recovery-pending'), ('--apply', 'uninstalled')):
+            stdout = io.StringIO()
+            with patch('sys.argv', [*args, flag]), redirect_stdout(stdout):
+                self.assertEqual(release_install.main(), 0)
+            result = json.loads(stdout.getvalue())
+            self.assertEqual(result['mode'], 'uninstall')
+            self.assertEqual(result['status'], status)
         self.assertEqual((self.game/'prog.exe').read_bytes(), self.original_exe)
         for name in (common.STATE_FILE, common.LOCK_FILE, common.TRANSACTION_FILE, 'mods'):
             self.assertFalse((self.game/name).exists(), name)

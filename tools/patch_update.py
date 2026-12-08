@@ -1,7 +1,6 @@
 """Update a verified installation without uninstalling it first."""
 import datetime
 import json
-import shutil
 import uuid
 from pathlib import Path
 
@@ -234,35 +233,28 @@ def run_update(root, payload_root, backup_root, apply, existing_backup_root):
     journal_data = common.json_bytes(journal)
     required = (sum(file['size'] for file in manifest['original_files'].values())
                 + sum(file['size'] for file in saved_files.values()) + len(record_data) + len(journal_data))
-    destination = next(parent for parent in backup.parents if parent.exists())
-    if not destination.is_dir():
-        raise ValueError(f'Backup parent is not a directory: {destination}')
-    free = shutil.disk_usage(destination).free
-    result.update(backup_required_bytes=required, backup_free_bytes=free, backup_space_sufficient=free >= required)
+    result.update(common.backup_space(root, backup, required, apply))
     if not apply:
         return result
-    if free < required:
-        raise ValueError(f'Insufficient backup space: {required} bytes needed, {free} bytes free at {destination}.')
 
-    backup.mkdir(parents=True, exist_ok=False)
-    originals = backup/'original'
     old_originals = common.target(previous, 'original')
-    common.copy_backup(
-        originals, manifest['original_files'], manifest['original_directories'],
-        lambda rel: common.target(old_originals if rel.casefold() in old_paths else root, rel),
-    )
-    common.atomic_write(record_path, record_data)
-    common.copy_backup(backup/'before_update', saved_files, saved_dirs, lambda rel: common.target(root, rel))
-    journal_path = backup/JOURNAL
-    common.atomic_write(journal_path, journal_data)
-    if common.game_inventory(root) != (snapshot, dirs):
-        raise ValueError(f'Game changed while copying update backup. Backup: {backup}')
-    common.validate_steam_build(root, manifest['game_build'])
-    common.assert_not_running(root)
+    with common.stage_backup(root, backup) as staged:
+        common.copy_backup(
+            staged/'original', manifest['original_files'], manifest['original_directories'],
+            lambda rel: common.target(old_originals if rel.casefold() in old_paths else root, rel),
+        )
+        common.atomic_write(staged/common.BACKUP_MANIFEST, record_data)
+        common.copy_backup(staged/'before_update', saved_files, saved_dirs, lambda rel: common.target(root, rel))
+        common.atomic_write(staged/JOURNAL, journal_data)
+        if common.game_inventory(root) != (snapshot, dirs):
+            raise ValueError('Game changed while copying the update backup.')
+        common.validate_steam_build(root, manifest['game_build'])
+        common.assert_not_running(root)
 
+    originals = backup/'original'
     try:
         common.atomic_write(marker, common.json_bytes({
-            'backup_root': str(backup), 'journal_sha256': common.file_sha(journal_path),
+            'backup_root': str(backup), 'journal_sha256': common.sha(journal_data),
         }))
         for action in actions:
             rel = action['path']

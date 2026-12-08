@@ -2,7 +2,7 @@
 import argparse,base64,json,lzma,shutil,sys,tempfile,urllib.request,zlib
 from pathlib import Path
 from . import installer_common as common
-from .patch_update import update
+from .patch_update import recover as recover_update, update
 from .startup_guard import guard_payload
 from build_ko import build_local,verified_loader,RELEASE_ROOT
 
@@ -106,6 +106,22 @@ def install_local(game,loader,backup=None,apply=False,gadget=None,*,updating=Fal
         return result
 
 
+def recover_local(game, apply=False):
+    root = common.game_root(game)
+    common.assert_not_running(root)
+    update_marker = common.target(root, common.UPDATE_FILE)
+    transaction = common.target(root, common.TRANSACTION_FILE)
+    result = {'mode': 'recover', 'apply': apply, 'status': 'no-recovery-needed'}
+    if not update_marker.exists() and not transaction.exists():
+        return result
+    with common.operation_lock(root, apply):
+        if update_marker.exists():
+            return recover_update(root, apply)
+        if transaction.exists():
+            return common.recover_installation(root, None, apply)
+    return result
+
+
 _ART=(
     'eNqNmL+OJCcQxvN5ipZG2ggRgAkWIi6ZTjrahEeAFCTHp7NDBw4vuOBkS9YFa+lCn+Qnul2/g78qoKFnd8cunWZuGqgfX1Xxp/dU'
     'dlO5lFyMNr7kbqHQw92KK8bjqZNSOnzzv9kKDXApB039yLzeLg+rP/SBz3Lq2BwAzsFoHYazUtwBnGUmhwVcaclFCnNrIQ8Ay5yV'
@@ -143,17 +159,24 @@ def main():
     parser.add_argument('--backup-root',type=Path,help='New nonexistent directory; defaults to a timestamped game sibling.')
     parser.add_argument('--existing-backup-root',type=Path,help='With --update, locate the existing backup after moving it or the game.')
     parser.add_argument('--frida-gadget',type=Path,help='Native Linux only: local Frida Gadget; otherwise reuse a verified installed copy or download it.')
-    parser.add_argument('--update',action='store_true',help='Update a verified existing installation and keep its backup.')
+    operation=parser.add_mutually_exclusive_group()
+    operation.add_argument('--update',action='store_true',help='Update a verified existing installation and keep its backup.')
+    operation.add_argument('--recover',action='store_true',help='Find and recover an interrupted install, update, or removal from its journal.')
     mode=parser.add_mutually_exclusive_group()
-    mode.add_argument('--apply',action='store_true',help='Install or update after a verified backup.')
-    mode.add_argument('--check','--dry-run',dest='check',action='store_true',help='Validate and build in temporary storage; game unchanged (default).')
+    mode.add_argument('--apply',action='store_true',help='Apply the selected operation after verification.')
+    mode.add_argument('--check','--dry-run',dest='check',action='store_true',help='Check the selected operation without changing the game (default).')
     parser.add_argument('--wait',action=_Art,nargs=0,help='???')
     args=parser.parse_args()
     if args.existing_backup_root is not None and not args.update:
         parser.error('--existing-backup-root requires --update.')
+    if args.recover and any(path is not None for path in (args.loader_root, args.backup_root, args.frida_gadget)):
+        parser.error('--recover uses the paths stored in the recovery journal; supply only --game-root and --check or --apply.')
     try:
-        result = install_local(args.game_root, args.loader_root, args.backup_root, args.apply, args.frida_gadget,
-                               updating=args.update, existing_backup_root=args.existing_backup_root)
+        if args.recover:
+            result = recover_local(args.game_root, args.apply)
+        else:
+            result = install_local(args.game_root, args.loader_root, args.backup_root, args.apply, args.frida_gadget,
+                                   updating=args.update, existing_backup_root=args.existing_backup_root)
         print(json.dumps(result, ensure_ascii=False, indent=2))
     except Exception as error:print('ERROR: '+str(error),file=sys.stderr);return 1
     return 0

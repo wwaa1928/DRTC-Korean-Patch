@@ -492,6 +492,56 @@ def backup_location(root,payload,backup_root,update=False):
     return backup
 
 
+def backup_workspace(root, backup):
+    destination = os.path.normcase(backup)
+    key = sha(os.fsencode(destination))[:24]
+    workspace = backup.parent / f'.drtc-ko-backup-{key}'
+    owner = json_bytes({'game_root': os.path.normcase(root), 'backup_root': destination})
+    return workspace, owner
+
+
+def backup_space(root, backup, required, apply):
+    workspace, owner = backup_workspace(root, backup)
+    owner_path = workspace / 'owner.json'
+    abandoned = (workspace.is_dir() and not is_link(workspace)
+                 and owner_path.is_file() and not is_link(owner_path) and owner_path.read_bytes() == owner)
+    if apply and abandoned:
+        # The caller holds the game operation lock, so this copy has no owner process.
+        shutil.rmtree(workspace)
+
+    destination = next(parent for parent in backup.parents if parent.exists())
+    if not destination.is_dir():
+        raise ValueError(f'Backup parent is not a directory: {destination}')
+    free = shutil.disk_usage(destination).free
+    if apply and free < required:
+        raise ValueError(f'Insufficient backup space: {required} bytes needed, {free} bytes free at {destination}.')
+    result = {'backup_required_bytes': required, 'backup_free_bytes': free, 'backup_space_sufficient': free >= required}
+    if abandoned and not apply:
+        result['backup_cleanup_pending'] = True
+    return result
+
+
+@contextmanager
+def stage_backup(root, backup):
+    workspace, owner = backup_workspace(root, backup)
+    backup.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        workspace.mkdir(mode=0o700)
+    except FileExistsError as error:
+        raise ValueError(f'Backup staging folder is already in use: {workspace}') from error
+
+    try:
+        atomic_write(workspace / 'owner.json', owner)
+        staged = workspace / 'backup'
+        staged.mkdir()
+        yield staged
+        if backup.exists() or backup.is_symlink():
+            raise ValueError('Backup root must be a new, nonexistent folder.')
+        staged.rename(backup)
+    finally:
+        shutil.rmtree(workspace)
+
+
 def copy_backup(destination,files,dirs,source_for):
     destination.mkdir()
     for rel in dirs:
@@ -509,17 +559,25 @@ def begin_recovery(root, backup, mode, record):
     journal = target(backup, f'{mode}_transaction.json')
     data = json_bytes({'game_root': str(root), 'record': record})
     atomic_write(journal, data)
+    return mark_recovery(root, backup, mode, sha(data))
+
+
+def mark_recovery(root, backup, mode, journal_sha256):
     marker = target(root, TRANSACTION_FILE)
-    atomic_write(marker, json_bytes({'mode': mode, 'backup_root': str(backup), 'journal_sha256': sha(data)}))
+    atomic_write(marker, json_bytes({'mode': mode, 'backup_root': str(backup), 'journal_sha256': journal_sha256}))
     return marker
 
 
 def recover_installation(root, mode, apply):
     marker_path = target(root, TRANSACTION_FILE)
     marker = read_json(marker_path)
-    if marker['mode'] != mode:
-        other = 'installation' if marker['mode'] == 'install' else 'removal'
+    pending_mode = marker['mode']
+    if pending_mode not in ('install', 'uninstall'):
+        raise ValueError('Unknown installation recovery mode.')
+    if mode is not None and pending_mode != mode:
+        other = 'installation' if pending_mode == 'install' else 'removal'
         raise ValueError(f'An interrupted {other} is pending; rerun its command.')
+    mode = pending_mode
     backup = Path(marker['backup_root']).resolve(strict=True)
     if paths_overlap(root, backup):
         raise ValueError('Unsafe recovery backup root.')
@@ -599,22 +657,31 @@ def apply_install(game,payload_root,backup_root,apply,_fail_after):
             'original_files':len(snapshot),'original_bytes':sum(v['size'] for v in snapshot.values()),
             'changed_files':sum(c['original_sha256'] is not None for c in changes),'added_files':sum(c['original_sha256'] is None for c in changes),
             'patched_exe_sha256':PATCHED_EXE if patched else None}
-    if not apply:return result
-    backup.mkdir(parents=True,exist_ok=False)
-    original_root=backup/'original'
-    copy_backup(original_root,snapshot,dirs,lambda rel:target(root,rel))
-    if game_inventory(root)!=(snapshot,dirs):
-        raise ValueError(f'Game changed while copying the backup; game unchanged by installer. Backup: {backup}')
-    validate_steam_build(root,definition['game_build'])
-    assert_not_running(root)
     token=uuid.uuid4().hex;created=set();applied=[]
     record={'schema':1,'status':'prepared','installation_id':token,'created_at':datetime.datetime.now().astimezone().isoformat(),
             'game_root':str(root),'backup_root':str(backup),'game_build':definition['game_build'],'original_files':snapshot,
             'original_directories':dirs,'changes':changes,'created_directories':[],'payload_manifest_sha256':file_sha(payload/'manifest.json')}
-    record_path=backup/BACKUP_MANIFEST;atomic_write(record_path,json_bytes(record))
     planned_dirs = {parent.as_posix() for change in changes for parent in PurePosixPath(change['path']).parents
                     if parent != PurePosixPath('.') and not target(root, parent.as_posix()).is_dir()}
-    marker = begin_recovery(root, backup, 'install', {**record, 'created_directories': sorted(planned_dirs)})
+    record_data = json_bytes(record)
+    journal = {'game_root': str(root), 'record': {**record, 'created_directories': sorted(planned_dirs)}}
+    journal_data = json_bytes(journal)
+    required = result['original_bytes'] + len(record_data) + len(journal_data)
+    result.update(backup_space(root, backup, required, apply))
+    if not apply:return result
+
+    with stage_backup(root, backup) as staged:
+        copy_backup(staged/'original', snapshot, dirs, lambda rel: target(root, rel))
+        atomic_write(staged/BACKUP_MANIFEST, record_data)
+        atomic_write(staged/'install_transaction.json', journal_data)
+        if game_inventory(root)!=(snapshot,dirs):
+            raise ValueError('Game changed while copying the backup; game unchanged by installer.')
+        validate_steam_build(root, definition['game_build'])
+        assert_not_running(root)
+
+    original_root = backup/'original'
+    record_path = backup/BACKUP_MANIFEST
+    marker = mark_recovery(root, backup, 'install', sha(journal_data))
     try:
         for change in changes:
             path=target(root,change['path'])
