@@ -5,6 +5,8 @@ import json
 import multiprocessing
 import os
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 from types import SimpleNamespace
 import unittest
@@ -300,6 +302,18 @@ class TransactionTests(unittest.TestCase):
         self.assertEqual((self.game/'prog.exe').read_bytes(), self.original_exe)
         for name in (common.STATE_FILE, common.LOCK_FILE, common.TRANSACTION_FILE, 'mods'):
             self.assertFalse((self.game/name).exists(), name)
+
+    def test_help_and_recovery_work_without_site_packages(self):
+        self.install()
+        self.force_exit(self.backup/common.BACKUP_MANIFEST)
+        script = Path(__file__).resolve().parents[1]/'install.py'
+        command = [sys.executable, '-E', '-S', '-X', 'utf8', str(script)]
+        help_result = subprocess.check_output([*command, '--help'], encoding='utf-8')
+        self.assertIn('--recover', help_result)
+        recovered = subprocess.check_output(
+            [*command, '--game-root', str(self.game), '--recover', '--apply'], encoding='utf-8',
+        )
+        self.assertEqual(json.loads(recovered)['status'], 'uninstalled')
 
     def test_uninstall_moved_game_and_backup(self):
         self.install()

@@ -144,6 +144,13 @@ def rollback(root, backup, journal, apply=True):
     saved = common.target(backup, 'before_update')
     if not saved.is_dir() or common.tree(saved) != (journal['files'], journal['directories']):
         raise ValueError('Update rollback backup verification failed.')
+    conflicts = []
+    for action in journal['actions']:
+        path = common.target(root, action['path'])
+        if current_hash(path) not in (action['before'], action['after']):
+            conflicts.append(action['path'])
+    if conflicts:
+        raise ValueError('Update recovery refused because files changed outside the patch: ' + ', '.join(conflicts))
     if not apply:
         return
     failures = []
@@ -233,7 +240,7 @@ def run_update(root, payload_root, backup_root, apply, existing_backup_root):
     journal_data = common.json_bytes(journal)
     required = (sum(file['size'] for file in manifest['original_files'].values())
                 + sum(file['size'] for file in saved_files.values()) + len(record_data) + len(journal_data))
-    result.update(common.backup_space(root, backup, required, apply))
+    result.update(common.backup_space(root, backup, required, apply, automatic=backup_root is None))
     if not apply:
         return result
 

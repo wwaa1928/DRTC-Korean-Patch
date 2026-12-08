@@ -500,14 +500,38 @@ def backup_workspace(root, backup):
     return workspace, owner
 
 
-def backup_space(root, backup, required, apply):
-    workspace, owner = backup_workspace(root, backup)
-    owner_path = workspace / 'owner.json'
-    abandoned = (workspace.is_dir() and not is_link(workspace)
-                 and owner_path.is_file() and not is_link(owner_path) and owner_path.read_bytes() == owner)
-    if apply and abandoned:
+def abandoned_backup_workspaces(root, backup, *, automatic):
+    expected_workspace, _ = backup_workspace(root, backup)
+    candidates = backup.parent.glob('.drtc-ko-backup-*') if automatic else (expected_workspace,)
+    for workspace in candidates:
+        if not workspace.is_dir() or is_link(workspace):
+            continue
+        owner_path = workspace / 'owner.json'
+        if not owner_path.is_file() or is_link(owner_path):
+            continue
+        try:
+            owner_bytes = owner_path.read_bytes()
+            owner = json.loads(owner_bytes)
+        except (ValueError, OSError):
+            continue
+        if not isinstance(owner, dict) or not isinstance(owner.get('backup_root'), str):
+            continue
+        recorded_backup = Path(owner['backup_root'])
+        if not recorded_backup.is_absolute() or recorded_backup.parent != backup.parent:
+            continue
+        if not automatic and recorded_backup != backup:
+            continue
+        recorded_workspace, expected_owner = backup_workspace(root, recorded_backup)
+        if recorded_workspace == workspace and expected_owner == owner_bytes:
+            yield workspace
+
+
+def backup_space(root, backup, required, apply, *, automatic=False):
+    abandoned = list(abandoned_backup_workspaces(root, backup, automatic=automatic))
+    if apply:
         # The caller holds the game operation lock, so this copy has no owner process.
-        shutil.rmtree(workspace)
+        for workspace in abandoned:
+            shutil.rmtree(workspace)
 
     destination = next(parent for parent in backup.parents if parent.exists())
     if not destination.is_dir():
@@ -667,7 +691,7 @@ def apply_install(game,payload_root,backup_root,apply,_fail_after):
     journal = {'game_root': str(root), 'record': {**record, 'created_directories': sorted(planned_dirs)}}
     journal_data = json_bytes(journal)
     required = result['original_bytes'] + len(record_data) + len(journal_data)
-    result.update(backup_space(root, backup, required, apply))
+    result.update(backup_space(root, backup, required, apply, automatic=backup_root is None))
     if not apply:return result
 
     with stage_backup(root, backup) as staged:

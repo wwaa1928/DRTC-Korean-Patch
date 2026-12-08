@@ -7,10 +7,8 @@ from pathlib import Path, PurePosixPath
 import argparse, collections, hashlib, json, re, shutil, tempfile, unicodedata
 import sys
 sys.dont_write_bytecode=True
-import polib
 from tools.source_lexer import lex_literals, classify_literal
 from tools.installer_common import allowed_hashes, source_builds
-from PIL import Image
 
 FORMAT = re.compile(r"(?<!\d)%(?:\d+\$)?[-+#0']*(?:\d+|\*)?(?:\.(?:\d+|\*))?(?:hh|h|ll|l|j|z|t|L)?[diuoxXfFeEgGaAcspn%]")
 PARTICLE = re.compile(r'^(?:은\(는\)|이\(가\)|을\(를\)|와\(과\)|\(으\)로|의|에게|에서|에|은|는|이|가|을|를|와|과|도|만|로|으로|께|한테)')
@@ -211,6 +209,8 @@ def perk_confirmation_edits(data, translated):
 
 
 def unique_po_entries(paths, *, native=False):
+    import polib
+
     seen = {}
     for path in paths:
         for entry in polib.pofile(str(path)):
@@ -226,6 +226,9 @@ def unique_po_entries(paths, *, native=False):
 
 def build(source, inventory, summary, po_paths, atlas_path, language_json, output, native_po=None,
           native_samples=None, do_not_translate=None, *, character_names_po=None):
+    from PIL import Image
+    import polib
+
     source,output=source.resolve(strict=True),output.resolve()
     release=Path(__file__).resolve().parent
     for protected_root in (source,release):
@@ -477,6 +480,8 @@ def verified_loader(loader_root):
 
 
 def merge_hangul(base_path,output):
+    from PIL import Image
+
     with Image.open(base_path) as image:
         base=image.convert('RGBA')
     with Image.open(RELEASE_ROOT/'fonts/hangul_12x12.png') as image:

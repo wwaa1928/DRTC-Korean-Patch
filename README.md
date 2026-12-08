@@ -20,13 +20,20 @@ v0.3.7에서는 설치·업데이트·제거가 도중에 끊겼을 때 명령�
 
 ## 패치와 모드 로더 받기
 
-1. [GitHub의 최신 릴리스](https://github.com/wwaa1928/DRTC-Korean-Patch/releases/latest)를 여시와요. **Assets** 아래의 **Source code (zip)**을 받아 게임 폴더 바깥에 압축을 풀어 주시와요. `install.py`가 보이는 곳이 **패치 폴더**랍니다.
+1. [GitHub의 최신 릴리스](https://github.com/wwaa1928/DRTC-Korean-Patch/releases/latest)를 여시와요. **Assets** 아래의 **DRTC-Korean-Patch-v버전.zip**을 받아 게임 폴더 바깥에 압축을 풀어 주시와요. 해당 ZIP이 없으면 **Source code (zip)**을 받으시면 된답니다. `install.py`가 보이는 곳이 **패치 폴더**랍니다.
 2. [ハム님의 일본어 패치 배포 페이지](https://arkwright1.blog.fc2.com/blog-entry-1576.html)에서 **V204.2**를 받아 게임 폴더 바깥에 압축을 풀어 주시와요. 이미 받아 두신 **V204.0**과 **V202.0** 로더도 쓸 수 있답니다.
 3. 일본어 패치 압축을 푼 곳에서 **`1.MOD LOADER` 폴더**를 찾으시와요. 그 안에 `dr2c-gadget.dll`과 `mods` 폴더가 나란히 보여야 마땅하답니다. 설치 명령의 `--loader-root`에는 이 폴더를 지정하시와요.
 
 **`prog_Patch.exe`는 실행하지 마시와요.** 이름이 제법 그럴듯해도 게임 실행 파일을 다루는 일은 한글패치 설치 도구의 몫이랍니다. 로더도 해시를 검사하니 받은 그대로 두시와요.
 
 ## Windows에서 설치하기
+
+1. [Windows용 Python](https://www.python.org/downloads/windows/) 3.10 이상을 설치하고 게임을 완전히 종료하시와요.
+2. 패치 폴더에서 **`Install-Windows.cmd`**를 여시와요. 찾아낸 Steam 게임 폴더를 확인하거나 탐색기에서 직접 선택하시와요.
+3. 압축을 푼 모드 로더의 **`1.MOD LOADER`** 폴더를 고르시와요. 첫 실행에서는 패치 폴더 안에 전용 Python 환경을 만들고 필요한 패키지를 설치한답니다.
+4. 검사 결과와 백업 공간을 확인하고 설치를 적용하시와요. 이미 설치된 패치를 같은 게임 빌드에서 업데이트할 때도 새 패치 폴더에서 설치 도우미를 열면 된답니다.
+
+### PowerShell에서 직접 설치하기
 
 1. [Windows용 Python](https://www.python.org/downloads/windows/) 3.10 이상을 설치하시와요. 설치 화면에 **Add python.exe to PATH**가 보이면 체크해 두시와요.
 2. 스팀 라이브러리에서 게임을 오른쪽 클릭하고 **관리 → 로컬 파일 보기**를 여시와요. `prog.exe`가 들어 있는 곳이 **게임 폴더**랍니다.
@@ -112,7 +119,7 @@ python install.py --game-root "게임 폴더" --loader-root "로더 폴더" --up
 
 첫 설치와 업데이트에서 `--check` 결과의 `backup_required_bytes`는 백업의 예상 용량이고, `backup_free_bytes`는 백업 대상 드라이브의 현재 여유 공간이랍니다. `backup_space_sufficient`가 `false`라면 공간을 확보하거나 `--backup-root`로 다른 백업 위치를 지정하시와요. `--apply`는 복사 전에 공간을 다시 확인한답니다.
 
-백업을 복사하던 중 강제로 종료됐다면 같은 설치 또는 업데이트 명령과 같은 `--backup-root`로 다시 실행하시와요. `--check`의 `"backup_cleanup_pending": true`는 미완성 임시 백업이 있다는 뜻이랍니다. `--apply`는 도구가 만든 임시 백업을 정리한 뒤 공간을 다시 확인하고 복사를 시작한답니다.
+백업을 복사하던 중 강제로 종료됐다면 같은 설치 또는 업데이트 명령을 실행하시와요. `--backup-root`를 쓰셨다면 같은 경로를 지정하시와요. 기본 백업 위치를 쓰셨다면 게임 폴더 옆에 남은 이 게임의 미완성 백업을 찾아낸답니다. `--check`의 `"backup_cleanup_pending": true`는 미완성 임시 백업이 있다는 뜻이랍니다. `--apply`는 도구가 만든 임시 백업을 정리한 뒤 공간을 다시 확인하고 복사를 시작한답니다.
 
 ### 게임이나 백업 폴더를 옮겼다면
 
@@ -122,13 +129,15 @@ python install.py --game-root "게임 폴더" --loader-root "로더 폴더" --up
 
 ### 중단된 작업 복구
 
-게임과 설치 도구를 닫은 뒤 아래 명령으로 중단된 설치·업데이트·제거 작업을 확인하시와요. 스팀덱·리눅스에서는 `python` 자리에 `~/drtc-venv/bin/python`을 쓰시면 된답니다.
+게임과 설치 도구를 닫은 뒤 아래 명령으로 중단된 설치·업데이트·제거 작업을 확인하시와요. 복구에는 Python 3.10 이상이 필요하답니다. 스팀덱·리눅스에서는 `python3`도 쓸 수 있사와요.
 
 ```powershell
 python install.py --game-root "게임 폴더" --recover --check
 ```
 
 `"status": "recovery-pending"`이 보이면 `--check`를 `--apply`로 바꾸시와요. 설치·업데이트는 이전 상태로 돌아가고, 제거는 원본 복원을 마친답니다. `"status": "rolled-back"`이 나온 뒤 다시 설치·업데이트할 때 이미 완성된 백업의 경로를 직접 지정하셨다면 새 경로를 쓰시와요. `"status": "no-recovery-needed"`가 나오고 백업을 복사하던 중 종료됐다면 [같은 경로로 다시 시도](#백업-공간-확인하기)하시와요.
+
+업데이트 복구 검사에서 `Update recovery refused because files changed outside the patch`가 뜨면 표시된 파일이 중단 이후에 바뀐 경우랍니다. 변경 파일, 설치 기록, 백업을 간직하고 어떤 작업으로 파일이 바뀌었는지 확인하시와요.
 
 ## 6. 삭제하는 법
 

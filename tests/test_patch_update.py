@@ -1,5 +1,6 @@
 """Update regressions with synthetic Windows/Proton and native Linux installs."""
 import contextlib
+import datetime
 import io
 import json
 import multiprocessing
@@ -18,13 +19,17 @@ from tools import patch_update, release_install
 STEAM_BUILD = '26825145'
 
 
-def exit_after_replacing_file(game, payload, backup, sources, ready, exit_now):
+def exit_after_replacing_file(game, payload, backup, sources, ready, exit_now, replacements=1):
     replace = patch_update.replace_file
+    calls = 0
 
     def replace_and_exit(*args, **kwargs):
+        nonlocal calls
         replace(*args, **kwargs)
-        ready.set()
-        os._exit(75 if exit_now.wait(25) else 76)
+        calls += 1
+        if calls == replacements:
+            ready.set()
+            os._exit(75 if exit_now.wait(25) else 76)
 
     with patch.object(common, 'LINUX_EXE_SHA256', common.file_sha(game/common.LINUX_EXE)), \
          patch.object(common, 'source_builds', return_value={STEAM_BUILD: sources}), \
@@ -234,7 +239,7 @@ class UpdateTests(unittest.TestCase):
         self.assertEqual(common.game_inventory(self.game), before)
         self.assertEqual(common.tree(self.original_backup), self.old_backup)
 
-    def check_retry_after_backup_copy_is_interrupted(self, updating):
+    def check_retry_after_backup_copy_is_interrupted(self, updating, automatic=False):
         if updating:
             self.install(native=True)
             operation, payload, backup = patch_update.update, self.new_payload, self.update_backup
@@ -243,6 +248,8 @@ class UpdateTests(unittest.TestCase):
             payload, backup = self.base/'initial payload', self.original_backup
             self.payload(payload, native=True)
             operation = common.install
+        if automatic:
+            backup = None
 
         before = common.game_inventory(self.game)
         child = multiprocessing.get_context('spawn').Process(
@@ -258,23 +265,39 @@ class UpdateTests(unittest.TestCase):
                 child.join(10)
             child.close()
 
-        workspace, _ = common.backup_workspace(self.game, backup)
+        workspace, = self.base.glob('.drtc-ko-backup-*')
+        if backup is None:
+            backup = Path(common.read_json(workspace/'owner.json')['backup_root'])
+        selected_backup = None if automatic else backup
         self.assertTrue(workspace.is_dir())
         self.assertFalse(backup.exists())
         self.assertEqual(common.game_inventory(self.game), before)
         self.assertEqual(release_install.recover_local(self.game)['status'], 'no-recovery-needed')
-        self.assertTrue(operation(self.game, payload, backup)['backup_cleanup_pending'])
-        self.assertTrue(workspace.exists())
+        other_workspace, other_owner = common.backup_workspace(self.base/'another game', self.base/'other backup')
+        other_workspace.mkdir()
+        (other_workspace/'owner.json').write_bytes(other_owner)
 
         def disk_after_cleanup(_):
             self.assertFalse(workspace.exists())
+            self.assertTrue(other_workspace.exists())
             return SimpleNamespace(free=2**30)
 
-        with patch.object(common.shutil, 'disk_usage', side_effect=disk_after_cleanup):
-            result = operation(self.game, payload, backup, apply=True)
+        with contextlib.ExitStack() as stack:
+            if automatic:
+                later = datetime.datetime.now() + datetime.timedelta(minutes=1)
+                clock = stack.enter_context(patch.object(common.datetime, 'datetime', wraps=datetime.datetime))
+                clock.now.return_value = later
+            check = operation(self.game, payload, selected_backup)
+            self.assertTrue(check['backup_cleanup_pending'])
+            self.assertTrue(workspace.exists())
+            if automatic:
+                self.assertNotEqual(Path(check['backup_root']), backup)
+            stack.enter_context(patch.object(common.shutil, 'disk_usage', side_effect=disk_after_cleanup))
+            result = operation(self.game, payload, selected_backup, apply=True)
         self.assertEqual(result['status'], 'updated' if updating else 'installed')
-        self.assertTrue(backup.is_dir())
+        self.assertTrue(Path(result['backup_root']).is_dir())
         self.assertFalse(workspace.exists())
+        self.assertTrue(other_workspace.is_dir())
         self.assertEqual(common.uninstall(self.game, apply=True)['status'], 'uninstalled')
 
     def test_install_retries_interrupted_backup_at_the_same_path(self):
@@ -282,6 +305,39 @@ class UpdateTests(unittest.TestCase):
 
     def test_update_retries_interrupted_backup_at_the_same_path(self):
         self.check_retry_after_backup_copy_is_interrupted(updating=True)
+
+    def test_update_retry_cleans_an_abandoned_automatic_backup(self):
+        self.check_retry_after_backup_copy_is_interrupted(updating=True, automatic=True)
+
+    def test_install_retry_cleans_an_abandoned_automatic_backup(self):
+        self.check_retry_after_backup_copy_is_interrupted(updating=False, automatic=True)
+
+    def test_update_recovery_reports_conflicts_before_restoring_files(self):
+        self.install(native=True)
+        context = multiprocessing.get_context('spawn')
+        ready, exit_now = context.Event(), context.Event()
+        exit_now.set()
+        child = context.Process(target=exit_after_replacing_file, args=(
+            self.game, self.new_payload, self.update_backup, self.sources, ready, exit_now, 2,
+        ))
+        child.start()
+        try:
+            child.join(20)
+            self.assertEqual(child.exitcode, 75)
+        finally:
+            if child.is_alive():
+                child.terminate()
+                child.join(10)
+            child.close()
+        journal = common.read_json(self.update_backup/patch_update.JOURNAL)
+        conflict = journal['actions'][1]['path']
+        (self.game/conflict).write_bytes(b'changed outside the patch')
+        before = common.game_inventory(self.game)
+        for apply in (False, True):
+            with self.assertRaisesRegex(ValueError, 'files changed outside the patch') as error:
+                release_install.recover_local(self.game, apply=apply)
+            self.assertIn(conflict, str(error.exception))
+            self.assertEqual(common.game_inventory(self.game), before)
 
     def test_mismatched_steam_build_refuses_install_and_update(self):
         steamapps = self.base/'steamapps'
