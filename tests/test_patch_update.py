@@ -38,18 +38,30 @@ def exit_after_replacing_file(game, payload, backup, sources, ready, exit_now, r
         patch_update.update(game, payload, backup, apply=True)
 
 
-def exit_during_backup_copy(game, payload, backup, sources, updating):
+def exit_during_backup(game, payload, backup, sources, updating, phase):
     copy_file = common.shutil.copy2
+    atomic_write = common.atomic_write
 
     def copy_and_exit(source, destination):
-        copy_file(source, destination)
-        os._exit(75)
+        result = copy_file(source, destination)
+        if phase == 'copy':
+            os._exit(75)
+        return result
+
+    def write_or_exit(path, data, **kwargs):
+        marker = common.UPDATE_FILE if updating else common.TRANSACTION_FILE
+        if phase == 'owner' and path.name == 'owner.json':
+            os._exit(75)
+        if phase == 'marker' and path == game/marker:
+            os._exit(75)
+        atomic_write(path, data, **kwargs)
 
     operation = patch_update.update if updating else common.install
     with patch.object(common, 'LINUX_EXE_SHA256', common.file_sha(game/common.LINUX_EXE)), \
          patch.object(common, 'source_builds', return_value={STEAM_BUILD: sources}), \
          patch.object(common, 'assert_not_running'), \
-         patch.object(common.shutil, 'copy2', side_effect=copy_and_exit):
+         patch.object(common.shutil, 'copy2', side_effect=copy_and_exit), \
+         patch.object(common, 'atomic_write', side_effect=write_or_exit):
         operation(game, payload, backup, apply=True)
 
 
@@ -129,6 +141,23 @@ class UpdateTests(unittest.TestCase):
 
     def update(self, apply=True):
         return patch_update.update(self.game, self.new_payload, self.update_backup, apply=apply)
+
+    def interrupt_backup(self, payload, backup, updating, phase):
+        before = common.game_inventory(self.game)
+        child = multiprocessing.get_context('spawn').Process(
+            target=exit_during_backup, args=(self.game, payload, backup, self.sources, updating, phase),
+        )
+        child.start()
+        try:
+            child.join(20)
+            self.assertEqual(child.exitcode, 75)
+        finally:
+            if child.is_alive():
+                child.terminate()
+                child.join(10)
+            child.close()
+        self.assertEqual(common.game_inventory(self.game), before)
+        self.assertEqual(release_install.recover_local(self.game)['status'], 'no-recovery-needed')
 
     def check_update_and_uninstall(self, native):
         self.install(native)
@@ -251,19 +280,7 @@ class UpdateTests(unittest.TestCase):
         if automatic:
             backup = None
 
-        before = common.game_inventory(self.game)
-        child = multiprocessing.get_context('spawn').Process(
-            target=exit_during_backup_copy, args=(self.game, payload, backup, self.sources, updating),
-        )
-        child.start()
-        try:
-            child.join(20)
-            self.assertEqual(child.exitcode, 75)
-        finally:
-            if child.is_alive():
-                child.terminate()
-                child.join(10)
-            child.close()
+        self.interrupt_backup(payload, backup, updating, 'copy')
 
         workspace, = self.base.glob('.drtc-ko-backup-*')
         if backup is None:
@@ -271,8 +288,6 @@ class UpdateTests(unittest.TestCase):
         selected_backup = None if automatic else backup
         self.assertTrue(workspace.is_dir())
         self.assertFalse(backup.exists())
-        self.assertEqual(common.game_inventory(self.game), before)
-        self.assertEqual(release_install.recover_local(self.game)['status'], 'no-recovery-needed')
         other_workspace, other_owner = common.backup_workspace(self.base/'another game', self.base/'other backup')
         other_workspace.mkdir()
         (other_workspace/'owner.json').write_bytes(other_owner)
@@ -311,6 +326,69 @@ class UpdateTests(unittest.TestCase):
 
     def test_install_retry_cleans_an_abandoned_automatic_backup(self):
         self.check_retry_after_backup_copy_is_interrupted(updating=False, automatic=True)
+
+    def native_install_payload(self):
+        (self.game/common.LINUX_EXE).write_bytes(b'native executable fixture')
+        payload = self.base/'initial payload'
+        self.payload(payload, native=True)
+        return payload
+
+    def test_install_retries_when_interrupted_before_writing_the_workspace_owner(self):
+        payload = self.native_install_payload()
+        self.interrupt_backup(payload, self.original_backup, False, 'owner')
+        workspace, _ = common.backup_workspace(self.game, self.original_backup)
+        self.assertFalse(workspace.exists())
+        self.assertEqual(common.install(self.game, payload, self.original_backup, apply=True)['status'], 'installed')
+
+    def test_install_reuses_verified_backup_after_publication_is_interrupted(self):
+        payload = self.native_install_payload()
+        args = self.game, payload, self.original_backup
+        self.interrupt_backup(payload, self.original_backup, False, 'marker')
+        original = self.original_backup/'original'/common.LINUX_EXE
+        original_data = original.read_bytes()
+        original.write_bytes(b'changed original')
+        with self.assertRaisesRegex(ValueError, 'Prepared backup differs'):
+            common.install(*args, apply=True)
+        self.assertEqual(original.read_bytes(), b'changed original')
+        original.write_bytes(original_data)
+        before = common.tree(self.original_backup)
+        self.assertTrue(common.install(*args)['backup_reused'])
+        self.assertEqual(common.tree(self.original_backup), before)
+        with patch.object(common, 'copy_backup') as copy:
+            result = common.install(*args, apply=True)
+        copy.assert_not_called()
+        self.assertEqual(result['status'], 'installed')
+        self.assertFalse((self.original_backup/common.BACKUP_READY).exists())
+        self.assertEqual(common.uninstall(self.game, apply=True)['status'], 'uninstalled')
+
+    def test_update_reuses_verified_automatic_backup_after_publication_is_interrupted(self):
+        self.install(native=True)
+        self.interrupt_backup(self.new_payload, None, True, 'marker')
+        prefix = self.game.name + '_KO_update_backup_'
+        backup, = (p for p in self.base.iterdir() if p.name.startswith(prefix))
+        before = common.tree(backup)
+        check = patch_update.update(self.game, self.new_payload)
+        self.assertTrue(check['backup_reused'])
+        self.assertEqual(Path(check['backup_root']), backup)
+        self.assertEqual(common.tree(backup), before)
+        with patch.object(common, 'copy_backup') as copy:
+            result = patch_update.update(self.game, self.new_payload, apply=True)
+        copy.assert_not_called()
+        self.assertEqual(result['status'], 'updated')
+        self.assertFalse((backup/common.BACKUP_READY).exists())
+        self.assertEqual(common.uninstall(self.game, apply=True)['status'], 'uninstalled')
+
+    def test_install_leaves_an_outdated_prepared_default_backup_intact(self):
+        payload = self.native_install_payload()
+        self.interrupt_backup(payload, None, False, 'marker')
+        prefix = self.game.name + '_KO_backup_'
+        backup, = (p for p in self.base.iterdir() if p.name.startswith(prefix))
+        before = common.tree(backup)
+        (self.game/'user-file.txt').write_text('new file since backup', encoding='utf-8')
+        result = common.install(self.game, payload, apply=True)
+        self.assertEqual(result['status'], 'installed')
+        self.assertNotEqual(Path(result['backup_root']), backup)
+        self.assertEqual(common.tree(backup), before)
 
     def test_update_recovery_reports_conflicts_before_restoring_files(self):
         self.install(native=True)

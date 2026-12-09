@@ -26,7 +26,7 @@ def current_hash(path):
     return None
 
 
-def update_plan(root, payload_root, backup_root, existing_backup_root):
+def update_plan(root, payload_root, existing_backup_root):
     state, previous, record = common.installation_record(root, {'installed'}, existing_backup_root)
     payload, definition = common.payload_for_game(root, payload_root)
 
@@ -100,22 +100,19 @@ def update_plan(root, payload_root, backup_root, existing_backup_root):
     if new_dirs & changes.keys():
         raise ValueError('Update payload contains conflicting file and directory targets.')
     if not actions:
-        return previous, None, payload, snapshot, dirs, old_paths, record, changes, actions
-    backup = common.backup_location(root, payload, backup_root, update=True)
+        return previous, payload, snapshot, dirs, old_paths, record, changes, actions
     backup_history = [str(previous), *record.get('previous_backup_roots', [])]
-    if any(common.paths_overlap(backup, Path(path).resolve()) for path in backup_history):
-        raise ValueError('New and previous backup folders must not overlap.')
     manifest = {
         'schema': 1, 'status': 'installed', 'installation_id': uuid.uuid4().hex,
         'created_at': datetime.datetime.now().astimezone().isoformat(),
-        'game_root': str(root), 'backup_root': str(backup), 'game_build': definition['game_build'],
+        'game_root': str(root), 'game_build': definition['game_build'],
         'previous_backup_roots': backup_history,
         'original_files': dict(sorted(baseline.items())), 'original_directories': sorted(original_dirs),
         'changes': list(changes.values()),
         'created_directories': sorted((set(dirs) | new_dirs) - original_dirs),
         'payload_manifest_sha256': common.file_sha(payload/'manifest.json'),
     }
-    return previous, backup, payload, snapshot, dirs, old_paths, manifest, changes, actions
+    return previous, payload, snapshot, dirs, old_paths, manifest, changes, actions
 
 
 def replace_file(root, action, source, *, reverse=False):
@@ -198,12 +195,12 @@ def run_update(root, payload_root, backup_root, apply, existing_backup_root):
     if payload_root is None:
         raise ValueError('Update recovery already finished; rerun the update command.')
 
-    previous, backup, payload, snapshot, dirs, old_paths, manifest, changes, actions = update_plan(
-        root, payload_root, backup_root, existing_backup_root,
+    previous, payload, snapshot, dirs, old_paths, manifest, changes, actions = update_plan(
+        root, payload_root, existing_backup_root,
     )
     result = {
         'mode': 'update', 'apply': apply, 'game_root': str(root), 'game_build': manifest['game_build'],
-        'previous_backup_root': str(previous), 'backup_root': str(backup) if backup is not None else None,
+        'previous_backup_root': str(previous), 'backup_root': None,
         'changed_files': sum(a['before'] is not None and a['after'] is not None for a in actions),
         'added_files': sum(a['before'] is None for a in actions),
         'removed_files': sum(a['after'] is None for a in actions),
@@ -224,34 +221,45 @@ def run_update(root, payload_root, backup_root, apply, existing_backup_root):
         result.update(backup_required_bytes=0, backup_free_bytes=None, backup_space_sufficient=True)
         return {**result, 'status': 'already-up-to-date'}
 
+    saved_files = {common.STATE_FILE: snapshot[common.STATE_FILE]}
+    saved_files.update({a['path']: snapshot[a['path']] for a in actions if a['before'] is not None})
+    saved_dirs = sorted(parent_dirs(saved_files))
+    backup = common.backup_location(root, payload, backup_root, update=True, inventories={
+        'original': (manifest['original_files'], manifest['original_directories']),
+        'before_update': (saved_files, saved_dirs),
+    })
+    if any(common.paths_overlap(backup, Path(path).resolve()) for path in manifest['previous_backup_roots']):
+        raise ValueError('New and previous backup folders must not overlap.')
+    manifest['backup_root'] = result['backup_root'] = str(backup)
     record_path = backup/common.BACKUP_MANIFEST
     record_data = common.json_bytes(manifest)
     state_data = common.installation_state(root, record_path, manifest, manifest_sha256=common.sha(record_data))
     state_action = {'path': common.STATE_FILE, 'before': snapshot[common.STATE_FILE]['sha256'],
                     'after': common.sha(state_data)}
-    saved_files = {
-        action['path']: snapshot[action['path']]
-        for action in [state_action, *actions] if action['before'] is not None
-    }
-    saved_dirs = sorted(parent_dirs(saved_files))
     journal = {'game_root': str(root), 'actions': [state_action, *actions],
                'files': saved_files, 'directories': saved_dirs,
                'new_directories': sorted(parent_dirs(changes) - set(dirs))}
     journal_data = common.json_bytes(journal)
-    required = (sum(file['size'] for file in manifest['original_files'].values())
-                + sum(file['size'] for file in saved_files.values()) + len(record_data) + len(journal_data))
+    reuse = backup.exists()
+    required = len(record_data) + len(journal_data)
+    if reuse:
+        result['backup_reused'] = True
+    else:
+        required += sum(file['size'] for file in manifest['original_files'].values()) + sum(
+            file['size'] for file in saved_files.values())
     result.update(common.backup_space(root, backup, required, apply, automatic=backup_root is None))
     if not apply:
         return result
 
     old_originals = common.target(previous, 'original')
-    with common.stage_backup(root, backup) as staged:
-        common.copy_backup(
-            staged/'original', manifest['original_files'], manifest['original_directories'],
-            lambda rel: common.target(old_originals if rel.casefold() in old_paths else root, rel),
-        )
+    with common.stage_backup(root, backup, 'update', reuse) as staged:
+        if not reuse:
+            common.copy_backup(
+                staged/'original', manifest['original_files'], manifest['original_directories'],
+                lambda rel: common.target(old_originals if rel.casefold() in old_paths else root, rel),
+            )
+            common.copy_backup(staged/'before_update', saved_files, saved_dirs, lambda rel: common.target(root, rel))
         common.atomic_write(staged/common.BACKUP_MANIFEST, record_data)
-        common.copy_backup(staged/'before_update', saved_files, saved_dirs, lambda rel: common.target(root, rel))
         common.atomic_write(staged/JOURNAL, journal_data)
         if common.game_inventory(root) != (snapshot, dirs):
             raise ValueError('Game changed while copying the update backup.')
@@ -263,6 +271,7 @@ def run_update(root, payload_root, backup_root, apply, existing_backup_root):
         common.atomic_write(marker, common.json_bytes({
             'backup_root': str(backup), 'journal_sha256': common.sha(journal_data),
         }))
+        common.target(backup, common.BACKUP_READY).unlink()
         for action in actions:
             rel = action['path']
             source = common.target(payload, changes[rel]['payload_source']) if rel in changes else common.target(originals, rel)

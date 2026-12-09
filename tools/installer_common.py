@@ -1,7 +1,7 @@
 """Verified DRTC Korean loader installer; standard library + vendored pefile."""
 from contextlib import contextmanager
 from pathlib import Path, PurePosixPath
-import ctypes, datetime, errno, hashlib, json, os, re, shutil, stat, struct, sys, uuid
+import ctypes, datetime, errno, hashlib, json, os, re, shutil, stat, struct, sys, tempfile, uuid
 
 sys.dont_write_bytecode = True
 
@@ -18,6 +18,7 @@ UPDATE_FILE = '.drtc_ko_update.json'
 UPDATE_GUARD_FILE = '.drtc_ko_update.lock'
 TRANSACTION_FILE = '.drtc_ko_transaction.json'
 BACKUP_MANIFEST = 'installation_manifest.json'
+BACKUP_READY = 'backup_ready.json'
 
 
 def sha(data):
@@ -434,7 +435,7 @@ def preflight(game,payload_root,backup_root=None):
     snapshot,dirs=game_inventory(root)
     validate_sources(snapshot,definition,sha(original))
     validate_steam_build(root,definition['game_build'])
-    backup=backup_location(root,payload,backup_root)
+    backup=backup_location(root,payload,backup_root,inventories={'original': (snapshot, dirs)})
     changes=[]
     for entry in definition['files']:
         rel=entry['target'];path=target(root,rel)
@@ -480,16 +481,54 @@ def validate_steam_build(root, expected):
         raise ValueError(f'Steam build mismatch: installed {match[1]}, patch expects {expected}.')
 
 
-def backup_location(root,payload,backup_root,update=False):
+def backup_location(root,payload,backup_root,update=False,*,inventories):
     stamp=datetime.datetime.now().strftime('%Y%m%d_%H%M%S_%f' if update else '%Y%m%d_%H%M%S')
     label='_KO_update_backup_' if update else '_KO_backup_'
-    backup=(Path(backup_root) if backup_root else root.parent/(root.name+label+stamp)).resolve()
-    if backup.exists():raise ValueError('Backup root must be a new, nonexistent folder.')
+    mode = 'update' if update else 'install'
+    if backup_root is None:
+        prefix = root.name + label
+        for candidate in sorted(root.parent.iterdir(), reverse=True):
+            if not candidate.name.startswith(prefix) or paths_overlap(candidate, payload):
+                continue
+            try:
+                if is_prepared_backup(root, candidate, mode) and backup_matches(candidate, inventories):
+                    return candidate
+            except (OSError, ValueError):
+                continue  # An unused backup with changed or unreadable files stays intact.
+        backup = root.parent/(prefix+stamp)
+        if backup.exists() or backup.is_symlink():
+            backup = backup.with_name(f'{backup.name}_{uuid.uuid4().hex[:8]}')
+    else:
+        backup = Path(backup_root).resolve()
     if paths_overlap(backup,root):
         raise ValueError('Backup and game roots must not overlap.')
     if paths_overlap(backup,payload):
         raise ValueError('Backup and payload roots must not overlap.')
+    if backup.exists():
+        if not is_prepared_backup(root, backup, mode):
+            raise ValueError('Backup root must be a new, nonexistent folder or a verified unused backup.')
+        if not backup_matches(backup, inventories):
+            raise ValueError('Prepared backup differs from the current game or recovery files; choose another --backup-root.')
     return backup
+
+
+def backup_ready_data(root, backup, mode):
+    return json_bytes({'game_root': os.path.normcase(root), 'backup_root': os.path.normcase(backup), 'mode': mode})
+
+
+def is_prepared_backup(root, backup, mode):
+    if not backup.is_dir() or is_link(backup):
+        return False
+    ready = backup/BACKUP_READY
+    return ready.is_file() and not is_link(ready) and ready.read_bytes() == backup_ready_data(root, backup, mode)
+
+
+def backup_matches(backup, inventories):
+    for name, expected in inventories.items():
+        folder = target(backup, name)
+        if not folder.is_dir() or tree(folder) != expected:
+            return False
+    return True
 
 
 def backup_workspace(root, backup):
@@ -546,19 +585,29 @@ def backup_space(root, backup, required, apply, *, automatic=False):
 
 
 @contextmanager
-def stage_backup(root, backup):
+def stage_backup(root, backup, mode, reuse):
+    if reuse:
+        if not is_prepared_backup(root, backup, mode):
+            raise ValueError('The prepared backup is no longer available.')
+        yield backup
+        return
+
     workspace, owner = backup_workspace(root, backup)
     backup.parent.mkdir(parents=True, exist_ok=True)
-    try:
-        workspace.mkdir(mode=0o700)
-    except FileExistsError as error:
-        raise ValueError(f'Backup staging folder is already in use: {workspace}') from error
+    # Publish the workspace only when its owner can be verified by the next run.
+    with tempfile.TemporaryDirectory(prefix='.drtc-ko-owner-', dir=backup.parent) as directory:
+        seed = Path(directory)/'workspace'
+        seed.mkdir(mode=0o700)
+        atomic_write(seed/'owner.json', owner)
+        if workspace.exists() or workspace.is_symlink():
+            raise ValueError(f'Backup staging folder is already in use: {workspace}')
+        seed.rename(workspace)
 
     try:
-        atomic_write(workspace / 'owner.json', owner)
         staged = workspace / 'backup'
         staged.mkdir()
         yield staged
+        atomic_write(staged/BACKUP_READY, backup_ready_data(root, backup, mode))
         if backup.exists() or backup.is_symlink():
             raise ValueError('Backup root must be a new, nonexistent folder.')
         staged.rename(backup)
@@ -690,12 +739,18 @@ def apply_install(game,payload_root,backup_root,apply,_fail_after):
     record_data = json_bytes(record)
     journal = {'game_root': str(root), 'record': {**record, 'created_directories': sorted(planned_dirs)}}
     journal_data = json_bytes(journal)
-    required = result['original_bytes'] + len(record_data) + len(journal_data)
+    reuse = backup.exists()
+    required = len(record_data) + len(journal_data)
+    if reuse:
+        result['backup_reused'] = True
+    else:
+        required += result['original_bytes']
     result.update(backup_space(root, backup, required, apply, automatic=backup_root is None))
     if not apply:return result
 
-    with stage_backup(root, backup) as staged:
-        copy_backup(staged/'original', snapshot, dirs, lambda rel: target(root, rel))
+    with stage_backup(root, backup, 'install', reuse) as staged:
+        if not reuse:
+            copy_backup(staged/'original', snapshot, dirs, lambda rel: target(root, rel))
         atomic_write(staged/BACKUP_MANIFEST, record_data)
         atomic_write(staged/'install_transaction.json', journal_data)
         if game_inventory(root)!=(snapshot,dirs):
@@ -707,6 +762,7 @@ def apply_install(game,payload_root,backup_root,apply,_fail_after):
     record_path = backup/BACKUP_MANIFEST
     marker = mark_recovery(root, backup, 'install', sha(journal_data))
     try:
+        target(backup, BACKUP_READY).unlink()
         for change in changes:
             path=target(root,change['path'])
             current=file_sha(path) if path.is_file() else None
