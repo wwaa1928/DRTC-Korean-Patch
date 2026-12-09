@@ -15,7 +15,8 @@ PACKAGE_PATHS = (
 )
 REQUIRED_FILES = (
     'Install-Windows.cmd', 'install.py', 'tools/windows_installer.py', 'requirements.txt',
-    'docs/screenshots/windows-game-folder.png', 'docs/screenshots/windows-install-confirm.png',
+    'docs/screenshots/windows-game-folder.png', 'docs/screenshots/windows-loader-folder.png',
+    'docs/screenshots/windows-install-confirm.png',
     'docs/screenshots/windows-patch-actions.png',
 )
 

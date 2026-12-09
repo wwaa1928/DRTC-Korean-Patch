@@ -4,6 +4,7 @@ from io import BytesIO, TextIOWrapper
 import json
 from pathlib import Path
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, call, patch
 
@@ -45,37 +46,78 @@ class WindowsInstallerTests(unittest.TestCase):
         loader = self.base / '1.MOD LOADER'
         (loader / 'mods').mkdir(parents=True)
         (loader / 'dr2c-gadget.dll').touch()
-        dialogs = Mock()
-        dialogs.askdirectory.return_value = str(self.base)
-        messages = Mock()
+        select_folder = Mock(side_effect=lambda verify: verify(str(self.base)))
         appdata = self.base / 'appdata'
         with patch.dict(windows_installer.os.environ, {'LOCALAPPDATA': str(appdata)}), \
              patch.object(windows_installer, 'verified_loader', return_value=(loader, {})) as verify:
-            self.assertEqual(windows_installer.choose_loader(self.base / 'game', dialogs, messages), loader)
+            self.assertEqual(windows_installer.choose_loader(self.base / 'game', select_folder), loader)
             settings = windows_installer.settings_path()
             saved = json.loads(settings.read_text(encoding='utf-8'))
             self.assertEqual(saved, {'loader_root': str(loader)})
             with patch.object(windows_installer, 'ROOT', self.base / 'new release'):
-                self.assertEqual(windows_installer.choose_loader(self.base / 'game', dialogs, messages), loader)
-        dialogs.askdirectory.assert_called_once()
+                self.assertEqual(windows_installer.choose_loader(self.base / 'game', select_folder), loader)
+        select_folder.assert_called_once()
         self.assertEqual(verify.call_args_list, [call(loader), call(loader)])
 
     def test_invalid_saved_loader_is_replaced_only_after_verification(self):
         old = self.base / 'old loader'
         new = self.base / 'new loader'
-        dialogs = Mock()
-        dialogs.askdirectory.side_effect = [str(old), str(new)]
-        messages = Mock()
+        select_folder = Mock(side_effect=lambda verify: verify(str(new)))
         with patch.dict(windows_installer.os.environ, {'LOCALAPPDATA': str(self.base / 'appdata')}), \
              patch.object(windows_installer, 'loader_folder', side_effect=lambda folder: folder), \
              patch.object(windows_installer, 'verified_loader',
-                          side_effect=[ValueError('stale'), ValueError('hash mismatch'), (new, {})]):
+                          side_effect=[ValueError('stale'), (new, {})]) as verify:
             settings = windows_installer.settings_path()
             settings.parent.mkdir(parents=True)
             settings.write_text(json.dumps({'loader_root': str(old)}), encoding='utf-8')
-            self.assertEqual(windows_installer.choose_loader(self.base / 'game', dialogs, messages), new)
+            self.assertEqual(windows_installer.choose_loader(self.base / 'game', select_folder), new)
             self.assertEqual(json.loads(settings.read_text(encoding='utf-8')), {'loader_root': str(new)})
+        self.assertEqual(verify.call_args_list, [call(old), call(new)])
+
+    def test_loader_guide_opens_download_and_retries_invalid_folder_in_place(self):
+        dialog = Mock()
+        widgets = Mock()
+        tk = SimpleNamespace(Toplevel=Mock(return_value=dialog), ttk=widgets)
+        files = Mock()
+        files.askdirectory.side_effect = ['', 'bad folder', 'good folder']
+        messages = Mock()
+        loader = self.base / '1.MOD LOADER'
+        verify = Mock(side_effect=[ValueError('hash mismatch'), loader])
+
+        def use_guide():
+            buttons = {c.kwargs['text']: c.kwargs['command'] for c in widgets.Button.call_args_list}
+            buttons['로더 받기']()
+            buttons['폴더 선택']()
+            buttons['폴더 선택']()
+            dialog.destroy.assert_not_called()
+            buttons['폴더 선택']()
+
+        dialog.wait_window.side_effect = use_guide
+        with patch.dict('sys.modules', {'tkinter': tk}), \
+             patch.object(windows_installer.webbrowser, 'open_new_tab', return_value=True) as browse:
+            self.assertEqual(windows_installer.show_loader_guide(Mock(), files, messages, verify), loader)
+        browse.assert_called_once_with(windows_installer.LOADER_DOWNLOAD_URL)
+        self.assertEqual(verify.call_args_list, [call('bad folder'), call('good folder')])
         messages.showerror.assert_called_once()
+        self.assertIn('hash mismatch', messages.showerror.call_args.args[1])
+        self.assertEqual(messages.showerror.call_args.kwargs['parent'], dialog)
+        dialog.destroy.assert_called_once()
+
+    def test_loader_guide_shows_download_address_if_browser_cannot_open(self):
+        dialog, widgets, messages, verify = Mock(), Mock(), Mock(), Mock()
+        tk = SimpleNamespace(Toplevel=Mock(return_value=dialog), ttk=widgets)
+
+        def cancel_guide():
+            buttons = {c.kwargs['text']: c.kwargs['command'] for c in widgets.Button.call_args_list}
+            buttons['로더 받기']()
+            buttons['취소']()
+
+        dialog.wait_window.side_effect = cancel_guide
+        with patch.dict('sys.modules', {'tkinter': tk}), \
+             patch.object(windows_installer.webbrowser, 'open_new_tab', return_value=False):
+            self.assertIsNone(windows_installer.show_loader_guide(Mock(), Mock(), messages, verify))
+        self.assertIn(windows_installer.LOADER_DOWNLOAD_URL, messages.showerror.call_args.args[1])
+        verify.assert_not_called()
 
     def test_checks_then_applies_an_update_after_confirmation(self):
         game = self.base / 'game'
@@ -95,7 +137,7 @@ class WindowsInstallerTests(unittest.TestCase):
              patch.object(windows_installer, 'choose_loader', return_value=loader), \
              patch.object(windows_installer, 'patch_python', return_value=python), \
              patch.object(windows_installer, 'run_patch', side_effect=[check, {'status': 'updated'}]) as run:
-            windows_installer.install_with_dialogs(dialogs, messages, choose_action)
+            windows_installer.install_with_dialogs(dialogs, messages, choose_action, Mock())
         arguments = ['--game-root', str(game), '--loader-root', str(loader), '--update']
         self.assertEqual(run.call_args_list, [call(python, arguments, flag, script='install.py')
                                              for flag in ('--check', '--apply')])
@@ -124,7 +166,7 @@ class WindowsInstallerTests(unittest.TestCase):
              patch.object(windows_installer, 'choose_loader', return_value=loader), \
              patch.object(windows_installer, 'patch_python', return_value=python), \
              patch.object(windows_installer, 'run_patch', side_effect=[insufficient, sufficient, {'status': 'installed'}]) as run:
-            windows_installer.install_with_dialogs(dialogs, messages, choose_action)
+            windows_installer.install_with_dialogs(dialogs, messages, choose_action, Mock())
         initial = ['--game-root', str(game), '--loader-root', str(loader)]
         changed = [*initial, '--backup-parent', str(parent)]
         self.assertEqual(run.call_args_list, [
@@ -149,7 +191,7 @@ class WindowsInstallerTests(unittest.TestCase):
              patch.object(windows_installer, 'choose_loader', return_value=loader), \
              patch.object(windows_installer, 'patch_python', return_value=python), \
              patch.object(windows_installer, 'run_patch', return_value=insufficient) as run:
-            windows_installer.install_with_dialogs(dialogs, messages, Mock())
+            windows_installer.install_with_dialogs(dialogs, messages, Mock(), Mock())
         run.assert_called_once_with(python, ['--game-root', str(game), '--loader-root', str(loader)],
                                     '--check', script='install.py')
         messages.showinfo.assert_not_called()
@@ -186,8 +228,8 @@ class WindowsInstallerTests(unittest.TestCase):
              patch.object(windows_installer, 'choose_loader') as loader, \
              patch.object(windows_installer, 'patch_python') as prepare, \
              patch.object(windows_installer, 'run_patch', side_effect=[check, check, {'status': 'uninstalled'}]) as run:
-            windows_installer.install_with_dialogs(dialogues, messages, choose_action)
-            windows_installer.install_with_dialogs(dialogues, messages, choose_action)
+            windows_installer.install_with_dialogs(dialogues, messages, choose_action, Mock())
+            windows_installer.install_with_dialogs(dialogues, messages, choose_action, Mock())
         args = ['--game-root', str(game)]
         python = Path(windows_installer.sys.executable)
         self.assertEqual(run.call_args_list, [call(python, args, flag, script='uninstall.py')
@@ -208,7 +250,7 @@ class WindowsInstallerTests(unittest.TestCase):
         with patch.object(windows_installer, 'choose_game', return_value=game), \
              patch.object(windows_installer, 'patch_python') as prepare, \
              patch.object(windows_installer, 'run_patch', return_value={'status': 'recovery-pending'}) as run:
-            windows_installer.install_with_dialogs(dialogs, messages, choose_action)
+            windows_installer.install_with_dialogs(dialogs, messages, choose_action, Mock())
         run.assert_called_once_with(Path(windows_installer.sys.executable), ['--game-root', str(game), '--recover'],
                                     '--check', script='install.py')
         choose_action.assert_not_called()

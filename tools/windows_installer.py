@@ -6,6 +6,7 @@ import re
 import subprocess
 import sys
 import venv
+import webbrowser
 
 from build_ko import verified_loader
 
@@ -15,6 +16,7 @@ from .installer_common import STATE_FILE, TRANSACTION_FILE, UPDATE_FILE, atomic_
 ROOT = Path(__file__).resolve().parent.parent
 TITLE = '데스로드 투 캐나다 한글패치'
 DEFAULT_GAME_FOLDER = 'Death Road to Canada'
+LOADER_DOWNLOAD_URL = 'https://arkwright1.blog.fc2.com/blog-entry-1576.html'
 LIBRARY_PATH = re.compile(r'^\s*"(?:path|\d+)"\s+"([^"\r\n]+)"', re.MULTILINE | re.IGNORECASE)
 INSTALL_DIR = re.compile(r'^\s*"installdir"\s+"([^"\\/:\r\n]+)"', re.MULTILINE | re.IGNORECASE)
 
@@ -106,7 +108,7 @@ def settings_path():
     return directory / 'DRTC-Korean-Patch' / 'settings.json'
 
 
-def choose_loader(game, dialogs, messages):
+def choose_loader(game, select_folder):
     settings = settings_path()
     game = game.resolve()
     try:
@@ -120,21 +122,83 @@ def choose_loader(game, dialogs, messages):
     except (OSError, ValueError):
         pass  # A moved or invalid loader can be selected again.
 
-    while folder := dialogs.askdirectory(title='압축을 푼 모드 로더의 1.MOD LOADER 폴더 선택'):
-        try:
-            verified, _ = verified_loader(loader_folder(Path(folder)))
-            if paths_overlap(game, verified):
-                raise ValueError('로더는 게임 폴더와 별도의 위치에 두고 선택해 주세요.')
-        except (OSError, ValueError) as error:
-            messages.showerror(TITLE, f'선택한 로더를 확인해 주세요.\n\n{error}')
-            continue
+    def verify_folder(folder):
+        verified, _ = verified_loader(loader_folder(Path(folder)))
+        if paths_overlap(game, verified):
+            raise ValueError('로더는 게임 폴더와 별도의 위치에 두고 선택해 주세요.')
+        return verified
+
+    verified = select_folder(verify_folder)
+    if verified is not None:
         try:
             settings.parent.mkdir(parents=True, exist_ok=True)
             atomic_write(settings, json_bytes({'loader_root': str(verified)}))
         except OSError:
             console_message('로더 위치를 설정에 저장하지 못했습니다.', error=True)
-        return verified
-    return None
+    return verified
+
+
+def show_loader_guide(parent, dialogs, messages, verify_folder):
+    import tkinter as tk
+    from tkinter import ttk
+
+    dialog = tk.Toplevel(parent)
+    dialog.title('모드 로더 준비')
+    dialog.resizable(False, False)
+    frame = ttk.Frame(dialog, padding=16)
+    frame.grid()
+    ttk.Label(
+        frame, text='배포 페이지에서 V204.2를 받아 게임 폴더 바깥에 압축을 푸세요.',
+        justify='left', wraplength=420,
+    ).grid(row=0, column=0, sticky='w')
+    example = ttk.LabelFrame(frame, text='폴더 선택 예시', padding=(12, 8))
+    example.grid(row=1, column=0, sticky='ew', pady=(12, 8))
+    ttk.Label(example, text='1.MOD LOADER').grid(row=0, column=0, sticky='w')
+    ttk.Label(example, text='dr2c-gadget.dll 파일\nmods 폴더', justify='left').grid(
+        row=1, column=0, sticky='w', padx=(20, 0),
+    )
+    ttk.Label(frame, text='prog_Patch.exe는 건너뛰고 위의 폴더를 선택하세요.').grid(
+        row=2, column=0, sticky='w',
+    )
+    buttons = ttk.Frame(frame)
+    buttons.grid(row=3, column=0, sticky='e', pady=(14, 0))
+    selected = None
+
+    def close(loader=None):
+        nonlocal selected
+        selected = loader
+        dialog.destroy()
+
+    def open_download():
+        try:
+            if webbrowser.open_new_tab(LOADER_DOWNLOAD_URL):
+                return
+        except (OSError, webbrowser.Error):
+            pass
+        messages.showerror(TITLE, f'브라우저를 열지 못했습니다. 아래 주소를 브라우저에서 여세요.\n\n{LOADER_DOWNLOAD_URL}',
+                           parent=dialog)
+
+    def pick_folder():
+        folder = dialogs.askdirectory(title='압축을 푼 1.MOD LOADER 폴더 선택', mustexist=True, parent=dialog)
+        if not folder:
+            return
+        try:
+            loader = verify_folder(folder)
+        except (OSError, ValueError) as error:
+            messages.showerror(TITLE, f'선택한 로더를 확인해 주세요.\n\n{error}', parent=dialog)
+            return
+        close(loader)
+
+    ttk.Button(buttons, text='로더 받기', command=open_download).grid(row=0, column=0, padx=(0, 6))
+    select = ttk.Button(buttons, text='폴더 선택', command=pick_folder)
+    select.grid(row=0, column=1, padx=(0, 6))
+    ttk.Button(buttons, text='취소', command=close).grid(row=0, column=2)
+    dialog.protocol('WM_DELETE_WINDOW', close)
+    dialog.bind('<Escape>', lambda event: close())
+    dialog.grab_set()
+    select.focus_set()
+    dialog.wait_window()
+    return selected
 
 
 def choose_installed_action(parent, game):
@@ -233,7 +297,7 @@ def check_operation(python, arguments, script, dialogs, messages):
         current_args = [*arguments, '--backup-parent', folder]
 
 
-def install_with_dialogs(dialogs, messages, choose_action):
+def install_with_dialogs(dialogs, messages, choose_action, select_loader_folder):
     game = choose_game(dialogs, messages)
     if game is None:
         return
@@ -250,7 +314,7 @@ def install_with_dialogs(dialogs, messages, choose_action):
             python = Path(sys.executable)
             script = 'uninstall.py'
         else:
-            loader = choose_loader(game, dialogs, messages)
+            loader = choose_loader(game, select_loader_folder)
             if loader is None:
                 return
             arguments.extend(['--loader-root', str(loader)])
@@ -309,7 +373,10 @@ def main():
     window = tkinter.Tk()
     window.withdraw()
     try:
-        install_with_dialogs(filedialog, messagebox, lambda game: choose_installed_action(window, game))
+        install_with_dialogs(
+            filedialog, messagebox, lambda game: choose_installed_action(window, game),
+            lambda verify: show_loader_guide(window, filedialog, messagebox, verify),
+        )
     except (OSError, RuntimeError, ValueError, subprocess.CalledProcessError) as error:
         console_message(error, error=True)
         messagebox.showerror(TITLE, str(error))
