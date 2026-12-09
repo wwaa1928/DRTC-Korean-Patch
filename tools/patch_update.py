@@ -179,16 +179,16 @@ def recover(root, apply):
             'status': 'rolled-back' if apply else 'recovery-pending'}
 
 
-def update(game, payload_root, backup_root=None, apply=False, *, existing_backup_root=None):
+def update(game, payload_root, backup_root=None, apply=False, *, existing_backup_root=None, backup_parent=None):
     root = common.game_root(game)
     common.assert_not_running(root)
     with common.operation_lock(root, apply):
         if common.target(root, common.TRANSACTION_FILE).exists():
             raise ValueError('Install or removal recovery is pending; rerun the interrupted command.')
-        return run_update(root, payload_root, backup_root, apply, existing_backup_root)
+        return run_update(root, payload_root, backup_root, apply, existing_backup_root, backup_parent)
 
 
-def run_update(root, payload_root, backup_root, apply, existing_backup_root):
+def run_update(root, payload_root, backup_root, apply, existing_backup_root, backup_parent):
     marker = common.target(root, common.UPDATE_FILE)
     if marker.exists():
         return recover(root, apply)
@@ -224,7 +224,7 @@ def run_update(root, payload_root, backup_root, apply, existing_backup_root):
     saved_files = {common.STATE_FILE: snapshot[common.STATE_FILE]}
     saved_files.update({a['path']: snapshot[a['path']] for a in actions if a['before'] is not None})
     saved_dirs = sorted(parent_dirs(saved_files))
-    backup = common.backup_location(root, payload, backup_root, update=True, inventories={
+    backup = common.backup_location(root, payload, backup_root, update=True, backup_parent=backup_parent, inventories={
         'original': (manifest['original_files'], manifest['original_directories']),
         'before_update': (saved_files, saved_dirs),
     })

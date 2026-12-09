@@ -38,7 +38,7 @@ def exit_after_replacing_file(game, payload, backup, sources, ready, exit_now, r
         patch_update.update(game, payload, backup, apply=True)
 
 
-def exit_during_backup(game, payload, backup, sources, updating, phase):
+def exit_during_backup(game, payload, backup, sources, updating, phase, backup_parent):
     copy_file = common.shutil.copy2
     atomic_write = common.atomic_write
 
@@ -62,7 +62,7 @@ def exit_during_backup(game, payload, backup, sources, updating, phase):
          patch.object(common, 'assert_not_running'), \
          patch.object(common.shutil, 'copy2', side_effect=copy_and_exit), \
          patch.object(common, 'atomic_write', side_effect=write_or_exit):
-        operation(game, payload, backup, apply=True)
+        operation(game, payload, backup, apply=True, backup_parent=backup_parent)
 
 
 class UpdateTests(unittest.TestCase):
@@ -142,10 +142,10 @@ class UpdateTests(unittest.TestCase):
     def update(self, apply=True):
         return patch_update.update(self.game, self.new_payload, self.update_backup, apply=apply)
 
-    def interrupt_backup(self, payload, backup, updating, phase):
+    def interrupt_backup(self, payload, backup, updating, phase, *, backup_parent=None):
         before = common.game_inventory(self.game)
         child = multiprocessing.get_context('spawn').Process(
-            target=exit_during_backup, args=(self.game, payload, backup, self.sources, updating, phase),
+            target=exit_during_backup, args=(self.game, payload, backup, self.sources, updating, phase, backup_parent),
         )
         child.start()
         try:
@@ -377,6 +377,28 @@ class UpdateTests(unittest.TestCase):
         self.assertEqual(result['status'], 'updated')
         self.assertFalse((backup/common.BACKUP_READY).exists())
         self.assertEqual(common.uninstall(self.game, apply=True)['status'], 'uninstalled')
+
+    def test_update_reuses_the_prepared_backup_in_a_selected_parent(self):
+        self.install(native=True)
+        parent = self.base/'다른 백업 드라이브'
+        parent.mkdir()
+        self.interrupt_backup(self.new_payload, None, True, 'marker', backup_parent=parent)
+        backup, = parent.iterdir()
+        check = patch_update.update(self.game, self.new_payload, backup_parent=parent)
+        self.assertTrue(check['backup_reused'])
+        self.assertEqual(Path(check['backup_root']), backup)
+        with patch.object(common, 'copy_backup') as copy:
+            result = patch_update.update(self.game, self.new_payload, apply=True, backup_parent=parent)
+        copy.assert_not_called()
+        self.assertEqual(result['status'], 'updated')
+        self.assertEqual(common.uninstall(self.game, apply=True)['status'], 'uninstalled')
+
+    def test_backup_parent_inside_game_is_refused_before_writing(self):
+        payload = self.native_install_payload()
+        before = common.game_inventory(self.game)
+        with self.assertRaisesRegex(ValueError, 'Backup parent must be outside'):
+            common.install(self.game, payload, apply=True, backup_parent=self.game/'mods')
+        self.assertEqual(common.game_inventory(self.game), before)
 
     def test_install_leaves_an_outdated_prepared_default_backup_intact(self):
         payload = self.native_install_payload()

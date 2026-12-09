@@ -7,7 +7,9 @@ import subprocess
 import sys
 import venv
 
-from .installer_common import STATE_FILE, TRANSACTION_FILE, UPDATE_FILE
+from build_ko import verified_loader
+
+from .installer_common import STATE_FILE, TRANSACTION_FILE, UPDATE_FILE, atomic_write, json_bytes, paths_overlap, read_json
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -98,6 +100,74 @@ def loader_folder(folder):
     raise ValueError('로더를 압축 해제한 뒤 dr2c-gadget.dll과 mods 폴더가 들어 있는 1.MOD LOADER를 선택해 주세요.')
 
 
+def settings_path():
+    local = os.environ.get('LOCALAPPDATA')
+    directory = Path(local) if local else Path.home() / 'AppData' / 'Local'
+    return directory / 'DRTC-Korean-Patch' / 'settings.json'
+
+
+def choose_loader(game, dialogs, messages):
+    settings = settings_path()
+    game = game.resolve()
+    try:
+        data = read_json(settings)
+        saved = data.get('loader_root') if isinstance(data, dict) else None
+        if isinstance(saved, str) and Path(saved).is_absolute():
+            verified, _ = verified_loader(Path(saved))
+            if not paths_overlap(game, verified):
+                console_message(f'저장된 로더 폴더를 사용합니다. {verified}')
+                return verified
+    except (OSError, ValueError):
+        pass  # A moved or invalid loader can be selected again.
+
+    while folder := dialogs.askdirectory(title='압축을 푼 모드 로더의 1.MOD LOADER 폴더 선택'):
+        try:
+            verified, _ = verified_loader(loader_folder(Path(folder)))
+            if paths_overlap(game, verified):
+                raise ValueError('로더는 게임 폴더와 별도의 위치에 두고 선택해 주세요.')
+        except (OSError, ValueError) as error:
+            messages.showerror(TITLE, f'선택한 로더를 확인해 주세요.\n\n{error}')
+            continue
+        try:
+            settings.parent.mkdir(parents=True, exist_ok=True)
+            atomic_write(settings, json_bytes({'loader_root': str(verified)}))
+        except OSError:
+            console_message('로더 위치를 설정에 저장하지 못했습니다.', error=True)
+        return verified
+    return None
+
+
+def choose_installed_action(parent, game):
+    import tkinter as tk
+    from tkinter import ttk
+
+    dialog = tk.Toplevel(parent)
+    dialog.title(TITLE)
+    dialog.resizable(False, False)
+    frame = ttk.Frame(dialog, padding=16)
+    frame.grid()
+    ttk.Label(frame, text=f'{game}\n\n한글패치가 설치되어 있습니다.', justify='left', wraplength=420).grid(
+        row=0, column=0, columnspan=3, sticky='w', pady=(0, 12),
+    )
+    action = None
+
+    def close(selection=None):
+        nonlocal action
+        action = selection
+        dialog.destroy()
+
+    for column, (label, selection) in enumerate((('업데이트', 'update'), ('제거', 'uninstall'), ('취소', None))):
+        button = ttk.Button(frame, text=label, command=lambda mode=selection: close(mode))
+        button.grid(row=1, column=column, padx=(0, 6))
+        if column == 0:
+            button.focus_set()
+    dialog.protocol('WM_DELETE_WINDOW', close)
+    dialog.bind('<Escape>', lambda event: close())
+    dialog.grab_set()
+    dialog.wait_window()
+    return action
+
+
 def console_message(message, *, error=False):
     stream = sys.stderr if error else sys.stdout
     text = str(message)
@@ -122,8 +192,8 @@ def patch_python():
     return python
 
 
-def run_patch(python, arguments, flag):
-    command = [str(python), '-X', 'utf8', str(ROOT / 'install.py'), *arguments, flag]
+def run_patch(python, arguments, flag, *, script='install.py'):
+    command = [str(python), '-X', 'utf8', str(ROOT / script), *arguments, flag]
     result = subprocess.run(command, cwd=ROOT, capture_output=True, encoding='utf-8', errors='replace')
     if result.stdout:
         console_message(result.stdout.rstrip())
@@ -132,25 +202,66 @@ def run_patch(python, arguments, flag):
     return json.loads(result.stdout)
 
 
-def install_with_dialogs(dialogs, messages):
+def backup_space_message(check):
+    required = check['backup_required_bytes'] / (1024 ** 2)
+    free = check['backup_free_bytes'] / (1024 ** 2)
+    return f"백업 위치 {check['backup_root']}\n백업에 필요한 공간 {required:,.0f} MiB · 여유 공간 {free:,.0f} MiB"
+
+
+def check_operation(python, arguments, script, dialogs, messages):
+    current_args = arguments
+    while True:
+        console_message('게임 파일과 백업 상태를 검사합니다.')
+        check = run_patch(python, current_args, '--check', script=script)
+        if check.get('backup_space_sufficient') is not False:
+            return check, current_args
+        details = backup_space_message(check)
+        if check.get('backup_cleanup_pending'):
+            cleanup = messages.askyesnocancel(
+                TITLE, f'현재 백업 공간이 부족합니다.\n\n{details}\n\n'
+                '예를 누르면 미완성 백업을 정리한 뒤 공간을 다시 검사합니다. 다른 백업 위치를 고르려면 아니요를 누르세요.',
+            )
+            if cleanup is None:
+                return None
+            if cleanup:
+                return check, current_args
+        elif not messages.askokcancel(TITLE, f'백업 공간이 부족합니다.\n\n{details}\n\n다른 백업 위치를 선택하시겠습니까?'):
+            return None
+        folder = dialogs.askdirectory(title='백업을 저장할 다른 드라이브나 상위 폴더 선택', mustexist=True)
+        if not folder:
+            return None
+        current_args = [*arguments, '--backup-parent', folder]
+
+
+def install_with_dialogs(dialogs, messages, choose_action):
     game = choose_game(dialogs, messages)
     if game is None:
         return
     arguments = ['--game-root', str(game)]
+    script = 'install.py'
     if any((game / name).is_file() for name in (TRANSACTION_FILE, UPDATE_FILE)):
         python = Path(sys.executable)
         arguments.append('--recover')
     else:
-        folder = dialogs.askdirectory(title='압축을 푼 모드 로더의 1.MOD LOADER 폴더 선택')
-        if not folder:
+        action = choose_action(game) if (game / STATE_FILE).is_file() else 'install'
+        if action is None:
             return
-        arguments.extend(['--loader-root', str(loader_folder(Path(folder)))])
-        if (game / STATE_FILE).is_file():
-            arguments.append('--update')
-        python = patch_python()
+        if action == 'uninstall':
+            python = Path(sys.executable)
+            script = 'uninstall.py'
+        else:
+            loader = choose_loader(game, dialogs, messages)
+            if loader is None:
+                return
+            arguments.extend(['--loader-root', str(loader)])
+            if action == 'update':
+                arguments.append('--update')
+            python = patch_python()
 
-    console_message('게임 파일과 백업 공간을 검사합니다.')
-    check = run_patch(python, arguments, '--check')
+    inspected = check_operation(python, arguments, script, dialogs, messages)
+    if inspected is None:
+        return
+    check, arguments = inspected
     if check.get('status') == 'already-up-to-date':
         messages.showinfo(TITLE, '이미 최신 한글패치가 설치되어 있습니다.')
         return
@@ -159,19 +270,21 @@ def install_with_dialogs(dialogs, messages):
         return
     if check.get('status') == 'recovery-pending':
         summary = '중단된 작업을 복구하시겠습니까?'
+    elif check['mode'] == 'uninstall':
+        summary = (
+            '한글패치를 제거하고 원본 파일로 복원하시겠습니까?\n\n'
+            f"복원할 파일 {check['restore_files']}개 · 제거할 추가 파일 {check['remove_added_files']}개"
+        )
     else:
-        required = check['backup_required_bytes'] / (1024 ** 2)
-        free = check['backup_free_bytes'] / (1024 ** 2)
-        details = f'백업에 필요한 공간 {required:,.0f} MiB · 여유 공간 {free:,.0f} MiB'
-        if not check['backup_space_sufficient'] and not check.get('backup_cleanup_pending'):
-            raise ValueError(f'백업 공간이 부족합니다.\n{details}\n공간을 확보한 뒤 다시 실행해 주세요.')
         operation = '업데이트' if check['mode'] == 'update' else '설치'
-        summary = f'한글패치 {operation}를 진행하시겠습니까?\n\n{details}'
+        summary = f'한글패치 {operation}를 진행하시겠습니까?\n\n{backup_space_message(check)}'
+        if check.get('backup_cleanup_pending'):
+            summary += '\n미완성 백업을 정리한 뒤 여유 공간을 다시 확인합니다.'
     if not messages.askokcancel(TITLE, summary):
         return
 
     console_message('한글패치 작업을 적용합니다.')
-    result = run_patch(python, arguments, '--apply')
+    result = run_patch(python, arguments, '--apply', script=script)
     outcomes = {
         'installed': '한글패치 설치를 마쳤습니다. Steam에서 게임을 실행해 주세요.',
         'updated': '한글패치 업데이트를 마쳤습니다. Steam에서 게임을 실행해 주세요.',
@@ -196,7 +309,7 @@ def main():
     window = tkinter.Tk()
     window.withdraw()
     try:
-        install_with_dialogs(filedialog, messagebox)
+        install_with_dialogs(filedialog, messagebox, lambda game: choose_installed_action(window, game))
     except (OSError, RuntimeError, ValueError, subprocess.CalledProcessError) as error:
         console_message(error, error=True)
         messagebox.showerror(TITLE, str(error))

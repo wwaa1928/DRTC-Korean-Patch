@@ -64,7 +64,8 @@ def prepare_payload(game,loader,payload,gadget=None):
     return record
 
 
-def install_local(game,loader,backup=None,apply=False,gadget=None,*,updating=False,existing_backup_root=None):
+def install_local(game,loader,backup=None,apply=False,gadget=None,*,updating=False,existing_backup_root=None,
+                  backup_parent=None):
     root=common.game_root(game)
     common.assert_not_running(root)
     if updating and common.target(root,common.UPDATE_FILE).exists():
@@ -85,11 +86,15 @@ def install_local(game,loader,backup=None,apply=False,gadget=None,*,updating=Fal
     loader,_=verified_loader(loader)
     if root==loader or loader.is_relative_to(root) or root.is_relative_to(loader):
         raise ValueError('Download the loader into a separate folder outside the game.')
-    if backup is not None:
-        backup=Path(backup).resolve()
+    if backup is not None or backup_parent is not None:
+        location = Path(backup if backup is not None else backup_parent).resolve()
         for protected in (RELEASE_ROOT,loader):
-            if backup==protected or backup.is_relative_to(protected) or protected.is_relative_to(backup):
+            if location.is_relative_to(protected) or (backup is not None and protected.is_relative_to(location)):
                 raise ValueError('Backup must not overlap the release or loader folder.')
+        if backup is not None:
+            backup = location
+        else:
+            backup_parent = location
     temp_base=Path(tempfile.gettempdir()).resolve()
     if any(temp_base==p or temp_base.is_relative_to(p) for p in (root,loader,RELEASE_ROOT)):
         raise ValueError('Temporary storage must be outside the game, loader, and release folder.')
@@ -97,9 +102,9 @@ def install_local(game,loader,backup=None,apply=False,gadget=None,*,updating=Fal
         payload=Path(folder)/'payload'
         record=prepare_payload(root,loader,payload,gadget)
         if updating:
-            result=update(root,payload,backup,apply,existing_backup_root=existing_backup_root)
+            result=update(root,payload,backup,apply,existing_backup_root=existing_backup_root,backup_parent=backup_parent)
         else:
-            result=common.install(root,payload,backup,apply)
+            result=common.install(root,payload,backup,apply,backup_parent=backup_parent)
         result['build']={k:record[k] for k in ('source_df_hashes_verified','translated_script_entries',
             'replaced_literal_occurrences','generated_df_files','native_po_entries_applied','empty_sentinel_entries',
             'random_name_rows_applied','random_name_tables_skipped')}
@@ -156,7 +161,9 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--game-root',type=Path,required=True)
     parser.add_argument('--loader-root',type=Path,help='Unmodified V204.2, V204.0, or V202.0 loader folder. Unneeded during recovery.')
-    parser.add_argument('--backup-root',type=Path,help='New nonexistent directory; defaults to a timestamped game sibling.')
+    destination=parser.add_mutually_exclusive_group()
+    destination.add_argument('--backup-root',type=Path,help='New backup path or the path of a verified unused backup.')
+    destination.add_argument('--backup-parent',type=Path,help='Existing folder for automatically named backups.')
     parser.add_argument('--existing-backup-root',type=Path,help='With --update, locate the existing backup after moving it or the game.')
     parser.add_argument('--frida-gadget',type=Path,help='Native Linux only: local Frida Gadget; otherwise reuse a verified installed copy or download it.')
     operation=parser.add_mutually_exclusive_group()
@@ -169,14 +176,16 @@ def main():
     args=parser.parse_args()
     if args.existing_backup_root is not None and not args.update:
         parser.error('--existing-backup-root requires --update.')
-    if args.recover and any(path is not None for path in (args.loader_root, args.backup_root, args.frida_gadget)):
+    if args.recover and any(path is not None for path in (args.loader_root, args.backup_root, args.backup_parent,
+                                                         args.frida_gadget)):
         parser.error('--recover uses the paths stored in the recovery journal; supply only --game-root and --check or --apply.')
     try:
         if args.recover:
             result = recover_local(args.game_root, args.apply)
         else:
             result = install_local(args.game_root, args.loader_root, args.backup_root, args.apply, args.frida_gadget,
-                                   updating=args.update, existing_backup_root=args.existing_backup_root)
+                                   updating=args.update, existing_backup_root=args.existing_backup_root,
+                                   backup_parent=args.backup_parent)
         print(json.dumps(result, ensure_ascii=False, indent=2))
     except Exception as error:print('ERROR: '+str(error),file=sys.stderr);return 1
     return 0

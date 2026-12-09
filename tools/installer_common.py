@@ -426,7 +426,7 @@ def load_payload(payload_root):
     return root,manifest
 
 
-def preflight(game,payload_root,backup_root=None):
+def preflight(game,payload_root,backup_root=None,*,backup_parent=None):
     root=game_root(game);assert_not_running(root)
     if any(target(root,name).exists() for name in (STATE_FILE,UPDATE_FILE,TRANSACTION_FILE)):
         raise ValueError('An installation or recovery record already exists.')
@@ -435,7 +435,7 @@ def preflight(game,payload_root,backup_root=None):
     snapshot,dirs=game_inventory(root)
     validate_sources(snapshot,definition,sha(original))
     validate_steam_build(root,definition['game_build'])
-    backup=backup_location(root,payload,backup_root,inventories={'original': (snapshot, dirs)})
+    backup=backup_location(root,payload,backup_root,backup_parent=backup_parent,inventories={'original': (snapshot, dirs)})
     changes=[]
     for entry in definition['files']:
         rel=entry['target'];path=target(root,rel)
@@ -481,13 +481,18 @@ def validate_steam_build(root, expected):
         raise ValueError(f'Steam build mismatch: installed {match[1]}, patch expects {expected}.')
 
 
-def backup_location(root,payload,backup_root,update=False,*,inventories):
+def backup_location(root,payload,backup_root,update=False,*,backup_parent=None,inventories):
     stamp=datetime.datetime.now().strftime('%Y%m%d_%H%M%S_%f' if update else '%Y%m%d_%H%M%S')
     label='_KO_update_backup_' if update else '_KO_backup_'
     mode = 'update' if update else 'install'
     if backup_root is None:
+        parent = Path(backup_parent).resolve(strict=True) if backup_parent is not None else root.parent
+        if not parent.is_dir():
+            raise ValueError('Backup parent must be an existing directory.')
+        if parent.is_relative_to(root) or parent.is_relative_to(payload):
+            raise ValueError('Backup parent must be outside the game and payload folders.')
         prefix = root.name + label
-        for candidate in sorted(root.parent.iterdir(), reverse=True):
+        for candidate in sorted(parent.iterdir(), reverse=True):
             if not candidate.name.startswith(prefix) or paths_overlap(candidate, payload):
                 continue
             try:
@@ -495,7 +500,7 @@ def backup_location(root,payload,backup_root,update=False,*,inventories):
                     return candidate
             except (OSError, ValueError):
                 continue  # An unused backup with changed or unreadable files stays intact.
-        backup = root.parent/(prefix+stamp)
+        backup = parent/(prefix+stamp)
         if backup.exists() or backup.is_symlink():
             backup = backup.with_name(f'{backup.name}_{uuid.uuid4().hex[:8]}')
     else:
@@ -711,7 +716,7 @@ def recover_installation(root, mode, apply):
     return {**result, 'status': record['status']}
 
 
-def install(game,payload_root,backup_root=None,apply=False,_fail_after=None):
+def install(game,payload_root,backup_root=None,apply=False,_fail_after=None,*,backup_parent=None):
     root = game_root(game)
     assert_not_running(root)
     with operation_lock(root, apply):
@@ -721,11 +726,13 @@ def install(game,payload_root,backup_root=None,apply=False,_fail_after=None):
             return recover_installation(root, 'install', apply)
         if payload_root is None:
             raise ValueError('Installation recovery already finished; rerun the install command.')
-        return apply_install(root,payload_root,backup_root,apply,_fail_after)
+        return apply_install(root,payload_root,backup_root,apply,_fail_after,backup_parent=backup_parent)
 
 
-def apply_install(game,payload_root,backup_root,apply,_fail_after):
-    root,payload,backup,definition,snapshot,dirs,changes,patched=preflight(game,payload_root,backup_root)
+def apply_install(game,payload_root,backup_root,apply,_fail_after,*,backup_parent):
+    root,payload,backup,definition,snapshot,dirs,changes,patched=preflight(
+        game,payload_root,backup_root,backup_parent=backup_parent,
+    )
     result={'mode':'install','apply':apply,'game_root':str(root),'backup_root':str(backup),'game_build':definition['game_build'],
             'original_files':len(snapshot),'original_bytes':sum(v['size'] for v in snapshot.values()),
             'changed_files':sum(c['original_sha256'] is not None for c in changes),'added_files':sum(c['original_sha256'] is None for c in changes),
