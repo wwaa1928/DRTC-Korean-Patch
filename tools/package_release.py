@@ -10,8 +10,13 @@ from zipfile import ZipFile
 ROOT = Path(__file__).resolve().parent.parent
 PACKAGE_PATHS = (
     'Install-Windows.cmd', 'README.md', 'THIRD_PARTY_NOTICES.md', 'build_ko.py',
-    'data', 'fonts', 'install.py', 'licenses', 'make_hangul_atlas.py', 'package.json',
+    'data', 'docs/screenshots', 'fonts', 'install.py', 'licenses', 'make_hangul_atlas.py', 'package.json',
     'requirements.txt', 'tools', 'translations', 'uninstall.py', 'vendor',
+)
+REQUIRED_FILES = (
+    'Install-Windows.cmd', 'install.py', 'tools/windows_installer.py', 'requirements.txt',
+    'docs/screenshots/windows-game-folder.png', 'docs/screenshots/windows-install-confirm.png',
+    'docs/screenshots/windows-patch-actions.png',
 )
 
 
@@ -32,7 +37,7 @@ def package_release(output, tag=None):
         bad_file = zipped.testzip()
         if bad_file:
             raise ValueError(f'ZIP verification failed: {bad_file}')
-        for required in ('Install-Windows.cmd', 'install.py', 'tools/windows_installer.py', 'requirements.txt'):
+        for required in REQUIRED_FILES:
             zipped.getinfo(f'{name}/{required}')
     return archive
 
