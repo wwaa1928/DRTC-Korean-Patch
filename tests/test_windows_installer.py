@@ -1,4 +1,6 @@
 """Test Steam discovery and launcher decisions without opening a desktop window."""
+from contextlib import redirect_stdout
+from io import BytesIO, TextIOWrapper
 from pathlib import Path
 import tempfile
 import unittest
@@ -50,7 +52,8 @@ class WindowsInstallerTests(unittest.TestCase):
         python = self.base / 'python.exe'
         check = {'mode': 'update', 'backup_required_bytes': 1000, 'backup_free_bytes': 2000,
                  'backup_space_sufficient': True}
-        with patch.object(windows_installer, 'choose_game', return_value=game), \
+        with TextIOWrapper(BytesIO(), encoding='cp1252') as console, redirect_stdout(console), \
+             patch.object(windows_installer, 'choose_game', return_value=game), \
              patch.object(windows_installer, 'loader_folder', return_value=loader), \
              patch.object(windows_installer, 'patch_python', return_value=python), \
              patch.object(windows_installer, 'run_patch', side_effect=[check, {'status': 'updated'}]) as run:

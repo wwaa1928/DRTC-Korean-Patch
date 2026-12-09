@@ -98,17 +98,25 @@ def loader_folder(folder):
     raise ValueError('로더를 압축 해제한 뒤 dr2c-gadget.dll과 mods 폴더가 들어 있는 1.MOD LOADER를 선택해 주세요.')
 
 
+def console_message(message, *, error=False):
+    stream = sys.stderr if error else sys.stdout
+    text = str(message)
+    if stream.encoding:
+        text = text.encode(stream.encoding, errors='backslashreplace').decode(stream.encoding)
+    print(text, file=stream, flush=True)
+
+
 def patch_python():
     directory = ROOT / '.drtc-venv'
     python = directory / 'Scripts' / 'python.exe'
     if not python.is_file():
-        print('패치 전용 Python 환경을 준비합니다.', flush=True)
+        console_message('패치 전용 Python 환경을 준비합니다.')
         venv.EnvBuilder(with_pip=True).create(directory)
     requirements = ROOT / 'requirements.txt'
     installed = directory / 'installed-requirements.txt'
     required = requirements.read_bytes()
     if not installed.is_file() or installed.read_bytes() != required:
-        print('한글패치에 필요한 Python 패키지를 설치합니다.', flush=True)
+        console_message('한글패치에 필요한 Python 패키지를 설치합니다.')
         subprocess.run([str(python), '-m', 'pip', 'install', '-r', str(requirements)], check=True, cwd=ROOT)
         installed.write_bytes(required)
     return python
@@ -118,7 +126,7 @@ def run_patch(python, arguments, flag):
     command = [str(python), '-X', 'utf8', str(ROOT / 'install.py'), *arguments, flag]
     result = subprocess.run(command, cwd=ROOT, capture_output=True, encoding='utf-8', errors='replace')
     if result.stdout:
-        print(result.stdout.rstrip())
+        console_message(result.stdout.rstrip())
     if result.returncode:
         raise RuntimeError(result.stderr.strip() or '한글패치 명령이 중단됐습니다.')
     return json.loads(result.stdout)
@@ -141,7 +149,7 @@ def install_with_dialogs(dialogs, messages):
             arguments.append('--update')
         python = patch_python()
 
-    print('게임 파일과 백업 공간을 검사합니다.', flush=True)
+    console_message('게임 파일과 백업 공간을 검사합니다.')
     check = run_patch(python, arguments, '--check')
     if check.get('status') == 'already-up-to-date':
         messages.showinfo(TITLE, '이미 최신 한글패치가 설치되어 있습니다.')
@@ -162,7 +170,7 @@ def install_with_dialogs(dialogs, messages):
     if not messages.askokcancel(TITLE, summary):
         return
 
-    print('한글패치 작업을 적용합니다.', flush=True)
+    console_message('한글패치 작업을 적용합니다.')
     result = run_patch(python, arguments, '--apply')
     outcomes = {
         'installed': '한글패치 설치를 마쳤습니다. Steam에서 게임을 실행해 주세요.',
@@ -177,20 +185,20 @@ def install_with_dialogs(dialogs, messages):
 
 def main():
     if os.name != 'nt' or sys.version_info < (3, 10):
-        print('Windows와 Python 3.10 이상이 필요합니다.', file=sys.stderr)
+        console_message('Windows와 Python 3.10 이상이 필요합니다.', error=True)
         return 1
     try:
         import tkinter
         from tkinter import filedialog, messagebox
     except ImportError:
-        print('Python의 Tcl/Tk 구성 요소를 설치하거나 README의 PowerShell 명령을 사용해 주세요.', file=sys.stderr)
+        console_message('Python의 Tcl/Tk 구성 요소를 설치하거나 README의 PowerShell 명령을 사용해 주세요.', error=True)
         return 1
     window = tkinter.Tk()
     window.withdraw()
     try:
         install_with_dialogs(filedialog, messagebox)
     except (OSError, RuntimeError, ValueError, subprocess.CalledProcessError) as error:
-        print(error, file=sys.stderr)
+        console_message(error, error=True)
         messagebox.showerror(TITLE, str(error))
         return 1
     finally:
