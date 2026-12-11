@@ -4,6 +4,9 @@ on:
   pull_request:
   push:
     branches: [main]
+    tags: ['v*']
+  release:
+    types: [published]
 
 permissions:
   contents: read
@@ -19,6 +22,39 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
+      - name: Check release tag matches package version
+        if: github.ref_type == 'tag'
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          version = json.loads(Path('package.json').read_text(encoding='utf-8'))['version']
+          tag = os.environ['GITHUB_REF_NAME']
+          if tag != f'v{version}':
+              raise SystemExit(f'Release tag {tag} does not match package version {version}.')
+          PY
       - run: python -m pip install -r requirements.txt
       - run: python -m unittest discover -s tests -v
       - run: node --test tests/startup_guard.test.cjs
+      - name: Verify the distribution ZIP
+        if: runner.os == 'Linux'
+        run: python tools/package_release.py --output "$RUNNER_TEMP"
+
+  attach-release-zip:
+    if: github.event_name == 'release'
+    needs: tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - name: Attach the verified patch ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          asset=$(python3 tools/package_release.py --output "$RUNNER_TEMP" --tag "$RELEASE_TAG")
+          gh release upload "$RELEASE_TAG" "$asset" --repo "$GITHUB_REPOSITORY"
