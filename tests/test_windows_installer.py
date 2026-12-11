@@ -17,6 +17,60 @@ class WindowsInstallerTests(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         self.base = Path(temporary.name).resolve()
 
+    def record_install(self, game):
+        backup = self.base / 'backup'
+        backup.mkdir()
+        manifest = backup / windows_installer.BACKUP_MANIFEST
+        manifest.write_bytes(b'{}')
+        state = {'game_root': str(game), 'backup_root': str(backup),
+                 'manifest_sha256': windows_installer.file_sha(manifest)}
+        (game / windows_installer.STATE_FILE).write_text(json.dumps(state), encoding='utf-8')
+        return backup
+
+    def test_invalid_game_folder_can_be_reselected(self):
+        game = self.base / 'game'
+        game.mkdir()
+        (game / 'prog.exe').touch()
+        dialogs, messages = Mock(), Mock()
+        dialogs.askdirectory.side_effect = [str(self.base), str(game)]
+        with patch.object(windows_installer, 'steam_roots', return_value=[]):
+            self.assertEqual(windows_installer.choose_game(dialogs, messages), game)
+        messages.showerror.assert_called_once()
+
+    def test_current_patch_relinks_moved_backup_only_after_confirmation(self):
+        game = self.base / 'game'
+        game.mkdir()
+        moved = self.record_install(game).rename(self.base / '이동한 백업')
+        (self.base / windows_installer.BACKUP_MANIFEST).write_bytes(b'wrong')
+        check = {'status': 'already-up-to-date', 'previous_backup_root': str(moved)}
+        dialogs, messages = Mock(), Mock()
+        dialogs.askdirectory.side_effect = [str(self.base), str(moved), str(moved)]
+        messages.askokcancel.side_effect = [False, True]
+        with patch.object(windows_installer, 'choose_game', return_value=game),              patch.object(windows_installer, 'choose_loader', return_value=self.base),              patch.object(windows_installer, 'patch_python', return_value='python'),              patch.object(windows_installer, 'run_patch', side_effect=[check, check, {**check, 'paths_relinked': True}]) as run:
+            for _ in range(2):
+                windows_installer.install_with_dialogs(dialogs, messages, lambda game: 'update', Mock())
+        messages.showerror.assert_called_once()
+        args = ['--game-root', str(game), '--existing-backup-root', str(moved), '--loader-root', str(self.base), '--update']
+        self.assertEqual(run.call_args_list, [call('python', args, flag, script='install.py')
+                                             for flag in ('--check', '--check', '--apply')])
+        self.assertIn('저장했습니다', messages.showinfo.call_args.args[1])
+
+    def test_moved_game_removal_can_cancel_or_use_existing_backup(self):
+        game = self.base / 'game'
+        game.mkdir()
+        backup = self.record_install(game)
+        moved = game.rename(self.base / 'moved game')
+        dialogs, messages = Mock(), Mock()
+        dialogs.askdirectory.side_effect = ['', str(backup)]
+        check = {'mode': 'uninstall', 'restore_files': 1, 'remove_added_files': 1}
+        with patch.object(windows_installer, 'choose_game', return_value=moved),              patch.object(windows_installer, 'run_patch', side_effect=[check, {'status': 'uninstalled'}]) as run:
+            windows_installer.install_with_dialogs(dialogs, messages, lambda game: 'uninstall', Mock())
+            run.assert_not_called()
+            windows_installer.install_with_dialogs(dialogs, messages, lambda game: 'uninstall', Mock())
+        args = ['--game-root', str(moved), '--existing-backup-root', str(backup)]
+        self.assertEqual(run.call_args_list, [call(Path(windows_installer.sys.executable), args, flag, script='uninstall.py')
+                                             for flag in ('--check', '--apply')])
+
     def test_detects_game_in_custom_steam_library(self):
         steam = self.base / 'Steam'
         (steam / 'steamapps').mkdir(parents=True)
@@ -122,7 +176,7 @@ class WindowsInstallerTests(unittest.TestCase):
     def test_checks_then_applies_an_update_after_confirmation(self):
         game = self.base / 'game'
         game.mkdir()
-        (game / windows_installer.STATE_FILE).touch()
+        self.record_install(game)
         dialogs = Mock()
         dialogs.askdirectory.return_value = str(self.base)
         messages = Mock()
@@ -131,17 +185,21 @@ class WindowsInstallerTests(unittest.TestCase):
         python = self.base / 'python.exe'
         choose_action = Mock(return_value='update')
         check = {'mode': 'update', 'backup_required_bytes': 1000, 'backup_free_bytes': 2000,
+                 'changed_files': 3, 'added_files': 1, 'removed_files': 2,
                  'backup_space_sufficient': True, 'backup_root': str(self.base / 'update backup')}
+        actual = self.base / 'update backup 2'
         with TextIOWrapper(BytesIO(), encoding='cp1252') as console, redirect_stdout(console), \
              patch.object(windows_installer, 'choose_game', return_value=game), \
              patch.object(windows_installer, 'choose_loader', return_value=loader), \
              patch.object(windows_installer, 'patch_python', return_value=python), \
-             patch.object(windows_installer, 'run_patch', side_effect=[check, {'status': 'updated'}]) as run:
+             patch.object(windows_installer, 'run_patch', side_effect=[check, {'status': 'updated', 'backup_root': str(actual)}]) as run:
             windows_installer.install_with_dialogs(dialogs, messages, choose_action, Mock())
         arguments = ['--game-root', str(game), '--loader-root', str(loader), '--update']
         self.assertEqual(run.call_args_list, [call(python, arguments, flag, script='install.py')
                                              for flag in ('--check', '--apply')])
         choose_action.assert_called_once_with(game)
+        self.assertIn('파일 변경 3개 · 추가 1개 · 삭제 2개', messages.askokcancel.call_args.args[1])
+        self.assertIn(str(actual), messages.showinfo.call_args.args[1])
         messages.showinfo.assert_called_once()
 
     def test_insufficient_space_prompts_for_a_new_backup_location_and_rechecks(self):
@@ -218,7 +276,7 @@ class WindowsInstallerTests(unittest.TestCase):
     def test_removal_uses_the_existing_cli_without_loader_or_virtualenv(self):
         game = self.base / 'game'
         game.mkdir()
-        (game / windows_installer.STATE_FILE).touch()
+        self.record_install(game)
         dialogues = Mock()
         messages = Mock()
         messages.askokcancel.side_effect = [False, True]
@@ -249,10 +307,11 @@ class WindowsInstallerTests(unittest.TestCase):
         messages.askokcancel.return_value = False
         with patch.object(windows_installer, 'choose_game', return_value=game), \
              patch.object(windows_installer, 'patch_python') as prepare, \
-             patch.object(windows_installer, 'run_patch', return_value={'status': 'recovery-pending'}) as run:
+             patch.object(windows_installer, 'run_patch', return_value={'status': 'recovery-pending', 'mode': 'update'}) as run:
             windows_installer.install_with_dialogs(dialogs, messages, choose_action, Mock())
         run.assert_called_once_with(Path(windows_installer.sys.executable), ['--game-root', str(game), '--recover'],
                                     '--check', script='install.py')
+        self.assertIn('이전 패치', messages.askokcancel.call_args.args[1])
         choose_action.assert_not_called()
         dialogs.askdirectory.assert_not_called()
         prepare.assert_not_called()

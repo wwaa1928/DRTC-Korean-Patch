@@ -10,7 +10,8 @@ import webbrowser
 
 from build_ko import verified_loader
 
-from .installer_common import STATE_FILE, TRANSACTION_FILE, UPDATE_FILE, atomic_write, json_bytes, paths_overlap, read_json
+from .installer_common import (BACKUP_MANIFEST, STATE_FILE, TRANSACTION_FILE, UPDATE_FILE,
+                               atomic_write, file_sha, json_bytes, paths_overlap, read_json, target)
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -85,14 +86,43 @@ def choose_game(dialogs, messages):
             return None
         if choice:
             return games[0]
-    folder = dialogs.askdirectory(title='prog.exe가 들어 있는 Steam 게임 폴더 선택',
-                                  initialdir=str(games[0]) if games else str(Path.home()))
-    if not folder:
-        return None
-    game = Path(folder)
-    if not (game / 'prog.exe').is_file():
-        raise ValueError('선택한 폴더에 prog.exe가 없습니다. Steam에서 관리 → 로컬 파일 보기를 확인해 주세요.')
-    return game
+    initial = games[0] if games else Path.home()
+    while True:
+        folder = dialogs.askdirectory(title='prog.exe가 들어 있는 Steam 게임 폴더 선택',
+                                      initialdir=str(initial), mustexist=True)
+        if not folder:
+            return None
+        initial = Path(folder)
+        if (initial / 'prog.exe').is_file():
+            return initial.resolve()
+        messages.showerror(TITLE, 'prog.exe가 없습니다. Steam에서 관리 → 로컬 파일 보기로 경로를 확인해 주세요.')
+
+
+def existing_backup_args(game, dialogs, messages):
+    """Locate a moved backup. The CLI still verifies the entire backup before use."""
+    state = read_json(target(game, STATE_FILE))
+    keys = ('game_root', 'backup_root', 'manifest_sha256')
+    if not isinstance(state, dict) or not all(isinstance(state.get(k), str) and state[k] for k in keys):
+        raise ValueError('한글패치 설치 기록을 읽을 수 없습니다.')
+    previous = Path(state['backup_root'])
+    if Path(state['game_root']) == game and (previous / BACKUP_MANIFEST).is_file():
+        return []
+    messages.showinfo(TITLE, f'게임 또는 백업 위치가 바뀌었습니다.\n이전 백업 위치 {previous}\n\n'
+                      f'{BACKUP_MANIFEST} 파일과 original 폴더가 있는 기존 백업 폴더를 선택해 주세요.')
+    initial = previous if previous.is_dir() else game.parent
+    while True:
+        folder = dialogs.askdirectory(title='기존 한글패치 백업 폴더 선택', initialdir=str(initial), mustexist=True)
+        if not folder:
+            return None
+        initial = Path(folder)
+        try:
+            manifest = target(initial, BACKUP_MANIFEST)
+            if manifest.is_file() and file_sha(manifest) == state['manifest_sha256']:
+                return ['--existing-backup-root', folder]
+        except (OSError, ValueError) as error:
+            messages.showerror(TITLE, f'백업 기록을 읽을 수 없습니다.\n{error}')
+            continue
+        messages.showerror(TITLE, f'이 설치와 일치하는 {BACKUP_MANIFEST} 파일이 없습니다. 다른 백업 폴더를 선택해 주세요.')
 
 
 def loader_folder(folder):
@@ -269,7 +299,7 @@ def run_patch(python, arguments, flag, *, script='install.py'):
 def backup_space_message(check):
     required = check['backup_required_bytes'] / (1024 ** 2)
     free = check['backup_free_bytes'] / (1024 ** 2)
-    return f"백업 위치 {check['backup_root']}\n백업에 필요한 공간 {required:,.0f} MiB · 여유 공간 {free:,.0f} MiB"
+    return f"예상 백업 위치 {check['backup_root']}\n백업에 필요한 공간 {required:,.0f} MiB · 여유 공간 {free:,.0f} MiB"
 
 
 def check_operation(python, arguments, script, dialogs, messages):
@@ -310,6 +340,11 @@ def install_with_dialogs(dialogs, messages, choose_action, select_loader_folder)
         action = choose_action(game) if (game / STATE_FILE).is_file() else 'install'
         if action is None:
             return
+        if action in ('update', 'uninstall'):
+            existing = existing_backup_args(game, dialogs, messages)
+            if existing is None:
+                return
+            arguments.extend(existing)
         if action == 'uninstall':
             python = Path(sys.executable)
             script = 'uninstall.py'
@@ -326,14 +361,20 @@ def install_with_dialogs(dialogs, messages, choose_action, select_loader_folder)
     if inspected is None:
         return
     check, arguments = inspected
-    if check.get('status') == 'already-up-to-date':
-        messages.showinfo(TITLE, '이미 최신 한글패치가 설치되어 있습니다.')
-        return
     if check.get('status') == 'no-recovery-needed':
         messages.showinfo(TITLE, '복구할 작업이 없습니다. 설치 도우미를 다시 실행해 주세요.')
         return
     if check.get('status') == 'recovery-pending':
-        summary = '중단된 작업을 복구하시겠습니까?'
+        summary = {
+            'install': '중단된 설치를 취소하고 원본 게임 파일로 복원하시겠습니까?',
+            'update': '중단된 업데이트를 취소하고 이전 패치로 되돌리시겠습니까?',
+            'uninstall': '중단된 제거를 완료하고 원본 게임 파일로 복원하시겠습니까?',
+        }.get(check.get('mode'), '중단된 작업을 복구하시겠습니까?')
+    elif check.get('status') == 'already-up-to-date':
+        if '--existing-backup-root' not in arguments:
+            messages.showinfo(TITLE, '이미 최신 한글패치가 설치되어 있습니다.')
+            return
+        summary = f"이미 최신 한글패치입니다. 설치 기록에 현재 경로를 저장하시겠습니까?\n\n기존 백업 {check['previous_backup_root']}"
     elif check['mode'] == 'uninstall':
         summary = (
             '한글패치를 제거하고 원본 파일로 복원하시겠습니까?\n\n'
@@ -342,9 +383,12 @@ def install_with_dialogs(dialogs, messages, choose_action, select_loader_folder)
     else:
         operation = '업데이트' if check['mode'] == 'update' else '설치'
         summary = f'한글패치 {operation}를 진행하시겠습니까?\n\n{backup_space_message(check)}'
+        if check['mode'] == 'update':
+            summary += (f"\n파일 변경 {check['changed_files']}개 · 추가 {check['added_files']}개"
+                        f" · 삭제 {check['removed_files']}개")
         if check.get('backup_cleanup_pending'):
             summary += '\n미완성 백업을 정리한 뒤 여유 공간을 다시 확인합니다.'
-    if not messages.askokcancel(TITLE, summary):
+    if not messages.askokcancel(TITLE, f'게임 폴더 {game}\n\n{summary}'):
         return
 
     console_message('한글패치 작업을 적용합니다.')
@@ -357,7 +401,13 @@ def install_with_dialogs(dialogs, messages, choose_action, select_loader_folder)
         'uninstalled': '한글패치 제거를 마쳤습니다.',
         'no-recovery-needed': '복구할 작업이 없습니다.',
     }
-    messages.showinfo(TITLE, outcomes[result['status']])
+    if result.get('paths_relinked'):
+        messages.showinfo(TITLE, '최신 패치를 유지하고 게임과 백업 위치를 설치 기록에 저장했습니다.')
+    else:
+        message = outcomes[result['status']]
+        if result['status'] in ('installed', 'updated') and result.get('backup_root'):
+            message += f"\n\n백업 저장 위치 {result['backup_root']}"
+        messages.showinfo(TITLE, message)
 
 
 def main():
