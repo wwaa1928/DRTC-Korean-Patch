@@ -1,22 +1,37 @@
 # 데스로드 투 캐나다 한글패치 (비공식)
 
-좀비 떼를 피해 달리면서 영어까지 읽으라니요! 스팀판 **Death Road to Canada**의 대사, 이벤트, 메뉴를 한국어로 옮겨 두었사와요. 설치 도구는 그대의 PC에 있는 영어판으로 한글 리소스를 만들고, 손을 대기 전에 게임 폴더를 통째로 백업한답니다.
+좀비 떼를 피해 달리면서 영어까지 읽으라니요! 스팀판 **Death Road to Canada**의 대사와 이벤트, 메뉴를 한국어로 옮겨 두었사와요. 이제 그대께서 고민하실 건 마지막 통조림을 누구에게 줄지뿐이랍니다.
+
+**만든 이** wwaa1928, wwwwwwwoooo · 무단 재배포와 사칭은 금지랍니다. 자세한 내용은 [저작권](#저작권)을 보시와요.
+
+## 어느 쪽을 받으시겠사와요?
+
+| 그대의 게임 환경 | 받으실 파일 | 백업과 제거 |
+| --- | --- | --- |
+| Windows 순정 영어판 빌드 `26930053`에서 복사만으로 설치 | [간편 설치판 ZIP · 실험적](https://github.com/wwaa1928/DRTC-Korean-Patch/releases/download/v0.3.7/DRTC-KO-Windows-26930053.zip) | 직접 백업하고 복원 |
+| Windows에서 설치 도우미 사용 또는 기존 패치 업데이트 | [자동 설치판 ZIP](https://github.com/wwaa1928/DRTC-Korean-Patch/releases/latest) | 도우미로 백업과 제거 |
+| 스팀덱·리눅스 | [자동 설치판 ZIP](https://github.com/wwaa1928/DRTC-Korean-Patch/releases/latest) | [스팀덱·리눅스 안내](#스팀덱과-리눅스에서-깔기-실험적) |
+
+스팀 라이브러리에서 게임을 오른쪽 클릭하고 **속성 → 업데이트**에서 빌드 ID를 확인하시와요. **두 설치판 중 하나만** 고르시면 된답니다. 이미 자동 설치판을 쓰신다면 [업데이트 안내](#한글패치-업데이트)로 곧장 가시와요.
 
 ## Windows 간편 설치판 (실험적)
 
-**[간편 설치 ZIP 바로 받기](https://raw.githubusercontent.com/wwaa1928/DRTC-Korean-Patch/feature/ready-to-play/DRTC-KO-Windows-26930053.zip)** · Steam Windows 빌드 `26930053` 전용 · 약 11.2 MiB
+**[DRTC-KO-Windows-26930053.zip 받기](https://github.com/wwaa1928/DRTC-Korean-Patch/releases/download/v0.3.7/DRTC-KO-Windows-26930053.zip)** · 약 11.2 MiB
 
-이 ZIP은 Python이나 별도 로더가 필요 없답니다. 기존 자동 설치판이나 다른 모드 위에 덮어쓰지 마시와요.
+터미널을 열거나 Python과 모드 로더를 따로 받으실 필요가 없사와요. 다만 백업까지 생략하시려는 건 아니겠지요? 이쪽은 **자동 백업과 자동 제거가 없답니다.**
 
-1. 게임을 종료하고 **순정 영어판 게임 폴더 전체를 다른 곳에 백업**하세요.
-2. ZIP을 풀고 **`SDL2.dll`과 `mods` 폴더를 함께** 스팀 → 관리 → 로컬 파일 보기에서 `prog.exe`가 있는 곳에 붙여넣으세요. 파일 교체를 선택하세요.
-3. 스팀에서 실행하세요. 처음에는 한글 파일을 만들 때까지 잠시 기다려 주세요.
+1. 게임을 완전히 종료하고 스팀 라이브러리에서 게임을 오른쪽 클릭해 **관리 → 로컬 파일 보기**를 고르시와요.
+2. `prog.exe`가 보이면 한 단계 위로 올라가 **순정 게임 폴더를 통째로 다른 곳에 복사**해 두시와요. 다른 모드나 기존 한글패치가 남아 있다면 먼저 순정 상태로 되돌리셔야 한답니다.
+3. 내려받은 ZIP을 풀고 그 안의 **`SDL2.dll`과 `mods` 폴더**를 함께 선택해 **Ctrl+C**를 누르시와요. 원래 게임 폴더에서 `prog.exe`가 보이는 곳에 **Ctrl+V**로 붙여넣고 **파일 교체**를 고르시면 된답니다.
+4. 스팀에서 평소처럼 실행하시와요. 처음엔 한글 파일을 만드느라 잠시 걸린답니다. 메뉴에 **시작 · 해금**이 보이면 이제 캐나다로 떠나셔도 좋사와요!
 
-간편판은 수정한 SDL2를 사용합니다. 자동 백업과 자동 제거는 지원하지 않아요. 제거할 때는 패치한 폴더를 옮기고 원래 자리에 백업을 복원하세요. [간편판 안내](ready/README-KO.txt) · [빌드 기록](ready/BUILD.md)
+**영어로 나온다면** 게임 폴더의 `drtc-ko-startup.log`와 스팀 빌드 ID를 확인하시와요. 이 간편판은 수정한 SDL2로 한글패치를 불러오며 다른 모드와 함께 쓰는 환경은 검증하지 않았답니다.
+
+**제거하거나 다른 설치판으로 바꾸실 때**는 게임을 끄고 패치한 폴더를 다른 곳으로 옮긴 뒤, 백업을 원래 자리에 같은 이름으로 돌려놓으시와요. 덮어쓰기만 하면 모드 파일이 남는답니다. [간편판 빌드 기록](https://github.com/wwaa1928/DRTC-Korean-Patch/blob/main/ready/BUILD.md)
 
 ## 기존 자동 설치판
 
-**만든 이** wwaa1928, wwwwwwwoooo · 무단 재배포와 사칭은 금지랍니다. 자세한 내용은 [저작권](#저작권)을 보시와요.
+이 아래의 설치와 업데이트, 복구 안내는 **자동 설치판**을 위한 것이와요. [최신 릴리스](https://github.com/wwaa1928/DRTC-Korean-Patch/releases/latest)에서 `DRTC-Korean-Patch-v0.3.7.zip`처럼 버전이 적힌 파일을 고르시와요. 도우미가 게임 폴더를 통째로 백업한 뒤 한글패치를 설치한답니다.
 
 **[최신 한글패치 받기](https://github.com/wwaa1928/DRTC-Korean-Patch/releases/latest)** · [Windows 설치](#windows에서-설치하기) · [스팀덱·리눅스 설치](#스팀덱과-리눅스에서-깔기-실험적)
 
@@ -367,16 +382,18 @@ python make_hangul_atlas.py --bdf fonts/Galmuri11.bdf --output "<새 오버레�
 - 고칠 곳이 보여 GitHub에서 포크해 PR을 보내 주시는 것은 언제든 환영이랍니다. 함께 다듬자는 손길이라면 기꺼이 맞잡겠사와요
 - 위 사항을 어기면 해당 사이트에 신고하는 등 조치를 취하겠사와요. 번역의 빈틈은 고치면 그만이지만, 남의 수고를 가로채는 일까지 눈감아 드릴 생각은 없답니다
 - **Death Road to Canada**의 대사, 그림, 음악, 이름과 로고 등 게임에 관한 권리는 원 저작권자이신 **Rocketcat Games**와 **Madgarden**께 있사와요. 이 저장소에는 게임 파일이 한 조각도 들어 있지 않으며, 번역 파일의 영어 `msgid`는 그대 컴퓨터의 게임에서 해당 문장을 찾아내기 위한 표시일 뿐이랍니다
-- 게임 파일, 백업, 모드 로더 배포본, 생성된 `.df` 파일은 어떤 경우에도 다른 곳에 올려서는 아니 되는 것이와요
+- 게임 파일, 백업, 일본어 모드 로더 배포본, 생성된 `.df` 파일은 어떤 경우에도 다른 곳에 올려서는 아니 되는 것이와요
 - 폰트, 로더, 라이브러리처럼 다른 분들이 만드신 것은 위 저작권에 포함되지 않으며 각자의 라이선스를 따른답니다. 그분들의 수고까지 제 몫인 양 내세울 수는 없사와요. 아래 크레딧과 `THIRD_PARTY_NOTICES.md`를 살펴보시와요
 
 ## 크레딧 / 라이선스
 
+간편판에는 수정한 SDL 2.32.10과 공개 소스로 빌드한 로더, Fusion Pixel 글꼴도 들어 있답니다. 라이선스는 ZIP 안의 `mods/DRTC-KO-notices`를 살펴보시와요.
+
 - 번역과 도구: **wwaa1928**, **wwwwwwwoooo**
 - [Galmuri / quiple](https://github.com/quiple/galmuri): 한글 폰트랍니다. SIL OFL 1.1 원문은 `licenses/Galmuri-OFL.txt`에 있사와요
-- [sevenshape / dr2c-mod-loader](https://github.com/sevenshape/dr2c-mod-loader): 다국어 표시와 resources-only 모드 방식의 바탕이랍니다. ISC 고지는 `licenses/sevenshape-ISC.txt`에 있사와요. 로더 배포본은 각자 받아 주시와요
+- [sevenshape / dr2c-mod-loader](https://github.com/sevenshape/dr2c-mod-loader): 다국어 표시와 resources-only 모드 방식의 바탕이랍니다. ISC 고지는 `licenses/sevenshape-ISC.txt`에 있사와요. 자동 설치판의 로더는 각자 받아 주시와요
 - [ハム님 일본어 패치](https://arkwright1.blog.fc2.com/blog-entry-1576.html) V204.0과 V202.0의 로더 구조를 참고했사와요. UVULA 이벤트와 캐릭터 대사는 V204.0 심플판으로 문맥을 확인했답니다
-- [Frida](https://frida.re/): 로더가 쓰는 후킹 기반이랍니다. Frida 바이너리는 여기에 포함되지 않사와요. 라이선스는 [원 프로젝트](https://github.com/frida/frida/blob/main/COPYING)에서 확인하시와요
+- [Frida](https://frida.re/): 로더가 쓰는 후킹 기반이랍니다. 간편판에는 Frida Gadget 17.19.0이 들어 있답니다. 라이선스는 [원 프로젝트](https://github.com/frida/frida/blob/main/COPYING)에서 확인하시와요
 - [pefile / Ero Carrera](https://github.com/erocarrera/pefile): 실행 파일 패치에 쓰인답니다. 고지는 `vendor/pefile-LICENSE.txt`에 있사와요
 
 다른 분들의 이름과 공개 연락처는 원래 라이선스 고지의 일부이므로 그대로 두었답니다. 자세한 내용은 `THIRD_PARTY_NOTICES.md`를 살펴보시와요.
