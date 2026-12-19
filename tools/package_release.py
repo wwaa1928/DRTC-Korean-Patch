@@ -9,12 +9,12 @@ from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parent.parent
 PACKAGE_PATHS = (
-    'Install-Windows.cmd', 'README.md', 'THIRD_PARTY_NOTICES.md', 'build_ko.py',
+    'Make-Copy-Windows.pyw', 'Install-Windows.cmd', 'README.md', 'THIRD_PARTY_NOTICES.md', 'build_ko.py',
     'data', 'docs/screenshots', 'fonts', 'install.py', 'licenses', 'make_hangul_atlas.py', 'package.json',
     'requirements.txt', 'tools', 'translations', 'uninstall.py', 'vendor',
 )
 REQUIRED_FILES = (
-    'Install-Windows.cmd', 'install.py', 'tools/windows_installer.py', 'requirements.txt',
+    'Make-Copy-Windows.pyw', 'Install-Windows.cmd', 'install.py', 'tools/windows_installer.py', 'requirements.txt',
     'docs/screenshots/windows-game-folder.png', 'docs/screenshots/windows-loader-folder.png',
     'docs/screenshots/windows-install-confirm.png',
     'docs/screenshots/windows-patch-actions.png',

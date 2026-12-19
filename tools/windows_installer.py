@@ -265,6 +265,8 @@ def choose_installed_action(parent, game):
 def console_message(message, *, error=False):
     stream = sys.stderr if error else sys.stdout
     text = str(message)
+    if stream is None:  # pythonw.exe has no console
+        return
     if stream.encoding:
         text = text.encode(stream.encoding, errors='backslashreplace').decode(stream.encoding)
     print(text, file=stream, flush=True)
