@@ -225,7 +225,7 @@ def unique_po_entries(paths, *, native=False):
 
 
 def build(source, inventory, summary, po_paths, atlas_path, language_json, output, native_po=None,
-          native_samples=None, do_not_translate=None, *, character_names_po=None):
+          native_samples=None, do_not_translate=None, *, character_names_po=None, edit_sink=None):
     from PIL import Image
     import polib
 
@@ -390,6 +390,8 @@ def build(source, inventory, summary, po_paths, atlas_path, language_json, outpu
         b.decode('utf-8')
         if b!=original[rel]:
             changed[rel]=b
+            if edit_sink is not None:
+                edit_sink(rel, original[rel], sorted(edits), b)
     lang=json.loads(language_json.read_text('utf-8-sig'))
     ko=dict(lang['string_literal']['en'])
     applied_native=0

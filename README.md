@@ -2,6 +2,20 @@
 
 좀비 떼를 피해 달리면서 영어까지 읽으라니요! 스팀판 **Death Road to Canada**의 대사, 이벤트, 메뉴를 한국어로 옮겨 두었사와요. 설치 도구는 그대의 PC에 있는 영어판으로 한글 리소스를 만들고, 손을 대기 전에 게임 폴더를 통째로 백업한답니다.
 
+## Windows 간편 설치판 (실험적)
+
+**[간편 설치 ZIP 바로 받기](https://raw.githubusercontent.com/wwaa1928/DRTC-Korean-Patch/feature/ready-to-play/DRTC-KO-Windows-26930053.zip)** · Steam Windows 빌드 `26930053` 전용 · 약 11.2 MiB
+
+이 ZIP은 Python이나 별도 로더가 필요 없답니다. 기존 자동 설치판이나 다른 모드 위에 덮어쓰지 마시와요.
+
+1. 게임을 종료하고 **순정 영어판 게임 폴더 전체를 다른 곳에 백업**하세요.
+2. ZIP을 풀고 **`SDL2.dll`과 `mods` 폴더를 함께** 스팀 → 관리 → 로컬 파일 보기에서 `prog.exe`가 있는 곳에 붙여넣으세요. 파일 교체를 선택하세요.
+3. 스팀에서 실행하세요. 처음에는 한글 파일을 만들 때까지 잠시 기다려 주세요.
+
+간편판은 수정한 SDL2를 사용합니다. 자동 백업과 자동 제거는 지원하지 않아요. 제거할 때는 패치한 폴더를 옮기고 원래 자리에 백업을 복원하세요. [간편판 안내](ready/README-KO.txt) · [빌드 기록](ready/BUILD.md)
+
+## 기존 자동 설치판
+
 **만든 이** wwaa1928, wwwwwwwoooo · 무단 재배포와 사칭은 금지랍니다. 자세한 내용은 [저작권](#저작권)을 보시와요.
 
 **[최신 한글패치 받기](https://github.com/wwaa1928/DRTC-Korean-Patch/releases/latest)** · [Windows 설치](#windows에서-설치하기) · [스팀덱·리눅스 설치](#스팀덱과-리눅스에서-깔기-실험적)
