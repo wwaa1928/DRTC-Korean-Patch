@@ -2,6 +2,7 @@ from pathlib import Path
 import hashlib, lzma, json, sys, shutil
 from tools.installer_common import ORIGINAL_EXE, source_builds
 from tools.startup_guard import STARTUP_SCRIPTS
+from tools.windows_ime import adapt_ime
 
 work=Path(sys.argv[1]).resolve()
 out=work/'stage'
@@ -24,7 +25,7 @@ js=js.replace("globalThis.build_stamp = main_build_stamp().readCString();",
               'globalThis.build_stamp = "JUN-20-2024.10.25";')
 js=js.replace("const modsScript = loadMods(modsDir);",
               'const modsScript = [{dir: modsDir + "/DRTC_KO", resourceOnly:true, script:""}];')
-js=js.replace("installImeUiWindowProc();", "/* SDL 2.32 handles IME UI */")
+js=adapt_ime(js, modern_sdl=True)
 js+='\nconst ORIGINAL='+json.dumps(ORIGINAL_EXE)+', STARTUP='+json.dumps(sources)+';\n'
 for name in ['tools/startup_guard.js','tools/windows_ui.js','ready/start.js']:
     js+='\n'+Path(name).read_text('utf8')

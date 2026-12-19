@@ -4,6 +4,8 @@ import hashlib
 import json
 from pathlib import Path
 
+from .windows_ime import adapt_ime
+
 
 LOADER_ENTRY = 'mods/dr2c-mod-loader/main.js'
 STARTUP_SCRIPTS = (
@@ -30,6 +32,14 @@ def guard_payload(payload, manifest):
                                  windows=manifest['patched_exe_sha256'] is not None)
     path.write_bytes(bundle)
     entry['sha256'] = hashlib.sha256(bundle).hexdigest()
+
+    if manifest['patched_exe_sha256'] is not None:
+        for item in manifest['files']:
+            if item['target'] == 'mods/dr2c-mod-loader/index.js':
+                script = payload / item['source']
+                patched = adapt_ime(script.read_text(encoding='utf-8')).encode('utf-8')
+                script.write_bytes(patched)
+                item['sha256'] = hashlib.sha256(patched).hexdigest()
 
 
 def guard_loader_bundle(bundle, game_build, executable_hash, source_hashes, *, windows=True):
