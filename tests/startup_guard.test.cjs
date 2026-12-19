@@ -73,7 +73,7 @@ test('Windows late labels are translated only at their verified callers in Korea
                 return JSON.stringify({ string_literal: { ko: {
                     'LOADING': '로딩 중', 'Press START to JOIN!': 'START를 눌러 참가!',
                     'Controller connected': '컨트롤러 연결됨',
-                    'JOY %d': '패드 %d', 'JOY OFF': '패드 끔', 'NO JOY': '패드 없음',
+                    'NONE': '없음', 'JOY %d': '패드 %d', 'JOY OFF': '패드 끔', 'NO JOY': '패드 없음',
                 } } });
             },
         },
@@ -93,6 +93,16 @@ test('Windows late labels are translated only at their verified callers in Korea
     assert.equal(display(0x38b0, 0x7c77a, 1, 'LOADING'), '로딩 중');
     assert.equal(display(0x38b0, 0x7c77b, 1, 'LOADING'), 'LOADING');
     assert.equal(display(0x4f810, 0x5d622, 0, 'Press START to JOIN!'), 'START를 눌러 참가!');
+    const slot = hooks.get(0x7acf0);
+    const original = { isNull: () => false, readU8: () => 78, readCString: () => 'NONE' };
+    let current = original;
+    const field = { readPointer: () => current, writePointer: value => { current = value; } };
+    const button = { isNull: () => false, add: offset => { assert.equal(offset, 200); return field; } };
+    const context = {};
+    slot.onEnter.call(context, [button]);
+    assert.equal(current.readCString(), '없음');
+    slot.onLeave.call(context);
+    assert.equal(current, original);
     runtime.language = 'en';
     assert.equal(display(0x38b0, 0x7c77a, 1, 'LOADING'), 'LOADING');
 });

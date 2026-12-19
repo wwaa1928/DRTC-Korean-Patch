@@ -4,11 +4,13 @@
 
 **만든 이** wwaa1928, wwwwwwwoooo · 무단 재배포와 사칭은 금지랍니다. 자세한 내용은 [저작권](#저작권)을 보시와요.
 
+**v0.3.8** · 상태창에 대걸레 하나 들고도 굳이 영어로 뽐내던 일행을 단단히 타일렀답니다. 두 설치판 모두 상태창의 특성·특전·무기 이름과 전투·전술 알림을 한국어로 표시하고, 물물교환의 빈칸에는 **없음**이라고 적어 두었사와요.
+
 ## 어느 쪽을 받으시겠사와요?
 
 | 그대의 게임 환경 | 받으실 파일 | 백업과 제거 |
 | --- | --- | --- |
-| Windows 순정 영어판 빌드 `26930053`에서 복사만으로 설치 | [간편 설치판 ZIP · 실험적](https://github.com/wwaa1928/DRTC-Korean-Patch/releases/download/v0.3.7/DRTC-KO-Windows-26930053.zip) | 직접 백업하고 복원 |
+| Windows 순정 영어판 빌드 `26930053`에서 복사만으로 설치 | [간편 설치판 ZIP · 실험적](https://github.com/wwaa1928/DRTC-Korean-Patch/releases/download/v0.3.8/DRTC-KO-Windows-26930053.zip) | 직접 백업하고 복원 |
 | Windows에서 설치 도우미 사용 또는 기존 패치 업데이트 | [자동 설치판 ZIP](https://github.com/wwaa1928/DRTC-Korean-Patch/releases/latest) | 도우미로 백업과 제거 |
 | 스팀덱·리눅스 | [자동 설치판 ZIP](https://github.com/wwaa1928/DRTC-Korean-Patch/releases/latest) | [스팀덱·리눅스 안내](#스팀덱과-리눅스에서-깔기-실험적) |
 
@@ -16,7 +18,7 @@
 
 ## Windows 간편 설치판 (실험적)
 
-**[DRTC-KO-Windows-26930053.zip 받기](https://github.com/wwaa1928/DRTC-Korean-Patch/releases/download/v0.3.7/DRTC-KO-Windows-26930053.zip)** · 약 11.2 MiB
+**[DRTC-KO-Windows-26930053.zip 받기](https://github.com/wwaa1928/DRTC-Korean-Patch/releases/download/v0.3.8/DRTC-KO-Windows-26930053.zip)** · 약 11.2 MiB
 
 터미널을 열거나 Python과 모드 로더를 따로 받으실 필요가 없사와요. 다만 백업까지 생략하시려는 건 아니겠지요? 이쪽은 **자동 백업과 자동 제거가 없답니다.**
 
@@ -27,11 +29,11 @@
 
 **영어로 나온다면** 게임 폴더의 `drtc-ko-startup.log`와 스팀 빌드 ID를 확인하시와요. 이 간편판은 수정한 SDL2로 한글패치를 불러오며 다른 모드와 함께 쓰는 환경은 검증하지 않았답니다.
 
-**제거하거나 다른 설치판으로 바꾸실 때**는 게임을 끄고 패치한 폴더를 다른 곳으로 옮긴 뒤, 백업을 원래 자리에 같은 이름으로 돌려놓으시와요. 덮어쓰기만 하면 모드 파일이 남는답니다. [간편판 빌드 기록](https://github.com/wwaa1928/DRTC-Korean-Patch/blob/main/ready/BUILD.md)
+**간편판 업데이트·제거·전환 시**는 게임을 끄고 패치한 폴더를 다른 곳으로 옮긴 뒤, 백업을 원래 자리에 같은 이름으로 돌려놓으시와요. 업데이트라면 복원한 순정판에 새 ZIP을 적용하시와요. 예전 게임 폴더에 덮어쓰기만 하면 모드 파일이 남는답니다. [간편판 빌드 기록](https://github.com/wwaa1928/DRTC-Korean-Patch/blob/main/ready/BUILD.md)
 
 ## 기존 자동 설치판
 
-이 아래의 설치와 업데이트, 복구 안내는 **자동 설치판**을 위한 것이와요. [최신 릴리스](https://github.com/wwaa1928/DRTC-Korean-Patch/releases/latest)에서 `DRTC-Korean-Patch-v0.3.7.zip`처럼 버전이 적힌 파일을 고르시와요. 도우미가 게임 폴더를 통째로 백업한 뒤 한글패치를 설치한답니다.
+이 아래의 설치와 업데이트, 복구 안내는 **자동 설치판**을 위한 것이와요. [최신 릴리스](https://github.com/wwaa1928/DRTC-Korean-Patch/releases/latest)에서 `DRTC-Korean-Patch-v0.3.8.zip`처럼 버전이 적힌 파일을 고르시와요. 도우미가 게임 폴더를 통째로 백업한 뒤 한글패치를 설치한답니다.
 
 **[최신 한글패치 받기](https://github.com/wwaa1928/DRTC-Korean-Patch/releases/latest)** · [Windows 설치](#windows에서-설치하기) · [스팀덱·리눅스 설치](#스팀덱과-리눅스에서-깔기-실험적)
 
@@ -44,7 +46,7 @@
 
 ## 시작하기 전에
 
-한글패치 **v0.3.7**은 스팀판을 위한 패치랍니다. 처음 설치하실 때는 순정 영어판과 **Python 3.10 이상**을 준비하시와요.
+한글패치 **v0.3.8**은 스팀판을 위한 패치랍니다. 처음 설치하실 때는 순정 영어판과 **Python 3.10 이상**을 준비하시와요.
 
 | 플레이하실 버전 | 게임 폴더에서 찾을 파일 | 지원하는 스팀 빌드 |
 | --- | --- | --- |
@@ -54,11 +56,11 @@
 
 TRACHEA `24936165`를 쓰신다면 [이전 패치](https://github.com/wwaa1928/DRTC-Korean-Patch/tree/bba45fd69301bbf9183fe4b00cbdcc4fceac937f)를 받으시와요. macOS와 GOG 등 다른 배포판은 지원 범위 밖이랍니다.
 
-v0.3.7에서는 설치·업데이트·제거가 도중에 끊겨도 [복구](#중단된-작업-복구)할 수 있답니다. v0.3.5에서 추가한 무기 이름 81개와 뉴스 화면, Windows판 메뉴의 번역도 들어 있사와요.
+v0.3.7부터는 설치·업데이트·제거가 도중에 끊겨도 [복구](#중단된-작업-복구)할 수 있답니다. v0.3.5에서 추가한 무기 이름 81개와 뉴스 화면, Windows판 메뉴의 번역도 들어 있사와요.
 
 ## 패치와 모드 로더 받기
 
-[최신 릴리스](https://github.com/wwaa1928/DRTC-Korean-Patch/releases/latest)의 **Assets**에서 `DRTC-Korean-Patch-v0.3.7.zip`처럼 버전이 적힌 ZIP을 받으시와요. 해당 ZIP이 없으면 **Source code (zip)**을 받으셔도 된답니다. **게임 폴더 바깥에** 압축을 풀어 주시와요.
+[최신 릴리스](https://github.com/wwaa1928/DRTC-Korean-Patch/releases/latest)의 **Assets**에서 `DRTC-Korean-Patch-v0.3.8.zip`처럼 버전이 적힌 ZIP을 받으시와요. 해당 ZIP이 없으면 **Source code (zip)**을 받으셔도 된답니다. **게임 폴더 바깥에** 압축을 풀어 주시와요.
 
 설치 도중 폴더 셋이 헷갈리신다면 안에 든 것을 살펴보시와요. 저마다 제법 뚜렷한 표식이 있답니다.
 
@@ -152,7 +154,7 @@ LD_PRELOAD="$LD_PRELOAD:\$ORIGIN/dr2c-gadget.so" %command%
 
 **한글패치만 새로 나왔는지, 스팀에서 게임까지 업데이트했는지** 먼저 살펴보시와요. 둘 다 업데이트라니, 이름 한 번 얄궂게도 붙여 놓았지요.
 
-- **게임 빌드가 그대로라면** 한글패치 v0.3.2~v0.3.6을 지우지 않고 v0.3.7로 올릴 수 있답니다.
+- **게임 빌드가 그대로라면** 한글패치 v0.3.2~v0.3.7을 지우지 않고 v0.3.8로 올릴 수 있답니다.
 - **게임 빌드가 바뀌었다면** [스팀 업데이트 뒤의 안내](#steam-업데이트-후-갑자기-영어로-나온다면)를 먼저 보시와요.
 
 게임을 끄고 [새 한글패치](#패치와-모드-로더-받기)를 별도 폴더에 푸시와요. **Windows**에서는 새 폴더의 **`Install-Windows.cmd` → 게임 폴더 확인 → 업데이트**를 고르시면 된답니다. 변경·추가·삭제할 파일 수와 백업 공간을 살펴본 뒤 **확인**을 누르시와요.

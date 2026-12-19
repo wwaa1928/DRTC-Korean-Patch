@@ -43,11 +43,21 @@ function drtcKoWindowsUi() {
         colored.add(2).writeUtf8String(korean);
         joystickLabels.set(label, [plain, colored]);
     }
+    // Some loader releases do not localize the empty swap button.
+    const none = labels.NONE && Memory.allocUtf8String(labels.NONE);
     Interceptor.attach(base.add(0x7acf0), {
         onEnter(args) {
-            if (!this.returnAddress.equals(base.add(0x8b6af)) || !inKorean()) return;
+            if (!inKorean() || args[0].isNull()) return;
             const field = args[0].add(200);
             const original = field.readPointer();
+            if (original.isNull()) return;
+            if (none && original.readU8() === 78 && original.readCString() === "NONE") {
+                this.field = field;
+                this.original = original;
+                field.writePointer(none);
+                return;
+            }
+            if (!this.returnAddress.equals(base.add(0x8b6af))) return;
             const colored = original.readU8() === 0xf1 && original.add(1).readU8() === 0xf7;
             const label = original.add(colored ? 2 : 0).readCString();
             const translation = joystickLabels.get(label);

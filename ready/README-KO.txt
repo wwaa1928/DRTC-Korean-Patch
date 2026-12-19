@@ -18,4 +18,4 @@ SDL2.dll 교체를 선택한 뒤 Steam에서 평소처럼 실행하세요.
 Windows용으로 수정한 버전, Galmuri 및 Fusion Pixel 기반 글꼴과 번역 데이터가 들어 있습니다.
 게임 실행 파일과 일본어 모드 배포본은 포함하지 않습니다. 생성된 게임 파일은 공유하지 마세요.
 라이선스는 mods/DRTC-KO-notices에서 확인하세요.
-https://github.com/wwaa1928/DRTC-Korean-Patch/tree/feature/ready-to-play
+https://github.com/wwaa1928/DRTC-Korean-Patch/tree/main

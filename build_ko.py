@@ -379,19 +379,6 @@ def build(source, inventory, summary, po_paths, atlas_path, language_json, outpu
             raise ValueError('Unexpected news Back choice layout.')
         replacements[path].extend((choice.end(), choice.end(), b': clear-cyoa back-esc')
                                   for choice in choices)
-    for rel,edits in replacements.items():
-        b=original[rel]
-        last_start=len(b)+1
-        for start,end,t in sorted(edits,reverse=True):
-            if end>last_start:
-                raise ValueError(f'Overlapping replacements: {rel}')
-            b=b[:start]+t+b[end:]
-            last_start=start
-        b.decode('utf-8')
-        if b!=original[rel]:
-            changed[rel]=b
-            if edit_sink is not None:
-                edit_sink(rel, original[rel], sorted(edits), b)
     lang=json.loads(language_json.read_text('utf-8-sig'))
     ko=dict(lang['string_literal']['en'])
     applied_native=0
@@ -407,6 +394,24 @@ def build(source, inventory, summary, po_paths, atlas_path, language_json, outpu
             check(e.msgid,t,f'native {key!r}',atlas,script=False,empty=e.msgstr=='<EMPTY>')
             ko[key]=t
             applied_native+=1
+    if native_po:
+        from tools.display_labels import display_edits
+        display_edits(original, ko, replacements)
+        if 'NONE' in ko:
+            ko['equipment slot none'] = ko['NONE']
+    for rel,edits in replacements.items():
+        b=original[rel]
+        last_start=len(b)+1
+        for start,end,t in sorted(edits,reverse=True):
+            if end>last_start:
+                raise ValueError(f'Overlapping replacements: {rel}')
+            b=b[:start]+t+b[end:]
+            last_start=start
+        b.decode('utf-8')
+        if b!=original[rel]:
+            changed[rel]=b
+            if edit_sink is not None:
+                edit_sink(rel, original[rel], sorted(edits), b)
     ko['ko.Language.Name']='한국어'
     ko['ko.Language.Contributors.List']='wwaa1928, wwwwwwwoooo'
     lang['string_literal']['ko']=ko
